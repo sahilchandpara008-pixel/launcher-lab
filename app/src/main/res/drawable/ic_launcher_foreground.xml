@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- soft shadow under the house -->
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M54,33.5L31,53.5V77.5a3,3 0,0 0,3 3H74a3,3 0,0 0,3 -3V53.5Z"
+        android:strokeColor="#33000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+
+    <!-- house: the home screen -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,31L31,51V75a3,3 0,0 0,3 3H74a3,3 0,0 0,3 -3V51Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+
+    <!-- play triangle: the entertainment feed -->
+    <path
+        android:fillColor="#FFD81B3C"
+        android:pathData="M48.5,50.5L64.5,60.5L48.5,70.5Z"
+        android:strokeColor="#FFD81B3C"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+</vector>
