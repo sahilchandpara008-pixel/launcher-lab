@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Launcher Lab</string>
+
+    <string name="status_not_home">This app is not your home screen yet.</string>
+    <string name="status_is_home">This app is your home screen. Use Home settings to switch back.</string>
+    <string name="set_home">Set as home app</string>
+    <string name="home_settings">Home settings</string>
+    <string name="role_unavailable">This device does not let apps request the home role.</string>
+
+    <string name="feed_heading">Tonight\'s picks (sample data)</string>
+    <string name="feed_tapped">%1$s is a placeholder card.</string>
+    <string name="locked_tag">Locked · watch an ad</string>
+    <string name="unlocked">%1$s unlocked.</string>
+    <string name="ad_not_ready">The ad is still loading. Try again in a moment.</string>
+    <string name="apps_heading">Apps</string>
+    <string name="launch_failed">Could not open that app.</string>
+
+    <!-- Ad unit IDs are generated at build time from gradle.properties:
+         banner_unit, interstitial_unit, rewarded_unit, admob_test_device_id -->
+</resources>
