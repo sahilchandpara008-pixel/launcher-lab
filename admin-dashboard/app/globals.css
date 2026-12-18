@@ -1,0 +1,30 @@
+:root {
+  --bg: #0d0d12; --surface: #15151d; --card: #20202a; --accent: #ff515f;
+  --text: #ffffff; --muted: #a3a3b2; --ok: #4caf50; --bad: #ef5350;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+.sidebar a { color: var(--text); padding: 10px 12px; border-radius: 10px; }
+.sidebar a:hover { background: var(--card); }
+.brand { font-weight: 700; font-size: 20px; margin-bottom: 16px; }
+.brand span { color: var(--accent); }
+main { padding: 32px; max-width: 1100px; }
+h1 { margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.card { background: var(--card); border-radius: 16px; padding: 20px; }
+.stat { font-size: 32px; font-weight: 700; }
+.muted { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 12px; border-bottom: 1px solid #2c2c38; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+form.stack { display: grid; gap: 12px; max-width: 560px; }
+label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+input, textarea, select { background: var(--surface); color: var(--text); border: 1px solid #2c2c38; border-radius: 10px; padding: 10px 12px; font: inherit; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+button.secondary { background: transparent; border: 1px solid #44445a; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+.notice { background: rgba(255, 81, 95, .12); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }

@@ -18,10 +18,10 @@ Continuing the work? Read HANDOFF.md.
 | 4 | Discovery + TMDB / demo mode | Done |
 | 5 | Details, search, watchlist | Done |
 | 6 | Recommendation engine | Done |
-| 7 | Supabase sync | App side done; SQL migrations pending |
+| 7 | Supabase sync + migrations | Done |
 | 8 | AdMob, premium, notifications | Done (FCM pending) |
-| 9 | Admin dashboard | Not started |
-| 10 | Release config and docs | In progress |
+| 9 | Admin dashboard (admin-dashboard/) | Done |
+| 10 | Release config and docs (docs/) | Done; upload key and device tests pending |
 
 ## Get the APK and AAB
 

@@ -16,10 +16,10 @@ chat; its sections are mirrored in the phase table below.
 | 4 | Home feed (carousel, 11 rows, recommended row, recently viewed), Explore with filters + paging, TMDB integration (region IN) with offline cache, demo mode when no key | Done |
 | 5 | Details (backdrop, meta, cast, director, trailer, watchlist, like/dislike, watched, share, where-to-watch grouped by type, seasons + episodes, similar, recommended), Search (live, history, tabs, people, all filters, paging), Watchlist (Room) | Done |
 | 6 | Recommendation engine (weights 25/20/15/15/10/5/5/5, normalised, explanations, avoids repeats, learns from likes/dislikes/views/watchlist) | Done, unit-tested |
-| 7 | Supabase: guest (anonymous) sync of taste profile + watchlist over REST, account deletion RPC, remote ad policy | App side done. NOT done: SQL migrations in `backend/`, Google sign-in |
+| 7 | Supabase: guest (anonymous) sync of taste profile + watchlist over REST, account deletion RPC, remote ad policy; full migration with RLS in `backend/supabase/migrations` | Done (migration parsed, not yet applied to a live project). NOT done: Google sign-in |
 | 8 | AdMob native rows + interstitial on leaving details (frequency caps) + optional rewarded (2 h ad-free), UMP consent, Play Billing premium (`reelhome_premium`), WorkManager daily alert | Done. FCM push NOT done (needs Firebase project) |
-| 9 | Next.js admin dashboard | NOT started |
-| 10 | Tests (unit tests exist: engine, layout, onboarding), release signing, privacy policy, Play checklist, setup/env docs | Partly. Release signing is wired but no key yet; docs not written |
+| 9 | Next.js 16 admin dashboard in `admin-dashboard/` (login, stats, active users, API health, banners, collections, ad frequency, config, notification drafts), server-side admin checks + RLS | Done, builds clean, 0 npm vulnerabilities |
+| 10 | Unit tests in CI, release signing via secrets, docs/ (SETUP, API_CONFIGURATION, DATABASE, TESTING_REPORT, PRIVACY_POLICY draft, PLAY_RELEASE_CHECKLIST incl. Data safety + listing), .env.template | Done except: upload key not created, privacy policy not published, manual device tests not run |
 
 Last green build: https://github.com/sahilchandpara008-pixel/launcher-lab/actions (run 50302630709).
 Nobody has run the app on a real phone yet. First on-device test is still outstanding.
@@ -59,7 +59,7 @@ app/src/test/      RecommendationEngineTest, LayoutOpsTest, OnboardingStepsTest
 | PRIVACY_POLICY_URL | gradle prop / env | Defaults to https://maximxdigital.in/reelhome/privacy (page doesn't exist yet) |
 | PREMIUM_PRODUCT_ID | gradle prop / env | Default `reelhome_premium`; must be created as a subscription in Play Console |
 
-## Next steps, in order
+## Next steps, in order (items 2-4 below are now done; see docs/)
 1. Install the debug APK on a real phone; fix whatever breaks (launcher, quiz, feed, ads).
 2. Phase 7 backend: `backend/supabase/migrations/*.sql` for profiles, user_preferences
    (user_id unique, answers jsonb), watchlists (user_id, title_key, title jsonb),
