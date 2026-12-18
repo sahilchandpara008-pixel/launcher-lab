@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Launcher Lab</string>
+    <string name="app_name">ReelHome</string>
 
     <string name="status_not_home">This app is not your home screen yet.</string>
     <string name="status_is_home">This app is your home screen. Use Home settings to switch back.</string>

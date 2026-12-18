@@ -1,4 +1,4 @@
-package com.example.launcherlab
+package com.reelhome.app
 
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater

@@ -5,8 +5,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- house with a ring cut around the reel -->
     <path
         android:fillColor="#FF000000"
         android:fillType="evenOdd"
-        android:pathData="M54,28.5L28.5,50.5V75a5.5,5.5 0,0 0,5.5 5.5H74a5.5,5.5 0,0 0,5.5 -5.5V50.5ZM47,49L66,60.5L47,72Z" />
+        android:pathData="M54,31L32,50V73.5a3.5,3.5 0 0,0 3.5,3.5H72.5a3.5,3.5 0 0,0 3.5,-3.5V50ZM41.70,60.00a12.3,12.3 0 1,0 24.6,0a12.3,12.3 0 1,0 -24.6,0Z" />
+    <!-- the reel itself -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M43.50,60.00a10.5,10.5 0 1,0 21.0,0a10.5,10.5 0 1,0 -21.0,0ZM51.75,54.70a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM56.79,58.36a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM54.87,64.29a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM48.63,64.29a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM46.71,58.36a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM52.60,60.00a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0Z" />
 </vector>

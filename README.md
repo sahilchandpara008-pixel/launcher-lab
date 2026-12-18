@@ -1,4 +1,4 @@
-# Launcher Lab
+# ReelHome
 
 A small Android launcher for learning how the "default home app" mechanism and
 AdMob work. It is meant for your own device or the emulator.
@@ -37,7 +37,7 @@ Do these in order. Step 4 matters: it keeps your account safe.
 
 1. Create an account at https://admob.google.com and finish the payment profile.
 2. Apps > Add app > Android > "Is the app listed on a supported app store?" > **No**.
-   Name it and copy the **App ID** (it contains a `~`).
+   Name it **ReelHome** and copy the **App ID** (it contains a `~`).
 3. Inside that app, create three ad units: **Banner**, **Interstitial**, **Rewarded**.
    Copy each **ad unit ID** (they contain a `/`).
 4. Register your phone as a test device, so your own units show test ads on it:
@@ -72,7 +72,7 @@ your phone, but the Play Console does not accept a debug-signed AAB.
 Create a key once and keep the file and passwords safe:
 
 ```
-keytool -genkeypair -v -keystore release.jks -alias launcherlab \
+keytool -genkeypair -v -keystore release.jks -alias reelhome \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
@@ -81,7 +81,7 @@ Local build: create `keystore.properties` next to `settings.gradle.kts`:
 ```
 storeFile=release.jks
 storePassword=...
-keyAlias=launcherlab
+keyAlias=reelhome
 keyPassword=...
 ```
 
@@ -99,7 +99,7 @@ GitHub build: add four repository secrets (Settings > Secrets and variables > Ac
 - In the app: tap "Home settings" and pick your usual home app.
 - Samsung: Settings > Apps > Choose default apps > Home app > One UI Home.
 - Pixel / stock: Settings > Apps > Default apps > Home app.
-- Uninstalling Launcher Lab also restores the previous home app.
+- Uninstalling ReelHome also restores the previous home app.
 
 ## Where to look in the code
 

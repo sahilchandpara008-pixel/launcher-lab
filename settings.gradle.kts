@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LauncherLab"
+rootProject.name = "ReelHome"
 include(":app")

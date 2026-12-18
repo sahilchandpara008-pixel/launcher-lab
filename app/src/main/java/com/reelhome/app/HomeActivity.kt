@@ -1,4 +1,4 @@
-package com.example.launcherlab
+package com.reelhome.app
 
 import android.app.role.RoleManager
 import android.content.Intent
@@ -312,6 +312,6 @@ class HomeActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val TAG = "LauncherLab"
+        private const val TAG = "ReelHome"
     }
 }

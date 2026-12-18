@@ -31,16 +31,16 @@ val keystoreProps = Properties().apply {
 val hasReleaseKey = keystoreProps.containsKey("storeFile")
 
 android {
-    namespace = "com.example.launcherlab"
+    namespace = "com.reelhome.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.launcherlab"
+        applicationId = "com.reelhome.app"
         // RoleManager (the "Set as default home app?" dialog) needs Android 10.
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         manifestPlaceholders["admobAppId"] = admobAppId
         resValue("string", "banner_unit", bannerUnit)

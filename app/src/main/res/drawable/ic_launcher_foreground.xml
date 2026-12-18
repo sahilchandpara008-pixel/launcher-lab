@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ReelHome foreground: a home with a film reel inside it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,25 +8,23 @@
 
     <!-- soft shadow under the house -->
     <path
-        android:fillColor="#33000000"
-        android:pathData="M54,33.5L31,53.5V77.5a3,3 0,0 0,3 3H74a3,3 0,0 0,3 -3V53.5Z"
-        android:strokeColor="#33000000"
+        android:fillColor="#38000000"
+        android:pathData="M54,33L32,52V75.5a3.5,3.5 0 0,0 3.5,3.5H72.5a3.5,3.5 0 0,0 3.5,-3.5V52Z"
+        android:strokeColor="#38000000"
         android:strokeLineJoin="round"
-        android:strokeWidth="5" />
+        android:strokeWidth="3" />
 
     <!-- house: the home screen -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54,31L31,51V75a3,3 0,0 0,3 3H74a3,3 0,0 0,3 -3V51Z"
+        android:pathData="M54,31L32,50V73.5a3.5,3.5 0 0,0 3.5,3.5H72.5a3.5,3.5 0 0,0 3.5,-3.5V50Z"
         android:strokeColor="#FFFFFFFF"
         android:strokeLineJoin="round"
-        android:strokeWidth="5" />
-
-    <!-- play triangle: the entertainment feed -->
-    <path
-        android:fillColor="#FFD81B3C"
-        android:pathData="M48.5,50.5L64.5,60.5L48.5,70.5Z"
-        android:strokeColor="#FFD81B3C"
-        android:strokeLineJoin="round"
         android:strokeWidth="3" />
+
+    <!-- film reel: the entertainment feed (holes cut out with evenOdd) -->
+    <path
+        android:fillColor="#FFE0193F"
+        android:fillType="evenOdd"
+        android:pathData="M43.50,60.00a10.5,10.5 0 1,0 21.0,0a10.5,10.5 0 1,0 -21.0,0ZM51.75,54.70a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM56.79,58.36a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM54.87,64.29a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM48.63,64.29a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM46.71,58.36a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM52.60,60.00a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0Z" />
 </vector>
