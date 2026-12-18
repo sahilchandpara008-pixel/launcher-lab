@@ -1,4 +1,4 @@
-name: Build APK and AAB
+name: ReelHome build
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
 
     steps:
       - uses: actions/checkout@v4
@@ -21,36 +19,19 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.9"
 
-      # Optional. Only runs when the four KEYSTORE_* secrets are set on the repo.
-      # Without them, the release APK and the AAB are signed with a debug key.
-      - name: Restore release keystore
-        if: env.KEYSTORE_BASE64 != ''
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-          {
-            echo "storeFile=release.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > keystore.properties
+      - name: Build debug APK and release AAB
+        run: gradle --no-daemon assembleDebug bundleRelease
 
-      - name: Build debug APK, release APK and release AAB
-        run: gradle --no-daemon assembleDebug assembleRelease bundleRelease
-
-      - name: Upload APKs
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: app/build/outputs/apk/**/*.apk
+          name: reelhome-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
 
-      - name: Upload AAB
+      - name: Upload release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: aab
+          name: reelhome-release-aab
           path: app/build/outputs/bundle/release/*.aab

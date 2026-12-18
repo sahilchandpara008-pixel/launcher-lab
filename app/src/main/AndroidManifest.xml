@@ -1,21 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the launcher hand an uninstall request to Android's own confirmation screen. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
-    <!--
-        Android 11+ hides other apps from you by default. This block lets the
-        launcher see every app that has a normal launcher icon, so the grid
-        is not empty.
-    -->
+    <!-- Package visibility (Android 11+): what the launcher needs to see. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
     </queries>
 
     <application
+        android:name=".ReelHomeApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -23,25 +39,32 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ReelHome">
 
-        <!-- AdMob app ID. Comes from ADMOB_APP_ID in gradle.properties
-             (Google's sample ID is used when that is empty). -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="${admobAppId}" />
-
+        <!-- Standard app entry point: movie discovery. -->
         <activity
-            android:name=".HomeActivity"
+            android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask"
-            android:screenOrientation="portrait">
-
-            <!-- Normal icon, so you can open the app from your current home screen. -->
+            android:theme="@style/Theme.ReelHome.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
 
-            <!-- This is what makes Android treat the app as a home screen. -->
+        <!--
+            Home-screen activity. Android only uses it if the person picks
+            ReelHome in the system's own home-app chooser.
+        -->
+        <activity
+            android:name=".launcher.HomeActivity"
+            android:clearTaskOnLaunch="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resumeWhilePausing="true"
+            android:stateNotNeeded="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ReelHome.Launcher"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />

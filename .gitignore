@@ -5,8 +5,8 @@ local.properties
 .idea/
 *.iml
 .DS_Store
-
-# signing material: never commit these
+.env
+secrets.properties
 keystore.properties
 *.jks
 *.keystore
