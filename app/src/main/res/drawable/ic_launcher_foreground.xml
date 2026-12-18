@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CineHome mark: a home with a play button. Kept inside the 66dp safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#38000000"
+        android:pathData="M54,35L33,53V75a3,3 0,0 0,3 3H72a3,3 0,0 0,3 -3V53Z"
+        android:strokeColor="#38000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,33L33,51V73a3,3 0,0 0,3 3H72a3,3 0,0 0,3 -3V51Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+
+    <path
+        android:fillColor="#FFFF515F"
+        android:pathData="M49.5,52.5L63,61L49.5,69.5Z"
+        android:strokeColor="#FFFF515F"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+</vector>

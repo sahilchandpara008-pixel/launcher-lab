@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): house with the play triangle cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M54,31L31.5,50.5V74a4.5,4.5 0,0 0,4.5 4.5H72a4.5,4.5 0,0 0,4.5 -4.5V50.5ZM48.5,51L64.5,61L48.5,71Z" />
+</vector>
