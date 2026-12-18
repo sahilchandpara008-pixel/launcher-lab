@@ -1,28 +1,84 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
 }
 
+// ---------------------------------------------------------------------------
+// Configuration comes from gradle.properties, ~/.gradle/gradle.properties or
+// environment variables (GitHub Actions secrets). Secrets are never committed.
+// ---------------------------------------------------------------------------
+fun config(name: String, fallback: String = ""): String {
+    val fromGradle = (project.findProperty(name) as String?)?.trim()
+    if (!fromGradle.isNullOrEmpty()) return fromGradle
+    val fromEnv = System.getenv(name)?.trim()
+    return if (fromEnv.isNullOrEmpty()) fallback else fromEnv
+}
+fun quoted(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+// Google's published TEST ad units. Debug builds always use these.
+val testNative = "ca-app-pub-3940256099942544/2247696110"
+val testInterstitial = "ca-app-pub-3940256099942544/1033173712"
+val testRewarded = "ca-app-pub-3940256099942544/5224354917"
+
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val releaseStoreFile = keystoreProps.getProperty("storeFile") ?: config("RELEASE_STORE_FILE")
+val hasReleaseKey = releaseStoreFile.isNotEmpty() && rootProject.file(releaseStoreFile).exists()
+
 android {
     namespace = "com.reelhome.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.reelhome.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 5
-        versionName = "2.0.0-phase2"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "2.1.0"
+
+        manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
+
+        buildConfigField("String", "TMDB_API_KEY", quoted(config("TMDB_API_KEY")))
+        buildConfigField("String", "SUPABASE_URL", quoted(config("SUPABASE_URL")))
+        buildConfigField("String", "SUPABASE_ANON_KEY", quoted(config("SUPABASE_ANON_KEY")))
+        buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://maximxdigital.in/reelhome/privacy")))
+        buildConfigField("String", "PREMIUM_PRODUCT_ID", quoted(config("PREMIUM_PRODUCT_ID", "reelhome_premium")))
+        buildConfigField("String", "ADMOB_TEST_DEVICE_ID", quoted(config("ADMOB_TEST_DEVICE_ID")))
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            if (hasReleaseKey) {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = keystoreProps.getProperty("storePassword") ?: config("RELEASE_STORE_PASSWORD")
+                keyAlias = keystoreProps.getProperty("keyAlias") ?: config("RELEASE_KEY_ALIAS")
+                keyPassword = keystoreProps.getProperty("keyPassword") ?: config("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "AD_UNIT_NATIVE", quoted(testNative))
+            buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(testInterstitial))
+            buildConfigField("String", "AD_UNIT_REWARDED", quoted(testRewarded))
+        }
         release {
             isMinifyEnabled = false
-            // Signed with the debug key until a release keystore is configured (Phase 10).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            buildConfigField("String", "AD_UNIT_NATIVE", quoted(config("ADMOB_NATIVE_ID", testNative)))
+            buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(config("ADMOB_INTERSTITIAL_ID", testInterstitial)))
+            buildConfigField("String", "AD_UNIT_REWARDED", quoted(config("ADMOB_REWARDED_ID", testRewarded)))
         }
     }
 
@@ -39,6 +95,14 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -52,6 +116,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.browser:browser:1.8.0")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
@@ -62,9 +127,37 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
-    implementation("com.google.dagger:hilt-android:2.53.1")
-    ksp("com.google.dagger:hilt-android-compiler:2.53.1")
+    implementation("com.google.dagger:hilt-android:2.56.2")
+    ksp("com.google.dagger:hilt-android-compiler:2.56.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+    implementation("androidx.hilt:hilt-work:1.2.0")
+    ksp("androidx.hilt:hilt-compiler:1.2.0")
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Network
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:2.11.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+
+    // Local database
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+
+    // Images, paging, background work
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("androidx.paging:paging-runtime-ktx:3.3.5")
+    implementation("androidx.paging:paging-compose:3.3.5")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    // Monetisation
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
