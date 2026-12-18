@@ -6,20 +6,22 @@ DataStore.
 
 Package: `com.reelhome.app`
 
+Continuing the work? Read HANDOFF.md.
+
 ## Build status by phase
 
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Project, theme, design system, splash, navigation | Done |
-| 2 | Launcher (HomeActivity, RoleManager, app drawer, dock, pages) | Core done; system widgets (AppWidgetHost) pending |
-| 3 | 28-screen onboarding engine | Not started |
-| 4 | Discovery home + TMDB (with offline demo mode) | Not started |
-| 5 | Details, search, watchlist | Not started |
-| 6 | Recommendation engine | Not started |
-| 7 | Supabase sync, guest mode, sign-in | Not started |
-| 8 | AdMob, premium, notifications | Not started |
-| 9 | Next.js admin dashboard | Not started |
-| 10 | Tests, release config, docs | Not started |
+| 2 | Launcher | Done (system widgets pending) |
+| 3 | 28-screen onboarding | Done |
+| 4 | Discovery + TMDB / demo mode | Done |
+| 5 | Details, search, watchlist | Done |
+| 6 | Recommendation engine | Done |
+| 7 | Supabase sync | App side done; SQL migrations pending |
+| 8 | AdMob, premium, notifications | Done (FCM pending) |
+| 9 | Admin dashboard | Not started |
+| 10 | Release config and docs | In progress |
 
 ## Get the APK and AAB
 
