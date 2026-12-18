@@ -46,6 +46,13 @@ jobs:
       - name: Unit tests, debug APK, release APK and release AAB
         run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
 
+      - name: Show which key signed the AAB
+        run: |
+          AAB=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
+          echo "Signer of $AAB:"
+          keytool -printcert -jarfile "$AAB" | grep -E "Owner:|SHA256:" || true
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::warning::No upload key secrets set. This AAB is debug-signed and Play Console will reject it."; fi
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
