@@ -21,10 +21,14 @@ def screen(name):
 def find(label):
     for _ in range(6):
         time.sleep(.6)
-        adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+        dump = adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+        if b"ERROR" in dump:
+            continue
         raw = adb("exec-out", "cat", "/sdcard/window.xml")
         (OUT / "last.xml").write_bytes(raw)
-        for node in ET.fromstring(raw).iter("node"):
+        nodes = list(ET.fromstring(raw).iter("node"))
+        nodes.sort(key=lambda n: n.get("text", "").casefold() != label.casefold())
+        for node in nodes:
             values = [node.get(k, "") for k in ("text", "content-desc")]
             if any(label.casefold() in value.casefold() for value in values):
                 return node
