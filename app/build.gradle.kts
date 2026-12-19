@@ -49,7 +49,7 @@ android {
         buildConfigField("String", "TMDB_API_KEY", quoted(config("TMDB_API_KEY")))
         buildConfigField("String", "SUPABASE_URL", quoted(config("SUPABASE_URL")))
         buildConfigField("String", "SUPABASE_ANON_KEY", quoted(config("SUPABASE_ANON_KEY")))
-        buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://maximxdigital.in/reelhome/privacy")))
+        buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://reelhome-delta.vercel.app/privacy/")))
         buildConfigField("String", "PREMIUM_PRODUCT_ID", quoted(config("PREMIUM_PRODUCT_ID", "reelhome_premium")))
         buildConfigField("String", "ADMOB_TEST_DEVICE_ID", quoted(config("ADMOB_TEST_DEVICE_ID")))
 

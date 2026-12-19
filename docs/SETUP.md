@@ -55,4 +55,4 @@ Until it exists the app shows "Premium isn't available yet."
 
 ## 8. Privacy policy
 Publish `docs/PRIVACY_POLICY.md` (after filling in the bracketed details) at
-https://maximxdigital.in/reelhome/privacy, or set `PRIVACY_POLICY_URL` to wherever you host it.
+https://reelhome-delta.vercel.app/privacy/, or set `PRIVACY_POLICY_URL` to wherever you host it.
