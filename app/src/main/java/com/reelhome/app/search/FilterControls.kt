@@ -1,5 +1,23 @@
 package com.reelhome.app.search
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,6 +72,7 @@ fun <T> ChipRow(
         ) {
             items(options, key = { it.second }) { (value, text) ->
                 FilterChip(
+                    shape = CircleShape,
                     selected = value == selected,
                     onClick = { onSelect(if (value == selected) null else value) },
                     label = { Text(text) },
@@ -61,7 +80,7 @@ fun <T> ChipRow(
                         containerColor = CineCard,
                         labelColor = CineTextPrimary,
                         selectedContainerColor = CineAccent,
-                        selectedLabelColor = Color.White
+                        selectedLabelColor = CineBackground
                     ),
                     border = null
                 )
@@ -80,7 +99,8 @@ fun FilterPanel(
     onChange: (CatalogFilters) -> Unit,
     showType: Boolean = true
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().animateContentSize()) {
         if (showType) {
             ChipRow("Type", listOf(MediaType.MOVIE to "Movies", MediaType.TV to "Series"), filters.type) {
                 onChange(filters.copy(type = it))
@@ -88,6 +108,22 @@ fun FilterPanel(
         }
         ChipRow("Genre", Genres.all.map { it.movieId to it.name }, filters.genreId) {
             onChange(filters.copy(genreId = it))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { expanded = !expanded }) {
+                Icon(Icons.Rounded.Tune, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(7.dp))
+                Text(if (expanded) "Fewer filters" else "All filters")
+                Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null)
+            }
+            Spacer(Modifier.weight(1f))
+            if (filters != CatalogFilters()) TextButton(onClick = { onChange(CatalogFilters()) }) { Text("Reset") }
+        }
+        if (!expanded) {
+            if (!filters.copy(genreId = null).isEmpty || filters.sort != SortOrder.POPULARITY) {
+                ActiveFilterSummary(filters, providers)
+            }
+            return@Column
         }
         ChipRow("Language", Languages.all.filter { it.code != "other" }.map { it.code to it.english }, filters.language) {
             onChange(filters.copy(language = it))
@@ -127,9 +163,10 @@ fun FilterPanel(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ActiveFilterSummary(filters: CatalogFilters) {
+fun ActiveFilterSummary(filters: CatalogFilters, providers: List<Provider> = emptyList()) {
     val parts = listOfNotNull(
-        filters.type?.label,
+        providers.firstOrNull { it.id == filters.providerId }?.name,
+        filters.sort.takeIf { it != SortOrder.POPULARITY }?.label,
         filters.genreId?.let { Genres.name(it) },
         filters.language?.let { Languages.name(it) },
         filters.country?.let { Countries.name(it) },

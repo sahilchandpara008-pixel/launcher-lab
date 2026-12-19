@@ -87,6 +87,9 @@ interface InteractionDao {
     @Query("DELETE FROM interactions WHERE titleKey = :key AND kind IN (:kinds)")
     suspend fun removeKinds(key: String, kinds: List<String>)
 
+    @Query("DELETE FROM interactions WHERE kind IN (:kinds)")
+    suspend fun clearKinds(kinds: List<String>)
+
     @Query("DELETE FROM interactions")
     suspend fun clear()
 }

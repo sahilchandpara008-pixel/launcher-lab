@@ -29,7 +29,7 @@ internal object DemoData {
         Person(1016, "Nisha Patel", "Actor"),
         Person(1017, "Min-seo Choi", "Actor"),
         Person(1018, "Elena Duarte", "Actor")
-    )
+    ).mapIndexed { i, p -> p.copy(photoUrl = "file:///android_asset/reel/person${i + 1}.webp") }
 
     val directors: List<Person> = listOf(
         Person(2001, "Sameer Khanna", "Director"),
@@ -40,7 +40,7 @@ internal object DemoData {
         Person(2006, "Ravi Shankar Das", "Director"),
         Person(2007, "Marco Bellini", "Director"),
         Person(2008, "Aditi Rao", "Director")
-    )
+    ).mapIndexed { i, p -> p.copy(photoUrl = "file:///android_asset/reel/person${i + 19}.webp") }
 
     private var nextPalette = 0
 
@@ -61,6 +61,7 @@ internal object DemoData {
         short: Boolean = false
     ) = Title(
         id = id,
+        posterUrl = "file:///android_asset/reel/poster$id.webp",
         type = type,
         name = name,
         year = year,

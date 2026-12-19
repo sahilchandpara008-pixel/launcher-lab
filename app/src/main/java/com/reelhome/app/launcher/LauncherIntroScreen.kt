@@ -1,330 +1,126 @@
 package com.reelhome.app.launcher
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.reelhome.app.designsystem.components.CineGradientBackground
-import com.reelhome.app.designsystem.components.CinePrimaryButton
-import com.reelhome.app.designsystem.components.CineSecondaryButton
-import com.reelhome.app.designsystem.theme.CineAccent
-import com.reelhome.app.designsystem.theme.CineAccentSecondary
-import com.reelhome.app.designsystem.theme.CineCard
-import com.reelhome.app.designsystem.theme.CineTextPrimary
-import com.reelhome.app.designsystem.theme.CineTextSecondary
+import coil.compose.AsyncImage
 
-/**
- * Explains the optional launcher and lets the person choose. "Set as Home"
- * opens Android's own chooser once; after an answer, either way, the screen
- * only offers Continue. It is never shown again automatically.
- */
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.reelhome.app.onboarding.*
+
 @Composable
 fun LauncherIntroScreen(onContinue: () -> Unit) {
-    // null = not asked yet, true = ReelHome is home, false = person said no
-    var outcome by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val requestHome = rememberHomeRoleRequest { isHome -> outcome = isHome }
-
-    CineGradientBackground {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 24.dp)
-            ) {
-                Text(
-                    text = "Press Home. Get movie night.",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = CineTextPrimary
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = "ReelHome can be your phone's home screen: all your apps, with movies one tap away. It's optional, and you can switch back any time.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = CineTextSecondary
-                )
-                Spacer(Modifier.height(24.dp))
-
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    LauncherDemo()
-                }
-
-                Spacer(Modifier.height(24.dp))
-                Text("How it works", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
-                Spacer(Modifier.height(10.dp))
-                SetupStep(1, "Tap Set as Home below.")
-                SetupStep(2, "Android asks which home app to use. Choose ReelHome, then tap Set as default.")
-                Box(Modifier.fillMaxWidth().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
-                    ChooserExample()
-                }
-                SetupStep(3, "Press Home any time to come back to it.")
-
-                Spacer(Modifier.height(14.dp))
-                Text("Changing your mind", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Go to Settings > Apps > Default apps > Home app and pick your previous home screen. Your apps and data aren't changed.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = CineTextSecondary
-                )
-
-                when (outcome) {
-                    true -> StatusNote("ReelHome is now your home screen. Press Home to see it.", CineAccent)
-                    false -> StatusNote(
-                        "No problem, your current home screen stays. You can turn this on later from Profile.",
-                        CineTextSecondary
-                    )
-                    null -> Unit
-                }
-            }
-
-            if (outcome == null) {
-                CinePrimaryButton(
-                    text = "Set as Home",
-                    onClick = requestHome,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)
-                )
-                CineSecondaryButton(
-                    text = "Continue without launcher",
-                    onClick = onContinue,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-                )
-            } else {
-                CinePrimaryButton(
-                    text = "Continue",
-                    onClick = onContinue,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
-                )
-            }
-        }
+    var cancelled by rememberSaveable { mutableStateOf(false) }
+    var requesting by remember { mutableStateOf(false) }
+    val request = rememberHomeRoleRequest { granted ->
+        requesting = false
+        if (granted) onContinue() else cancelled = true
     }
-}
-
-@Composable
-private fun SetupStep(number: Int, text: String) {
-    Row(
-        modifier = Modifier.padding(bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .background(CineAccent),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("$number", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = CineTextPrimary)
-    }
-}
-
-@Composable
-private fun StatusNote(text: String, color: Color) {
-    Spacer(Modifier.height(16.dp))
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
-}
-
-private val DemoIconColors = listOf(
-    Color(0xFF4CAF50), Color(0xFF2196F3), Color(0xFFFFC107), Color(0xFFE91E63),
-    Color(0xFF9C27B0), Color(0xFF00BCD4), Color(0xFFFF5722), Color(0xFF8BC34A)
-)
-
-/** A small looping mock-up of the ReelHome home screen filling in. */
-@Composable
-private fun LauncherDemo() {
-    val transition = rememberInfiniteTransition(label = "launcherDemo")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 3600, easing = LinearEasing), RepeatMode.Restart),
-        label = "progress"
-    )
-    val shape = RoundedCornerShape(24.dp)
-
-    Box(
-        modifier = Modifier
-            .width(160.dp)
-            .height(280.dp)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A1830), Color(0xFF15151D))))
-            .border(2.dp, CineTextSecondary.copy(alpha = 0.35f), shape)
-            .padding(12.dp)
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            Text("9:41", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light)
-            Text("Movie night", color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
-            Spacer(Modifier.height(8.dp))
-
-            val cardAlpha = (progress * 6f).coerceIn(0f, 1f)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(30.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(CineAccent.copy(alpha = cardAlpha), CineAccentSecondary.copy(alpha = cardAlpha))
-                        )
-                    )
-            )
-            Spacer(Modifier.height(12.dp))
-
-            for (row in 0 until 3) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    for (column in 0 until 4) {
-                        val index = row * 4 + column
-                        val alpha = (progress * 18f - 2f - index).coerceIn(0f, 1f)
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(DemoIconColors[index % DemoIconColors.size].copy(alpha = alpha))
-                        )
+    val loop = rememberInfiniteTransition(label = "Home tutorial")
+    val beat by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(4900, easing = LinearEasing)), label = "Gesture")
+    val second = beat in .44f..0.93f
+    val highlight by animateFloatAsState(if (second) 1f else 0f, tween(390), label = "Move fingertip")
+    Box(Modifier.fillMaxSize().background(Ink)) {
+        Row(Modifier.fillMaxWidth().fillMaxHeight(.76f).scale(1.22f).rotate(-10f).alpha(.56f),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            repeat(4) { col ->
+                Column(Modifier.weight(1f).offset(y = if (col % 2 == 0) (-34).dp else 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    repeat(4) { row ->
+                        Scene(1 + col + row * 4, Modifier.fillMaxWidth().aspectRatio(.67f).clip(RoundedCornerShape(11.dp)))
                     }
                 }
             }
-
-            Spacer(Modifier.weight(1f))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(CineCard.copy(alpha = 0.8f))
-                    .padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                repeat(4) {
-                    Box(
-                        Modifier
-                            .size(18.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.55f))
-                    )
+        }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Ink.copy(.91f), Ink.copy(.3f), Ink, Ink))))
+        Column(Modifier.fillMaxSize().systemBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth().clip(CircleShape).background(Ink.copy(.8f)).padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+                    listOf("Installed", "Movies ready", "Set as home").forEachIndexed { i, text ->
+                        if (i != 0) Box(Modifier.width(12.dp).height(2.dp).background(Coral))
+                        Icon(if (i == 2) Icons.Rounded.Home else Icons.Rounded.CheckCircle, null,
+                            Modifier.size(17.dp), if (i == 2) Coral else Color(0xFF67E8B2))
+                        Text(text, fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                Text("Press Home. Get movie night.", fontSize = 22.sp, lineHeight = 26.sp,
+                    textAlign = TextAlign.Center, letterSpacing = (-.7).sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text("Android will show this in two taps", color = Soft, fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 10.dp).background(Ink.copy(.7f), CircleShape)
+                        .padding(horizontal = 14.dp, vertical = 5.dp))
+                Crossfade(second, label = "Home instructions") { confirm ->
+                    Text(if (confirm) "Step 2 of 2 · Tap “Set as default”" else "Step 1 of 2 · Tap ReelHome",
+                        color = Color(0xFFFFB0A6), fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                        modifier = Modifier.background(Ink.copy(.8f), CircleShape).padding(horizontal = 16.dp, vertical = 8.dp))
+                }
+                Spacer(Modifier.height(12.dp))
+                // Non-interactive illustration. Only the Android chooser can change the Home role.
+                Box(Modifier.widthIn(max = 390.dp).fillMaxWidth().padding(bottom = 56.dp)) {
+                    Column(Modifier.fillMaxWidth().background(Color(0xFF211E2E), RoundedCornerShape(30.dp)).padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("EXAMPLE", fontSize = 10.sp, color = Soft, letterSpacing = 2.sp)
+                        com.reelhome.app.designsystem.components.ReelMark(52.dp)
+                        Text("Set ReelHome as your default home app?", fontSize = 20.sp, lineHeight = 24.sp,
+                            textAlign = TextAlign.Center, color = Color.White, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(16.dp))
+                        Row(Modifier.fillMaxWidth().height(54.dp).background(Coral.copy(.18f + .28f * (1f - highlight)), CircleShape)
+                            .border(1.dp, Coral, CircleShape).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            com.reelhome.app.designsystem.components.ReelMark(29.dp)
+                            Text("ReelHome", color = Color.White, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                            Icon(if (beat in .21f..0.93f) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
+                                null, tint = Color.White)
+                        }
+                        Row(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Home, null, tint = Soft)
+                            Text("Current Home", color = Soft, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                            Icon(Icons.Rounded.RadioButtonUnchecked, null, tint = Soft)
+                        }
+                        Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End) {
+                            Text("Cancel", color = Soft, fontSize = 14.sp, modifier = Modifier.padding(end = 18.dp))
+                            Text("Set as default", color = Color.White, fontSize = 14.sp,
+                                modifier = Modifier.background(Coral.copy(.65f * highlight), CircleShape)
+                                    .padding(horizontal = 14.dp, vertical = 11.dp))
+                        }
+                    }
+                    Icon(Icons.Rounded.TouchApp, null, tint = Color.White,
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .offset(x = ((highlight - .36f) * 112).dp, y = (-55 + 104 * highlight).dp)
+                            .size(75.dp).scale(if (beat in .2f..0.25f || beat in .69f..0.74f) .85f else 1f))
                 }
             }
-        }
-    }
-}
-
-/**
- * A small, clearly labelled picture of what Android's chooser looks like, so people
- * know what to tap. It sits inside a phone frame, is captioned as an example, is
- * not tappable and is never shown on its own: the real dialog only opens from
- * the Set as Home button.
- */
-@Composable
-private fun ChooserExample() {
-    val frame = RoundedCornerShape(22.dp)
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .width(220.dp)
-                .clip(frame)
-                .background(Color(0xFF15151D))
-                .border(2.dp, CineTextSecondary.copy(alpha = 0.35f), frame)
-                .padding(12.dp)
-                .clearAndSetSemantics {
-                    contentDescription = "Example of Android's home app question. Choose ReelHome, then tap Set as default."
-                }
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF2B2B33))
-                    .padding(12.dp)
-            ) {
-                Text(
-                    "Set ReelHome as your default home app?",
-                    color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium
-                )
-                Spacer(Modifier.height(10.dp))
-                ExampleOption("ReelHome", selected = true)
-                ExampleOption("Your current home app", selected = false)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Text("Cancel", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
-                    Spacer(Modifier.width(14.dp))
-                    Text("Set as default", color = CineAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
+            if (cancelled) Text("Your current Home is unchanged. You can try again or skip this step.",
+                fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 26.dp))
+            SetupButton(if (cancelled) "Try again" else "Continue", !requesting, arrow = true) {
+                requesting = true
+                request()
             }
+            Text("Keep my current Home", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                modifier = Modifier.clickable(enabled = !requesting, onClick = onContinue).padding(10.dp))
+            Text("Your apps stay on your phone. Change Home anytime in Settings.",
+                color = Soft, fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 22.dp).padding(bottom = 10.dp))
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Example. The real question comes from Android and may look a little different on your phone.",
-            style = MaterialTheme.typography.bodySmall,
-            color = CineTextSecondary
-        )
-    }
-}
-
-@Composable
-private fun ExampleOption(label: String, selected: Boolean) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) CineAccent.copy(alpha = 0.22f) else Color.Transparent)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f))
-        Box(
-            modifier = Modifier
-                .size(14.dp)
-                .clip(CircleShape)
-                .border(2.dp, if (selected) CineAccent else Color.White.copy(alpha = 0.5f), CircleShape)
-                .padding(3.dp)
-                .clip(CircleShape)
-                .background(if (selected) CineAccent else Color.Transparent)
-        )
     }
 }

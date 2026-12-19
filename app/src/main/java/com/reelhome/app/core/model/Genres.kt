@@ -59,7 +59,6 @@ data class LanguageInfo(val code: String, val english: String, val native: Strin
 object Languages {
     val all: List<LanguageInfo> = listOf(
         LanguageInfo("hi", "Hindi", "हिन्दी"),
-        LanguageInfo("en", "English", "English"),
         LanguageInfo("ta", "Tamil", "தமிழ்"),
         LanguageInfo("te", "Telugu", "తెలుగు"),
         LanguageInfo("ml", "Malayalam", "മലയാളം"),
@@ -67,6 +66,7 @@ object Languages {
         LanguageInfo("mr", "Marathi", "मराठी"),
         LanguageInfo("bn", "Bengali", "বাংলা"),
         LanguageInfo("pa", "Punjabi", "ਪੰਜਾਬੀ"),
+        LanguageInfo("en", "English", "English"),
         LanguageInfo("gu", "Gujarati", "ગુજરાતી"),
         LanguageInfo("ko", "Korean", "한국어"),
         LanguageInfo("ja", "Japanese", "日本語"),
@@ -75,6 +75,8 @@ object Languages {
         LanguageInfo("de", "German", "Deutsch"),
         LanguageInfo("zh", "Mandarin", "普通话"),
         LanguageInfo("ar", "Arabic", "العربية"),
+        LanguageInfo("it", "Italian", "Italiano"),
+        LanguageInfo("ru", "Russian", "Русский"),
         LanguageInfo("pt", "Portuguese", "Português"),
         LanguageInfo("other", "Other languages", "🌐")
     )
@@ -98,6 +100,8 @@ object Countries {
         CountryInfo("CN", "China", "🇨🇳"),
         CountryInfo("TR", "Turkey", "🇹🇷"),
         CountryInfo("BR", "Brazil", "🇧🇷"),
+        CountryInfo("TH", "Thailand", "🇹🇭"),
+        CountryInfo("RU", "Russia", "🇷🇺"),
         CountryInfo("MX", "Mexico", "🇲🇽"),
         CountryInfo("AU", "Australia", "🇦🇺"),
         CountryInfo("CA", "Canada", "🇨🇦"),

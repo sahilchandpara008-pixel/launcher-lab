@@ -31,7 +31,7 @@ data class HomeLayout(
     val pageCount: Int = 2,
     val slots: Map<Int, String> = emptyMap(),
     val dock: List<String> = emptyList(),
-    val showMovieWidget: Boolean = true
+    val showMovieWidget: Boolean = false
 ) {
     val cellsPerPage: Int get() = columns * rows
     fun isOnHome(key: String): Boolean = slots.containsValue(key)
@@ -41,36 +41,26 @@ data class HomeLayout(
 /** Pure layout edits, kept separate so they're easy to test. */
 object LayoutOps {
     const val MAX_DOCK = 4
-    const val MAX_PAGES = 5
+    const val MAX_PAGES = 20
     val COLUMN_CHOICES = listOf(4, 5)
     val ROW_CHOICES = listOf(5, 6)
-
-    private val POPULAR_PACKAGES = listOf(
-        "com.whatsapp",
-        "com.google.android.youtube",
-        "com.instagram.android",
-        "com.google.android.gm",
-        "com.google.android.apps.maps",
-        "com.google.android.apps.photos",
-        "com.sec.android.gallery3d",
-        "com.android.vending",
-        "com.google.android.calendar",
-        "com.samsung.android.calendar",
-        "com.android.settings",
-        "com.spotify.music"
-    )
 
     fun withDefaults(layout: HomeLayout, apps: List<AppEntry>, dockPackages: List<String>): HomeLayout {
         val byPackage = apps.filterNot { it.isWorkProfile }.groupBy { it.packageName }
         val dock = dockPackages.mapNotNull { byPackage[it]?.firstOrNull()?.key }
             .distinct()
             .take(MAX_DOCK)
-        val home = POPULAR_PACKAGES.mapNotNull { byPackage[it]?.firstOrNull()?.key }
-            .filterNot { it in dock }
-            .distinct()
-            .take(layout.columns * 2)
+        val shortcuts = apps.asSequence().filterNot { it.isWorkProfile }
+            .map { it.key }.filterNot { it in dock }.distinct()
+            .take(MAX_PAGES * layout.cellsPerPage).toList()
+        return populate(layout, shortcuts, dock)
+    }
+
+    internal fun populate(layout: HomeLayout, home: List<String>, dock: List<String>): HomeLayout {
+        val pages = (home.size + layout.cellsPerPage - 1) / layout.cellsPerPage
         return layout.copy(
             initialized = true,
+            pageCount = pages.coerceIn(1, MAX_PAGES),
             dock = dock,
             slots = home.withIndex().associate { (index, key) -> index to key }
         )
@@ -118,12 +108,12 @@ object LayoutOps {
         if (cols == layout.columns && rws == layout.rows) return layout
         val ordered = layout.slots.toSortedMap().values.toList()
         val cells = cols * rws
-        val kept = ordered.take(MAX_PAGES * cells)
-        val neededPages = if (kept.isEmpty()) 1 else (kept.size - 1) / cells + 1
+        if (ordered.size > MAX_PAGES * cells) return layout
+        val neededPages = if (ordered.isEmpty()) 1 else (ordered.size - 1) / cells + 1
         return layout.copy(
             columns = cols,
             rows = rws,
-            slots = kept.withIndex().associate { (index, key) -> index to key },
+            slots = ordered.withIndex().associate { (index, key) -> index to key },
             pageCount = maxOf(layout.pageCount, neededPages).coerceAtMost(MAX_PAGES)
         )
     }
@@ -169,7 +159,7 @@ class LauncherLayoutRepository @Inject constructor(
         pageCount = (this[PAGES] ?: 2).coerceIn(1, LayoutOps.MAX_PAGES),
         slots = decodeSlots(this[SLOTS]),
         dock = this[DOCK]?.split(DOCK_SEPARATOR)?.filter { it.isNotBlank() } ?: emptyList(),
-        showMovieWidget = this[MOVIE_WIDGET] ?: true
+        showMovieWidget = this[MOVIE_WIDGET] ?: false
     )
 
     private fun MutablePreferences.write(layout: HomeLayout) {

@@ -2,8 +2,8 @@
 
 ## Before uploading
 - [ ] All manual tests in TESTING_REPORT.md pass on a real phone
-- [ ] TMDB key added (or ship clearly as demo, which will likely be rejected as low-value)
-- [ ] TMDB commercial-use terms agreed (the app has ads and subscriptions)
+- [ ] Configure the Worker’s TMDB_API_KEY and verify live catalog responses before building the release.
+- [ ] TMDB commercial-use terms agreed (the app has ads)
 - [x] Upload key created, GitHub secrets set, AAB built signed with it (19 Dec 2026)
 - [ ] Privacy policy published at a public URL; same URL in `PRIVACY_POLICY_URL`
 - [ ] AdMob: payment details completed; your phone registered as a test device
@@ -19,7 +19,6 @@
 - [ ] News app: No
 - [ ] Data safety: see answers below
 - [ ] Government app / financial features / health: No
-- [ ] Premium: Monetise > Subscriptions > `reelhome_premium` with a base plan
 - [ ] Store listing (text below), 512x512 icon, 1024x500 feature graphic, 4-8 phone screenshots
 
 ## Personal developer accounts (created after 13 Nov 2023)
@@ -33,8 +32,6 @@
 | Device or other IDs (advertising ID) | Yes | Yes (Google AdMob) | Advertising, fraud prevention | No (ads) | Consent via UMP where required |
 | Approximate location (IP-derived) | Yes | Yes (Google AdMob) | Advertising | No | Not from GPS; app has no location permission |
 | App interactions / diagnostics | Yes | Yes (Google AdMob) | Advertising, analytics | No | Ad interaction data |
-| App activity: other user-generated content (watchlist) | Yes, only if sync used | No | App functionality | Yes | Encrypted in transit; deletable in app |
-| App info and performance / preferences (taste answers) | Yes, only if sync used | No | Personalisation | Yes | Linked to anonymous guest ID |
 | Installed apps | **Not collected** | - | - | - | Used on-device only, never transmitted |
 | Search history | Not collected by you | - | - | - | Stays on device; queries go to TMDB to fetch results |
 - Data encrypted in transit: Yes. Users can request deletion: Yes (in-app).
@@ -57,7 +54,7 @@ ReelHome can also be your phone's home screen: your apps, app drawer, search and
 night one tap away. This is entirely optional: you choose it in Android's own dialog and can switch
 back any time in Settings > Apps > Default apps > Home app. Your home screen never shows ads.
 
-Free with ads between movie rows, or go Premium for no ads.
+Free with AdMob ads. No account required.
 
 ReelHome is not affiliated with any streaming service. Movie data and images from TMDB; this product
 uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability from JustWatch.

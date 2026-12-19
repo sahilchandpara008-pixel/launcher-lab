@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.reelhome.app.core.model.FeedSection
 import com.reelhome.app.core.model.Title
+import com.reelhome.app.core.model.MediaType
+import com.reelhome.app.data.preferences.StepIds
 import com.reelhome.app.data.catalog.CatalogRepository
 import com.reelhome.app.data.library.LibraryRepository
 import com.reelhome.app.data.preferences.UserPreferencesRepository
@@ -90,8 +92,15 @@ class HomeFeedViewModel @Inject constructor(
             val profile = preferences.currentTasteProfile()
             val signals = library.signals()
             val shown = library.recentlyShown()
+            val format = profile.get(StepIds.FORMAT).firstOrNull()
+            val preferred = when (format) {
+                "movies" -> MediaType.MOVIE
+                "series" -> MediaType.TV
+                else -> null
+            }
             val candidates = sections.filterKeys { it != FeedSection.UPCOMING }.values.flatten()
-            val picks = RecommendationEngine.rank(candidates, profile, signals, shown, limit = 20)
+            val ranked = RecommendationEngine.rank(candidates, profile, signals, shown, limit = candidates.size)
+            val picks = ranked.sortedByDescending { preferred != null && it.title.type == preferred }.take(20)
             library.markShown(picks.take(10).map { it.title.key })
             val row = FeedRow(
                 key = "recommended",
@@ -99,15 +108,40 @@ class HomeFeedViewModel @Inject constructor(
                 titles = picks.map { it.title },
                 reasons = picks.associate { it.title.key to it.reason }
             )
-            _state.update { it.copy(rows = buildRows(sections, row)) }
+            val hero = picks.map { it.title }.filter { it.isDemo || it.backdropUrl != null }.take(6)
+            val personal = buildList {
+                if (row.titles.isNotEmpty()) add(row)
+                val titles = ranked.map { it.title }
+                fun rail(key: String, title: String, filter: (Title) -> Boolean) {
+                    val matches = titles.filter(filter).take(12)
+                    if (matches.isNotEmpty()) add(FeedRow(key, title, matches))
+                }
+                profile.actorIds.take(4).forEach { id ->
+                    profile.personNames[id.toString()]?.let { name ->
+                        rail("actor_$id", "Starring $name") { id in it.castIds }
+                    }
+                }
+                profile.directorIds.take(3).forEach { id ->
+                    profile.personNames[id.toString()]?.let { name ->
+                        rail("director_$id", "Directed by $name") { id in it.directorIds }
+                    }
+                }
+                profile.eras.forEach { era ->
+                    val range = RecommendationEngine.ERA_RANGES[era] ?: return@forEach
+                    val label = if (era == "before_1980") "Classics before 1980" else "Best of the $era"
+                    rail("era_$era", label) { (it.year ?: 0) in range }
+                }
+            }
+            _state.update { it.copy(rows = personal + buildRows(sections, null), featured = hero.ifEmpty { it.featured }) }
         }
     }
 
     private fun buildRows(loaded: Map<FeedSection, List<Title>>, recommended: FeedRow?): List<FeedRow> {
+        if (loaded.isEmpty()) return emptyList()
         val ordered = FeedSection.entries.mapNotNull { section ->
             loaded[section]?.let { FeedRow(section.name, section.label, it) }
         }
         return if (recommended == null || recommended.titles.isEmpty()) ordered
-        else listOf(ordered.first(), recommended) + ordered.drop(1)
+        else listOf(recommended) + ordered
     }
 }

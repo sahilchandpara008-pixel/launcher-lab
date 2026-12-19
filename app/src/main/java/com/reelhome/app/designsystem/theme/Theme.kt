@@ -10,16 +10,25 @@ import androidx.compose.ui.unit.dp
 
 private val CineColorScheme = darkColorScheme(
     primary = CineAccent,
-    onPrimary = Color.White,
+    onPrimary = CineBackground,
+    primaryContainer = Color(0xFF46232E),
+    onPrimaryContainer = CineTextPrimary,
     secondary = CineAccentSecondary,
-    onSecondary = Color.White,
+    onSecondary = CineBackground,
+    secondaryContainer = Color(0xFF392632),
+    onSecondaryContainer = CineTextPrimary,
+    surfaceContainer = CineSurface,
+    surfaceContainerHigh = CineCard,
+    surfaceContainerHighest = CineCard,
+    surfaceTint = CineAccent,
     background = CineBackground,
     onBackground = CineTextPrimary,
     surface = CineSurface,
     onSurface = CineTextPrimary,
     surfaceVariant = CineCard,
     onSurfaceVariant = CineTextSecondary,
-    outline = CineSelectedBorder
+    outline = CineTextSecondary,
+    outlineVariant = CineOutline
 )
 
 private val CineShapes = Shapes(

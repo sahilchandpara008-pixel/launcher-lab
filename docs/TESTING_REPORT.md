@@ -1,4 +1,22 @@
-# Testing report (18 Dec 2026)
+# Testing notes for 2.4.0
+
+ReferenceFlowTest checks the 37 minimum selections, the three ticket grids,
+the artwork references and the empty catalogue path. LayoutOpsTest checks
+158 shortcuts plus four dock items and grid capacity. These are JVM tests.
+
+On a device, check cold start and fast-forward, Home picker acceptance and
+cancellation, process restart during setup and on the summary, heart and ticket
+animations, and the fixed Next button with large text. Choose Start swiping
+with and without ReelHome as Home. Check the wallpaper, horizontal paging,
+dragging a shortcut, the dock, swipe up, app search and letter navigation.
+Use a fresh install to check default layouts. Updates preserve existing layouts.
+
+Use the preview APK to test without the live Worker. Verify both quiz lengths, skip and restart,
+the four chapters, clearing only history, and the A–Z index. In the live build verify movies,
+series, discovery, alerts and AdMob consent with a test device. The dashboard login is admin-only.
+No user session or purchase should be requested in Android.
+
+## Previous testing report (18 Dec 2026)
 
 ## Automated (runs in GitHub Actions on every push)
 | Suite | Tests | Result |
@@ -26,7 +44,7 @@ Nobody has installed the app on a phone or emulator yet. Run these before closed
 | 9 | Airplane mode on home screen | Launcher fully works | |
 | 10 | Quick and full quiz, back, skip, kill app mid-quiz | Progress resumes | |
 | 11 | Skip onboarding | Lands in app | |
-| 12 | No TMDB key | Demo banner shown everywhere | |
+| 12 | Preview build | Sample data labelled | |
 | 13 | With TMDB key, airplane mode | Cached rows or error + Retry, never fake data | |
 | 14 | Search, filters, paging, people | Results load, history saved | |
 | 15 | Details: trailer, providers, seasons, share | All open | |
@@ -35,6 +53,6 @@ Nobody has installed the app on a phone or emulator yet. Run these before closed
 | 18 | Notifications refused | Alerts stay off, no crash | |
 | 19 | Ads fail to load (airplane) | No empty boxes, no crash | |
 | 20 | Rotation, "Don't keep activities", low memory | State restored | |
-| 21 | Delete my account and data | Everything cleared | |
+| 21 | Clear discovery data | Library and taste data cleared, launcher layout preserved | |
 
 Test on an emulator first, then a spare phone, before using ReelHome as a main home screen.

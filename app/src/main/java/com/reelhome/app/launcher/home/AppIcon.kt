@@ -1,6 +1,22 @@
 package com.reelhome.app.launcher.home
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -37,7 +53,8 @@ fun AppIcon(
         Image(
             bitmap = app.icon,
             contentDescription = app.label,
-            modifier = Modifier.size(iconSize)
+            modifier = Modifier.size(iconSize).background(CinePanel, RoundedCornerShape(36))
+                .border(1.dp, CineOutline, RoundedCornerShape(36)).padding(iconSize * .105f)
         )
         if (showLabel) {
             Spacer(Modifier.height(4.dp))

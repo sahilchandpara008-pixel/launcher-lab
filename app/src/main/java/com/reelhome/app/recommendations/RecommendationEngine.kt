@@ -5,6 +5,7 @@ import com.reelhome.app.core.model.Languages
 import com.reelhome.app.core.model.Title
 import com.reelhome.app.data.library.UserSignals
 import com.reelhome.app.data.preferences.TasteProfile
+import com.reelhome.app.data.preferences.StepIds
 import kotlin.math.ln
 
 /** A title with its score and the main reason it was picked. */
@@ -36,7 +37,8 @@ object RecommendationEngine {
         "exciting" to setOf(28, 12, 53, 10759),
         "relaxing" to setOf(35, 10751, 16, 10749),
         "mystery" to setOf(9648, 80, 53),
-        "inspiring" to setOf(36, 99, 18)
+        "inspiring" to setOf(36, 99, 18),
+        "scare" to setOf(27, 53)
     )
 
     /** Era option id -> inclusive year range. */
@@ -78,6 +80,26 @@ object RecommendationEngine {
         val scored = pool.map { title ->
             val parts = components(title, profile, maxPopularity)
             var score = parts.weighted()
+            if (title.directorIds.any { it in profile.directorIds }) score += .06
+            if (title.countries.any { it in profile.countries }) score += .035
+            if (16 in title.genreIds) {
+                val key = if (title.language == "ja") StepIds.ANIME else StepIds.ANIMATION
+                score += when (profile.get(key).firstOrNull()) {
+                    "love" -> .08
+                    "no" -> -.10
+                    else -> 0.0
+                }
+            }
+            if (10764 in title.genreIds) {
+                score += when (profile.get(StepIds.REALITY).firstOrNull()) {
+                    "love" -> .08
+                    "no" -> -.10
+                    else -> 0.0
+                }
+            }
+            if ("always" in profile.get(StepIds.RATINGS) && title.rating >= 7.5) score += .04
+            if ("family" in profile.get(StepIds.CONTENT) && 10751 in title.genreIds) score += .05
+            if ("short" in profile.get(StepIds.WATCH_KIND) && (title.runtimeMinutes ?: 100) < 100) score += .04
 
             if (title.genreIds.any { it in likedGenres }) score += 0.05
             val dislikeHits = title.genreIds.sumOf { dislikedGenres[it] ?: 0 }

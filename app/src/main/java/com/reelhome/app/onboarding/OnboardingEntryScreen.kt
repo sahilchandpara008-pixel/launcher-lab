@@ -1,5 +1,19 @@
 package com.reelhome.app.onboarding
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -35,10 +49,11 @@ fun OnboardingEntryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
-            Spacer(Modifier.weight(1f))
-            Text("🎬", style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.height(22.dp))
+            ReelMark(64.dp)
             Spacer(Modifier.height(12.dp))
             Text("Tell us what you love to watch", style = MaterialTheme.typography.headlineLarge, color = CineTextPrimary)
             Spacer(Modifier.height(8.dp))
@@ -61,7 +76,7 @@ fun OnboardingEntryScreen(
                 highlighted = false,
                 onClick = { onStart(OnboardingSteps.MODE_FULL) }
             )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(22.dp))
             TextButton(onClick = onSkip, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text("Skip for now", color = CineTextSecondary)
             }
@@ -75,7 +90,8 @@ private fun ModeCard(title: String, body: String, highlighted: Boolean, onClick:
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (highlighted) CineAccent.copy(alpha = 0.22f) else CineCard)
+            .background(if (highlighted) CineAccent.copy(alpha = 0.13f) else CineCard)
+            .border(1.dp, if (highlighted) CineAccent else CineOutline, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(18.dp)
     ) {

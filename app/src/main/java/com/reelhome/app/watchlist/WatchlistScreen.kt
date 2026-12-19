@@ -1,5 +1,17 @@
 package com.reelhome.app.watchlist
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,12 +79,7 @@ fun WatchlistScreen(
     val list = titles ?: return
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Text(
-            "Watchlist",
-            style = MaterialTheme.typography.headlineMedium,
-            color = CineTextPrimary,
-            modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 8.dp)
-        )
+        PageHeading("Watchlist", Modifier.padding(horizontal = 18.dp), "${list.size} saved")
         if (list.isEmpty()) {
             CineEmptyState(
                 title = "Your watchlist is empty",
@@ -85,13 +92,18 @@ fun WatchlistScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                        .cinePanel()
                         .clickable { onOpenTitle(title) }
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     PosterImage(title, Modifier.width(72.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
+                        Text(title.type.label.uppercase(), fontSize = 10.sp, letterSpacing = 1.sp,
+                            color = CineAccentSecondary, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
                         Text(title.name, style = MaterialTheme.typography.titleMedium, color = CineTextPrimary,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
@@ -102,7 +114,7 @@ fun WatchlistScreen(
                         )
                     }
                     IconButton(onClick = { viewModel.remove(title) }) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Remove ${title.name}", tint = CineTextSecondary)
+                        Icon(Icons.Rounded.BookmarkRemove, contentDescription = "Remove ${title.name}", tint = CineTextSecondary)
                     }
                 }
             }

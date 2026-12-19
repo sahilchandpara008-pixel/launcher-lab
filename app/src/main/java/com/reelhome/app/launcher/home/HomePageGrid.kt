@@ -1,5 +1,6 @@
 package com.reelhome.app.launcher.home
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
@@ -46,6 +47,7 @@ fun HomePageGrid(
     layout: HomeLayout,
     appsByKey: Map<String, AppEntry>,
     actions: HomeActions,
+    onBlankLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val cells = layout.cellsPerPage
@@ -78,7 +80,11 @@ fun HomePageGrid(
                             .zIndex(if (draggingSlot == slot) 1f else 0f),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (app != null) {
+                        if (app == null) {
+                            Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                                detectTapGestures(onLongPress = { onBlankLongPress() })
+                            })
+                        } else {
                             val iconSize = (maxHeight - 26.dp).coerceIn(36.dp, 56.dp)
                             val isDragging = draggingSlot == slot
                             Box {

@@ -112,6 +112,11 @@ class LibraryRepository @Inject constructor(
 
     suspend fun removeSearch(query: String) = searchHistoryDao.remove(query)
 
+    suspend fun clearHistory() {
+        interactionDao.clearKinds(listOf(InteractionKind.VIEWED.name, InteractionKind.WATCHED.name))
+        searchHistoryDao.clear()
+    }
+
     suspend fun clearEverything() {
         watchlistDao.clear()
         interactionDao.clear()

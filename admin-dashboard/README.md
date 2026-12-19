@@ -1,6 +1,6 @@
 # ReelHome admin dashboard
 
-Next.js 14 (App Router) + Supabase. Admin-only: every page and server action
+Next.js 16 (App Router) + Supabase. Admin-only: every page and server action
 checks the signed-in user against the `admins` table on the server, and the
 database's row-level security enforces the same rule again.
 
@@ -12,6 +12,6 @@ database's row-level security enforces the same rule again.
 5. `npm install` then `npm run dev` (local) or deploy to Vercel with the same env vars.
 
 ## Pages
-Overview (user statistics, active users, Premium, API health) · Banners · Collections ·
+Overview (content statistics and API health) · Banners · Collections ·
 Ad frequency (writes `app_configuration.ad_policy`, read by the app) · App configuration ·
 Notifications (drafts/queue; delivery needs FCM).

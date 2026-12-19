@@ -1,5 +1,9 @@
 package com.reelhome.app.designsystem.components
 
+import com.reelhome.app.designsystem.theme.*
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,10 +28,9 @@ import com.reelhome.app.designsystem.theme.CineCard
 import com.reelhome.app.designsystem.theme.CineTextPrimary
 import com.reelhome.app.designsystem.theme.CineTextSecondary
 
-private val ButtonShape = RoundedCornerShape(14.dp)
+private val ButtonShape = RoundedCornerShape(17.dp)
 private val ButtonHeight = 54.dp
 
-/** Coral gradient button: 54dp high, 14dp corners. Callers add the 20dp side margins. */
 @Composable
 fun CinePrimaryButton(
     text: String,
@@ -36,14 +39,14 @@ fun CinePrimaryButton(
     enabled: Boolean = true
 ) {
     val fill: Brush = if (enabled) {
-        Brush.horizontalGradient(listOf(CineAccent, CineAccentSecondary))
+        CineAction
     } else {
         SolidColor(CineCard)
     }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ButtonHeight)
+            .heightIn(min = ButtonHeight)
             .clip(ButtonShape)
             .background(fill)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
@@ -51,9 +54,11 @@ fun CinePrimaryButton(
     ) {
         Text(
             text = text,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = if (enabled) CineTextPrimary else CineTextSecondary
+            color = if (enabled) CineBackground else CineTextSecondary
         )
     }
 }
@@ -68,14 +73,17 @@ fun CineSecondaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ButtonHeight)
+            .heightIn(min = ButtonHeight)
             .clip(ButtonShape)
-            .border(1.dp, CineTextSecondary.copy(alpha = 0.4f), ButtonShape)
+            .background(CineTextPrimary.copy(alpha = .045f))
+            .border(1.dp, CineOutline, ButtonShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             style = MaterialTheme.typography.titleMedium,
             color = CineTextPrimary
         )

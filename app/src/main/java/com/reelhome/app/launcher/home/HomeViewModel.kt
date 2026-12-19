@@ -116,7 +116,12 @@ class HomeViewModel @Inject constructor(
 
     fun removeFromDock(key: String) = edit { LayoutOps.removeFromDock(it, key) }
 
-    fun setGrid(columns: Int, rows: Int) = edit { LayoutOps.setGrid(it, columns, rows) }
+    fun setGrid(columns: Int, rows: Int) = edit { layout ->
+        if (layout.slots.size > columns * rows * LayoutOps.MAX_PAGES) {
+            message("Remove some shortcuts before choosing a smaller grid.")
+            layout
+        } else LayoutOps.setGrid(layout, columns, rows)
+    }
 
     fun setPageCount(count: Int) = edit { LayoutOps.setPageCount(it, count) }
 

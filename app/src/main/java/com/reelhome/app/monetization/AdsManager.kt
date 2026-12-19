@@ -25,11 +25,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -66,18 +67,36 @@ class AdsManager @Inject constructor(
     val policy: StateFlow<AdPolicy> = _policy.asStateFlow()
 
     private val _sdkReady = MutableStateFlow(false)
-    private val now = MutableStateFlow(System.currentTimeMillis())
-
-    /** True when ads may be requested: consent obtained, not premium, no ad-free time left. */
-    val adsAllowed: StateFlow<Boolean> = combine(_sdkReady, preferences.settings, now) { ready, settings, time ->
-        ready && !settings.isPremium && settings.adFreeUntil < time
-    }.stateIn(scope, SharingStarted.Eagerly, false)
+    private val consentGranted = MutableStateFlow(false)
+    private val _privacyOptionsRequired = MutableStateFlow(false)
+    val privacyOptionsRequired = _privacyOptionsRequired.asStateFlow()
+    private val _adsAllowed = MutableStateFlow(false)
+    val adsAllowed = _adsAllowed.asStateFlow()
 
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
     private var detailVisits = 0
     private var lastInterstitialAt = 0L
     private var interstitialsThisSession = 0
+
+    // A pause can end without a screen change. Re-evaluate at the saved expiry.
+    init {
+        scope.launch {
+            combine(_sdkReady, consentGranted, preferences.settings) { ready, granted, settings ->
+                if (ready && granted) settings.adFreeUntil else null
+            }.distinctUntilChanged().collectLatest { until ->
+                _adsAllowed.value = false
+                interstitial = null
+                rewarded = null
+                if (until == null) return@collectLatest
+                delay((until - System.currentTimeMillis()).coerceAtLeast(0L))
+                if (!consentInformation.canRequestAds()) return@collectLatest
+                _adsAllowed.value = true
+                preloadInterstitial()
+                preloadRewarded()
+            }
+        }
+    }
 
     fun updatePolicy(policy: AdPolicy) {
         _policy.value = policy
@@ -91,20 +110,23 @@ class AdsManager @Inject constructor(
             params,
             {
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
-                    if (consentInformation.canRequestAds()) startSdk()
+                    refreshConsent()
                 }
             },
-            { _ -> if (consentInformation.canRequestAds()) startSdk() }
+            { _ -> refreshConsent() }
         )
-        if (consentInformation.canRequestAds()) startSdk()
+        refreshConsent()
     }
 
-    val privacyOptionsRequired: Boolean
-        get() = consentInformation.privacyOptionsRequirementStatus ==
+    private fun refreshConsent() {
+        _privacyOptionsRequired.value = consentInformation.privacyOptionsRequirementStatus ==
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        consentGranted.value = consentInformation.canRequestAds()
+        if (consentGranted.value) startSdk()
+    }
 
     fun showPrivacyOptions(activity: Activity) {
-        UserMessagingPlatform.showPrivacyOptionsForm(activity) { _ -> }
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { refreshConsent() }
     }
 
     private fun startSdk() {
@@ -114,23 +136,16 @@ class AdsManager @Inject constructor(
                 RequestConfiguration.Builder().setTestDeviceIds(listOf(BuildConfig.ADMOB_TEST_DEVICE_ID)).build()
             )
         }
-        MobileAds.initialize(context) {
-            _sdkReady.value = true
-            preloadInterstitial()
-            preloadRewarded()
-        }
-    }
-
-    fun refreshClock() {
-        now.value = System.currentTimeMillis()
+        MobileAds.initialize(context) { _sdkReady.value = true }
     }
 
     // -------------------------------------------------------------- interstitial
 
     private fun preloadInterstitial() {
+        if (!adsAllowed.value) return
         InterstitialAd.load(context, BuildConfig.AD_UNIT_INTERSTITIAL, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
+                override fun onAdLoaded(ad: InterstitialAd) { if (adsAllowed.value) interstitial = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) { interstitial = null }
             })
     }
@@ -140,13 +155,12 @@ class AdsManager @Inject constructor(
      * interstitial only when every frequency rule allows it, then continues.
      */
     fun onDetailsClosed(activity: Activity, onContinue: () -> Unit) {
-        refreshClock()
         detailVisits++
         val p = _policy.value
         val ad = interstitial
         val dueByCount = detailVisits % p.interstitialEveryDetails == 0
         val dueByTime = System.currentTimeMillis() - lastInterstitialAt >= p.interstitialMinIntervalMs
-        if (!adsAllowed.value || ad == null || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
+        if (!adsAllowed.value || !consentInformation.canRequestAds() || ad == null || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
             onContinue()
             return
         }
@@ -171,17 +185,21 @@ class AdsManager @Inject constructor(
     // ------------------------------------------------------------------ rewarded
 
     private fun preloadRewarded() {
+        if (!adsAllowed.value) return
         RewardedAd.load(context, BuildConfig.AD_UNIT_REWARDED, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(ad: RewardedAd) { rewarded = ad }
+                override fun onAdLoaded(ad: RewardedAd) { if (adsAllowed.value) rewarded = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) { rewarded = null }
             })
     }
 
-    val rewardedReady: Boolean get() = rewarded != null && _sdkReady.value
-
     /** Optional: the person chooses to watch an ad for a few ad-free hours. */
     fun showRewardedForAdFreeTime(activity: Activity, onResult: (earned: Boolean) -> Unit) {
+        if (!adsAllowed.value || !consentInformation.canRequestAds()) {
+            onResult(false)
+            return
+        }
+        val duration = policy.value.rewardedAdFreeMs
         val ad = rewarded
         if (ad == null) {
             preloadRewarded()
@@ -192,7 +210,7 @@ class AdsManager @Inject constructor(
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 rewarded = null
-                preloadRewarded()
+                if (!earned) preloadRewarded()
                 onResult(earned)
             }
 
@@ -205,8 +223,7 @@ class AdsManager @Inject constructor(
         ad.show(activity) { _ ->
             earned = true
             scope.launch {
-                preferences.setAdFreeUntil(System.currentTimeMillis() + _policy.value.rewardedAdFreeMs)
-                refreshClock()
+                preferences.setAdFreeUntil(System.currentTimeMillis() + duration)
             }
         }
     }

@@ -18,12 +18,8 @@ Local build: install Android Studio, open the project folder, press Run. Or
 3. Unzip `reelhome-debug-apk`, open `app-debug.apk` on the phone, allow "Install unknown apps".
 
 ## 3. Movie data (TMDB)
-Without a key the app runs in demo mode with clearly labelled sample titles.
-1. Create an account at themoviedb.org > Settings > API > request an API key.
-2. GitHub repo > Settings > Secrets and variables > Actions > New secret
-   `TMDB_API_KEY` = your v3 key (or v4 read-access token).
-3. Push any change (or re-run the workflow). The new APK shows real movies.
-Commercial use (an app with ads or subscriptions) needs TMDB's commercial terms.
+Configure TMDB_API_KEY as a secret on the deployed Cloudflare Worker. Check /health for keyConfigured and verify a catalog call. For a separate offline sample build, run gradle -PreelhomePreview=true assembleDebug.
+Commercial use (an app with ads) needs TMDB's commercial terms.
 Check this with TMDB before publishing.
 
 ## 4. AdMob
@@ -34,9 +30,9 @@ test units; release builds use yours.
 3. Fill in AdMob payments, and after publishing link the app to its Play listing
    and host `app-ads.txt` on your developer website.
 
-## 5. Optional: cloud sync and admin dashboard (Supabase)
+## 5. Optional: public ad settings and admin dashboard (Supabase)
 1. Create a Supabase project. Apply `backend/supabase/migrations/*.sql`.
-2. Authentication > Providers > enable anonymous sign-ins.
+2. Create a dashboard administrator as described in admin-dashboard/README.md. Android never signs in.
 3. Secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Settings > API) on GitHub.
 4. Dashboard: see `admin-dashboard/README.md` (deploys to Vercel).
 
@@ -49,10 +45,6 @@ base64 -w0 upload.jks > upload.b64
 GitHub secrets: `KEYSTORE_BASE64` (contents of upload.b64), `KEYSTORE_PASSWORD`,
 `KEY_ALIAS` (reelhome), `KEY_PASSWORD`. Enrol in Play App Signing when you upload.
 
-## 7. Premium subscription
-Play Console > Monetise > Subscriptions > create `reelhome_premium` with a base plan.
-Until it exists the app shows "Premium isn't available yet."
-
-## 8. Privacy policy
+## 7. Privacy policy
 Publish `docs/PRIVACY_POLICY.md` (after filling in the bracketed details) at
 https://reelhome-delta.vercel.app/privacy/, or set `PRIVACY_POLICY_URL` to wherever you host it.

@@ -41,20 +41,22 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.1.0"
+        versionCode = 13
+        versionName = "2.4.0"
 
+        manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
 
         // The app talks to our Cloudflare Worker (backend/tmdb-proxy), which works on networks that
         // block TMDB and keeps the key off the phone. Set TMDB_PROXY_URL to "" to call TMDB directly.
-        val tmdbProxy = config("TMDB_PROXY_URL", "https://api.reelhome.workers.dev/")
+        val tmdbProxy = providers.gradleProperty("TMDB_PROXY_URL")
+            .orElse(providers.environmentVariable("TMDB_PROXY_URL"))
+            .getOrElse("https://api.reelhome.workers.dev/").trim()
         buildConfigField("String", "TMDB_PROXY_URL", quoted(tmdbProxy))
         buildConfigField("String", "TMDB_API_KEY", quoted(if (tmdbProxy.isBlank()) config("TMDB_API_KEY") else ""))
         buildConfigField("String", "SUPABASE_URL", quoted(config("SUPABASE_URL")))
         buildConfigField("String", "SUPABASE_ANON_KEY", quoted(config("SUPABASE_ANON_KEY")))
         buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://reelhome-delta.vercel.app/privacy/")))
-        buildConfigField("String", "PREMIUM_PRODUCT_ID", quoted(config("PREMIUM_PRODUCT_ID", "reelhome_premium")))
         buildConfigField("String", "ADMOB_TEST_DEVICE_ID", quoted(config("ADMOB_TEST_DEVICE_ID")))
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -71,8 +73,23 @@ android {
         }
     }
 
+    val previewCatalog = providers.gradleProperty("reelhomePreview").orNull == "true"
     buildTypes {
+        configureEach {
+            if (previewCatalog) {
+                // Keep the sample library, preferences and launcher separate from the real app.
+                manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+                applicationIdSuffix = ".preview"
+                manifestPlaceholders["appLabel"] = "ReelHome Preview"
+                versionNameSuffix = "-preview"
+                buildConfigField("String", "TMDB_PROXY_URL", quoted(""))
+                buildConfigField("String", "TMDB_API_KEY", quoted(""))
+                buildConfigField("String", "SUPABASE_URL", quoted(""))
+                buildConfigField("String", "SUPABASE_ANON_KEY", quoted(""))
+            }
+        }
         debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "AD_UNIT_NATIVE", quoted(testNative))
             buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(testInterstitial))
             buildConfigField("String", "AD_UNIT_REWARDED", quoted(testRewarded))
@@ -80,9 +97,9 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
-            buildConfigField("String", "AD_UNIT_NATIVE", quoted(config("ADMOB_NATIVE_ID", testNative)))
-            buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(config("ADMOB_INTERSTITIAL_ID", testInterstitial)))
-            buildConfigField("String", "AD_UNIT_REWARDED", quoted(config("ADMOB_REWARDED_ID", testRewarded)))
+            buildConfigField("String", "AD_UNIT_NATIVE", quoted(if (previewCatalog) testNative else config("ADMOB_NATIVE_ID", testNative)))
+            buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(if (previewCatalog) testInterstitial else config("ADMOB_INTERSTITIAL_ID", testInterstitial)))
+            buildConfigField("String", "AD_UNIT_REWARDED", quoted(if (previewCatalog) testRewarded else config("ADMOB_REWARDED_ID", testRewarded)))
         }
     }
 
@@ -160,7 +177,6 @@ dependencies {
     // Monetisation
     implementation("com.google.android.gms:play-services-ads:23.6.0")
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")

@@ -1,5 +1,19 @@
 package com.reelhome.app.profile
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -59,11 +73,7 @@ import com.reelhome.app.designsystem.theme.CineTextSecondary
 import com.reelhome.app.launcher.HomeRole
 import com.reelhome.app.launcher.rememberHomeRoleRequest
 import com.reelhome.app.monetization.AdsManager
-import com.reelhome.app.monetization.PremiumOffer
-import com.reelhome.app.monetization.PremiumRepository
 import com.reelhome.app.notifications.NotificationScheduler
-import com.reelhome.app.sync.SyncRepository
-import com.reelhome.app.sync.SyncState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.DateFormat
 import java.util.Date
@@ -78,16 +88,10 @@ class ProfileViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val library: LibraryRepository,
     private val notifications: NotificationScheduler,
-    val sync: SyncRepository,
-    val premium: PremiumRepository,
     val ads: AdsManager
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = preferences.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
     val profile: StateFlow<TasteProfile> = preferences.tasteProfile.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TasteProfile())
-
-    init {
-        premium.refresh()
-    }
 
     fun setNotifications(enabled: Boolean) {
         viewModelScope.launch {
@@ -96,25 +100,19 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun syncNow() {
-        viewModelScope.launch { sync.syncNow() }
-    }
-
     fun clearHistory(onDone: () -> Unit) {
         viewModelScope.launch {
-            library.clearEverything()
+            library.clearHistory()
             onDone()
         }
     }
 
-    /** Deletes the cloud account (if any) and every bit of personal data on the phone. */
-    fun deleteEverything(onDone: (Boolean) -> Unit) {
+    fun clearDiscoveryData(onDone: () -> Unit) {
         viewModelScope.launch {
-            val serverOk = sync.deleteAccount()
             library.clearEverything()
             preferences.clearPersonalData()
             notifications.cancel()
-            onDone(serverOk)
+            onDone()
         }
     }
 }
@@ -129,10 +127,7 @@ fun ProfileScreen(
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
-    val syncState by viewModel.sync.state.collectAsStateWithLifecycle()
-    val offer by viewModel.premium.offer.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
-    val now = System.currentTimeMillis()
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         viewModel.setNotifications(granted)
@@ -146,15 +141,17 @@ fun ProfileScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        Text("Profile", style = MaterialTheme.typography.headlineMedium, color = CineTextPrimary)
+        PageHeading("Profile")
         Text(
-            if (settings.isPremium) "Premium · ad-free" else "Guest",
+            "Your taste profile and watchlist stay on this device.",
             style = MaterialTheme.typography.bodyMedium,
             color = CineTextSecondary
         )
 
         // Taste
         Card {
+            ReelMark(50.dp)
+            Spacer(Modifier.height(8.dp))
             Text("Your taste", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
             Text(
                 if (profile.isEmpty) "No preferences yet."
@@ -163,44 +160,41 @@ fun ProfileScreen(
                 color = CineTextSecondary
             )
             Spacer(Modifier.height(10.dp))
-            CineSecondaryButton("View taste profile", onOpenTasteProfile)
+            CinePrimaryButton("View taste profile", onOpenTasteProfile)
             Spacer(Modifier.height(8.dp))
             CineSecondaryButton("Edit preferences", onEditPreferences)
         }
 
-        // Premium and ads
         Card {
-            Text("Ads and Premium", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
-            when {
-                settings.isPremium -> Text("Thanks for going Premium. No ads anywhere.", color = CineTextSecondary)
-                settings.adFreeUntil > now -> Text(
-                    "Ad-free until ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(settings.adFreeUntil))}.",
-                    color = CineTextSecondary
-                )
-                else -> Text("ReelHome is free with a few ads between rows. Your home screen never shows ads.", color = CineTextSecondary)
-            }
-            if (!settings.isPremium) {
+            SettingHeading(Icons.Rounded.PlayCircle, "Ads")
+            val adsAllowed by viewModel.ads.adsAllowed.collectAsStateWithLifecycle()
+            val policy by viewModel.ads.policy.collectAsStateWithLifecycle()
+            val privacyRequired by viewModel.ads.privacyOptionsRequired.collectAsStateWithLifecycle()
+            Text(
+                "ReelHome is free with ads. Your phone’s home screen stays ad-free.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = CineTextSecondary
+            )
+            if (settings.adFreeUntil > System.currentTimeMillis()) {
+                val expiry = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                    .format(Date(settings.adFreeUntil))
+                Text("Ads paused until $expiry", color = CineTextPrimary)
+            } else if (adsAllowed) {
                 Spacer(Modifier.height(10.dp))
-                when (val o = offer) {
-                    is PremiumOffer.Available -> CinePrimaryButton("Go Premium · ${o.price}/${o.period}", onClick = {
-                        context.findActivity()?.let { viewModel.premium.purchase(it) }
-                    })
-                    is PremiumOffer.Unavailable -> Text(o.reason, style = MaterialTheme.typography.labelMedium, color = CineTextSecondary)
-                    PremiumOffer.Loading -> Unit
-                }
-                Spacer(Modifier.height(8.dp))
-                CineSecondaryButton("Watch an ad for 2 ad-free hours", onClick = {
+                val minutes = policy.rewardedAdFreeMs / 60_000
+                val duration = if (minutes % 60 == 0L) {
+                    if (minutes == 60L) "1 hour" else "${minutes / 60} hours"
+                } else "$minutes minutes"
+                CineSecondaryButton("Watch an ad to pause ads for $duration", onClick = {
                     val activity = context.findActivity() ?: return@CineSecondaryButton
                     viewModel.ads.showRewardedForAdFreeTime(activity) { earned ->
-                        Toast.makeText(
-                            context,
-                            if (earned) "Enjoy 2 ad-free hours" else "No ad is available right now. Try again later.",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        Toast.makeText(context,
+                            if (earned) "Ads paused for $duration" else "Ad unavailable or skipped.",
+                            Toast.LENGTH_SHORT).show()
                     }
                 })
             }
-            if (viewModel.ads.privacyOptionsRequired) {
+            if (privacyRequired) {
                 Spacer(Modifier.height(8.dp))
                 LinkText("Ad privacy choices") { context.findActivity()?.let { viewModel.ads.showPrivacyOptions(it) } }
             }
@@ -210,7 +204,7 @@ fun ProfileScreen(
         Card {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Notifications", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
+                    SettingHeading(Icons.Rounded.Notifications, "Notifications")
                     Text("At most one alert a day, for the topics you chose.", color = CineTextSecondary,
                         style = MaterialTheme.typography.bodyMedium)
                 }
@@ -230,44 +224,18 @@ fun ProfileScreen(
         // Home screen
         HomeScreenCard()
 
-        // Account and sync
-        Card {
-            Text("Account and sync", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
-            Text(
-                when (val s = syncState) {
-                    SyncState.NotConfigured -> "Everything is stored on this phone only."
-                    SyncState.SignedOut -> "Guest mode. Sync your profile and watchlist to a private guest account."
-                    SyncState.Working -> "Syncing..."
-                    is SyncState.Synced -> "Last synced ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(s.at))}."
-                    is SyncState.Failed -> "Sync failed: ${s.message}"
-                },
-                color = CineTextSecondary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-            if (viewModel.sync.isConfigured) {
-                Spacer(Modifier.height(10.dp))
-                CineSecondaryButton("Sync now", viewModel::syncNow)
-            }
-            Text(
-                "Your list of installed apps and home-screen layout never leave this phone.",
-                style = MaterialTheme.typography.labelMedium,
-                color = CineTextSecondary,
-                modifier = Modifier.padding(top = 10.dp)
-            )
-        }
-
         // Privacy
         Card {
-            Text("Privacy", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
+            SettingHeading(Icons.Rounded.Shield, "Privacy")
             LinkText("Privacy policy") { context.openUrl(BuildConfig.PRIVACY_POLICY_URL) }
             LinkText("Clear watch history and searches") {
                 viewModel.clearHistory { Toast.makeText(context, "History cleared", Toast.LENGTH_SHORT).show() }
             }
-            LinkText("Delete my account and data") { confirmDelete = true }
+            LinkText("Clear discovery data") { confirmDelete = true }
         }
 
         Card {
-            Text("About", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
+            SettingHeading(Icons.Rounded.Info, "About")
             Text(
                 "ReelHome ${BuildConfig.VERSION_NAME}\n\nMovie data and images from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability from JustWatch.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -283,19 +251,15 @@ fun ProfileScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete everything?") },
+            title = { Text("Clear discovery data?") },
             text = {
-                Text("This deletes your taste profile, watchlist, history and any synced guest account. It can't be undone. Purchases are not affected.")
+                Text("This removes your taste profile, watchlist, reactions, viewing and search history on this phone and turns off alerts. Your home screen layout stays the same.")
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    viewModel.deleteEverything { serverOk ->
-                        Toast.makeText(
-                            context,
-                            if (serverOk) "Your data was deleted" else "Deleted on this phone. The server copy couldn't be reached; try again later.",
-                            Toast.LENGTH_LONG
-                        ).show()
+                    viewModel.clearDiscoveryData {
+                        Toast.makeText(context, "Discovery data cleared", Toast.LENGTH_SHORT).show()
                     }
                 }) { Text("Delete", color = CineAccent) }
             },
@@ -311,7 +275,7 @@ private fun HomeScreenCard() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isHome = HomeRole.isDefaultHome(context) }
     val requestHome = rememberHomeRoleRequest { isHome = it }
     Card {
-        Text("Home screen", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
+        SettingHeading(Icons.Rounded.Home, "Home screen")
         Text(
             if (isHome) "ReelHome is your home screen." else "ReelHome isn't your home screen. Using it is optional.",
             style = MaterialTheme.typography.bodyMedium,
@@ -332,8 +296,7 @@ private fun Card(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(CineCard)
+            .cinePanel()
             .padding(16.dp)
     ) { content() }
 }
@@ -347,6 +310,6 @@ private fun LinkText(text: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp)
+            .padding(vertical = 13.dp)
     )
 }

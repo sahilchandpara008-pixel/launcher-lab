@@ -1,5 +1,21 @@
 package com.reelhome.app.discovery
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -94,18 +110,13 @@ fun ExploreScreen(
         columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(0.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                "Explore",
-                style = MaterialTheme.typography.headlineMedium,
-                color = CineTextPrimary,
-                modifier = Modifier.statusBarsPadding().padding(start = 20.dp, top = 12.dp)
-            )
+            PageHeading("Explore", Modifier.statusBarsPadding().padding(horizontal = 18.dp),
+                if (viewModel.isDemo) "Preview" else null)
         }
-        if (viewModel.isDemo) item(span = { GridItemSpan(maxLineSpan) }) { DemoBanner() }
         item(span = { GridItemSpan(maxLineSpan) }) {
             FilterPanel(filters = filters, providers = providers, onChange = viewModel::setFilters)
         }
@@ -136,10 +147,9 @@ fun androidx.compose.foundation.lazy.grid.LazyGridScope.pagedTitles(
     items(count = items.itemCount) { index ->
         val title = items[index]
         if (title != null) {
-            Box(Modifier.padding(horizontal = if (index % 3 == 0) 0.dp else 0.dp)) {
-                PosterCard(title = title, onClick = { onOpenTitle(title) }, width = 200.dp,
-                    modifier = Modifier.padding(start = if (index % 3 == 0) 16.dp else 0.dp, end = if (index % 3 == 2) 16.dp else 0.dp))
-            }
+            val column = index % 3
+            PosterCard(title = title, onClick = { onOpenTitle(title) }, width = 200.dp,
+                modifier = Modifier.padding(start = (16 - column * 5).dp, end = (6 + column * 5).dp))
         }
     }
     if (items.loadState.append is LoadState.Loading) {

@@ -1,12 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Monochrome status-bar icon: house with a film reel. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M12,2.5L3,10.2V20a1.5,1.5 0,0 0,1.5 1.5h15A1.5,1.5 0,0 0,21 20V10.2ZM12,10.5a4.5,4.5 0,1 0,0.01 0ZM12,12a0.9,0.9 0,1 1,-0.01 0ZM9.6,14.2a0.9,0.9 0,1 1,-0.01 0ZM14.4,14.2a0.9,0.9 0,1 1,-0.01 0ZM10.5,17.1a0.9,0.9 0,1 1,-0.01 0ZM13.5,17.1a0.9,0.9 0,1 1,-0.01 0Z" />
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.8" android:scaleY="1.8">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M32,35Q32,29 39,29H57C82,29 83,57 61,61L76,76Q78,79 74,79H59L44,63V76Q44,79 41,79H35Q32,79 32,76Z M46,41Q46,37 49,39L61,46Q64,48 61,50L49,57Q46,59 46,55Z" />
+    </group>
 </vector>

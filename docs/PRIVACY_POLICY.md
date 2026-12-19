@@ -12,8 +12,7 @@ Contact: [privacy contact email].
 - The list of apps installed on your phone is used only on your phone to show your home
   screen and app drawer. It is **never uploaded**.
 - The app shows ads through Google AdMob, which collects device data for advertising, subject to your consent choices.
-- Cloud sync is optional. If you use it, your taste profile and watchlist are stored in a private guest account.
-- You can delete everything from Profile > Privacy > Delete my account and data.
+- No sign-in is needed. Use Profile > Privacy > Clear discovery data to erase your watchlist, taste profile, reactions and history.
 
 ## What stays on your phone
 | Data | Why |
@@ -29,20 +28,15 @@ Contact: [privacy contact email].
 as part of any internet request. ReelHome does not send TMDB your name or account details.
 See TMDB's privacy policy: https://www.themoviedb.org/privacy-policy
 
-**Advertising (Google AdMob).** The free version shows ads between movie rows and occasionally when
+**Advertising (Google AdMob).** ReelHome shows ads between movie rows and occasionally when
 you leave a title page. Google AdMob may collect your device's advertising ID, approximate location
 derived from your IP address, device information, and how you interact with ads, to deliver,
 measure and personalise ads and prevent fraud. Where required (for example in the EEA/UK), you are
-asked for consent first, and you can change your choice in Profile > Ads and Premium > Ad privacy
+asked for consent first, and you can change your choice in Profile > Ads > Ad privacy
 choices. Ads are never shown on your home screen. You can reset or delete your advertising ID in
 Android settings. Google's policy: https://policies.google.com/technologies/partner-sites
 
-**Purchases (Google Play).** Premium subscriptions are processed by Google Play. ReelHome receives
-confirmation of your subscription status, not your payment details.
-
-**Optional cloud sync (Supabase).** Only if sync is enabled and you use it: the app creates an
-anonymous guest account (no name, email or phone) and stores your taste-quiz answers and watchlist
-in it, so they can be restored. Data is sent encrypted (HTTPS) and protected so only your account can read it.
+You may watch a rewarded ad for a break from ads. If configured, the app reads public ad settings from Supabase without uploading your library or preferences.
 
 **Notifications.** If you turn alerts on, the app checks for new releases or picks about once a day and
 shows a notification. Nothing about you is sent for this beyond the normal movie-data requests above.
@@ -57,8 +51,7 @@ We do not sell your personal data.
 
 ## Retention and deletion
 On-phone data stays until you delete it in the app, clear the app's data, or uninstall.
-Synced data stays until you choose "Delete my account and data", which deletes the guest account
-and everything linked to it. Ad data held by Google follows Google's retention policies.
+Ad data held by Google follows Google's retention policies.
 
 ## Children
 ReelHome is not directed at children under 13 and does not knowingly collect their data.

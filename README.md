@@ -6,7 +6,20 @@ DataStore.
 
 Package: `com.reelhome.app`
 
-Continuing the work? Read HANDOFF.md.
+ReelHome 2.4.0 is free and supported by AdMob. All features work without an account.
+The optional launcher uses Android's Home chooser. An animated introduction leads
+to 37 questions across four chapters and a local taste profile. Back from the
+first question opens setup options, including the short quiz. Skip opens discovery.
+Start swiping opens the selected ReelHome launcher or discovery if the user kept
+another launcher. Watchlists and answers stay on the phone.
+
+Fresh Home layouts use four columns, five rows, alphabetical pages and a four-app dock.
+Swipe up for the indexed app drawer. Long-press the hint or an empty cell for settings.
+The clock and movie widget can be enabled there. Existing layouts are preserved.
+
+Run gradle testDebugUnitTest assembleDebug for a live build. Run
+gradle -PreelhomePreview=true assembleDebug for a separate sample-data preview.
+Debug builds and the separate ReelHome Preview use test ads. Set TMDB_API_KEY on the Cloudflare Worker for live data.
 
 ## Build status by phase
 
@@ -14,12 +27,12 @@ Continuing the work? Read HANDOFF.md.
 |---|---|---|
 | 1 | Project, theme, design system, splash, navigation | Done |
 | 2 | Launcher | Done (system widgets pending) |
-| 3 | 28-screen onboarding | Done |
+| 3 | 37 questions and taste profile | Done |
 | 4 | Discovery + TMDB / demo mode | Done |
 | 5 | Details, search, watchlist | Done |
 | 6 | Recommendation engine | Done |
-| 7 | Supabase sync + migrations | Done |
-| 8 | AdMob, premium, notifications | Done (FCM pending) |
+| 7 | Optional public ad configuration | Done |
+| 8 | AdMob and local notifications | Done (FCM pending) |
 | 9 | Admin dashboard (admin-dashboard/) | Done |
 | 10 | Release config and docs (docs/) | Done; upload key and device tests pending |
 

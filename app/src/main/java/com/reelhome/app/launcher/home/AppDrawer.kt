@@ -1,8 +1,36 @@
 package com.reelhome.app.launcher.home
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextOverflow
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,6 +91,16 @@ fun AppDrawer(
     }
     val sections = remember(filtered) { filtered.groupBy { sectionLetter(it.label) } }
 
+    val grid = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    val anchors = remember(sections) {
+        var start = 0
+        sections.map { (label, entries) ->
+            (label to start).also { start += entries.size + 1 }
+        }
+    }
+    LaunchedEffect(trimmed) { grid.scrollToItem(0) }
+
     val launchAndClose: (AppEntry) -> Unit = { app ->
         actions.launch(app)
         onClose()
@@ -70,22 +108,34 @@ fun AppDrawer(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = CineBackground.copy(alpha = 0.97f)
+        color = CineBackground.copy(.98f)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
+                .systemBarsPadding().imePadding()
         ) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close app drawer", tint = CineTextSecondary)
+            Column(Modifier.fillMaxWidth().pointerInput(onClose) {
+                var distance = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { distance = 0f },
+                    onVerticalDrag = { _, dy -> distance += dy },
+                    onDragEnd = { if (distance > 36.dp.toPx()) onClose() }
+                )
+            }) {
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterHorizontally).height(29.dp)) {
+                    Box(Modifier.width(40.dp).height(4.dp).background(Color.White.copy(.45f), CircleShape))
+                }
+                Row(Modifier.padding(start = 18.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Apps", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                    Spacer(Modifier.width(10.dp))
+                    Capsule("${apps.size}")
                 }
             }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search apps") },
+                placeholder = { Text("Search ${apps.size} apps") },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -95,12 +145,12 @@ fun AppDrawer(
                     }
                 },
                 singleLine = true,
-                shape = MaterialTheme.shapes.medium,
+                shape = CircleShape,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { filtered.firstOrNull()?.let(launchAndClose) }),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = CineAccent,
-                    unfocusedBorderColor = CineCard,
+                    unfocusedBorderColor = CineOutline,
                     focusedContainerColor = CineCard,
                     unfocusedContainerColor = CineCard,
                     cursorColor = CineAccent
@@ -110,34 +160,57 @@ fun AppDrawer(
                     .padding(horizontal = 16.dp)
             )
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(layout.columns),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                if (filtered.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(
-                            text = if (apps.isEmpty()) "Loading apps..." else "No apps match \"$trimmed\"",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = CineTextSecondary,
-                            modifier = Modifier.padding(24.dp)
-                        )
-                    }
-                }
-                sections.forEach { (letter, sectionApps) ->
-                    if (trimmed.isEmpty()) {
-                        item(key = "header_$letter", span = { GridItemSpan(maxLineSpan) }) {
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                LazyVerticalGrid(
+                    state = grid,
+                    columns = GridCells.Fixed(4),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (filtered.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             Text(
-                                text = letter,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = CineAccent,
-                                modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp)
+                                text = if (apps.isEmpty()) "Loading apps..." else "No apps match \"$trimmed\"",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = CineTextSecondary,
+                                modifier = Modifier.padding(24.dp)
                             )
                         }
                     }
-                    items(sectionApps, key = { it.key }) { app ->
-                        DrawerItem(app, layout, actions, onLaunch = launchAndClose)
+                    sections.forEach { (letter, sectionApps) ->
+                        if (trimmed.isEmpty()) {
+                            item(key = "header_$letter", span = { GridItemSpan(maxLineSpan) }) {
+                                Text(
+                                    text = letter,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = CineAccentSecondary,
+                                    modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp)
+                                )
+                            }
+                        }
+                        items(sectionApps, key = { it.key }) { app ->
+                            DrawerItem(app, layout, actions, onLaunch = launchAndClose)
+                        }
+                    }
+                }
+                if (trimmed.isEmpty() && anchors.isNotEmpty()) {
+                    fun jump(y: Float, height: Int) {
+                        val index = (y / height.coerceAtLeast(1) * anchors.size).toInt().coerceIn(anchors.indices)
+                        scope.launch { grid.scrollToItem(anchors[index].second) }
+                    }
+                    Column(Modifier.width(32.dp).fillMaxHeight().padding(vertical = 10.dp)
+                        .pointerInput(anchors) { detectTapGestures { jump(it.y, size.height) } }
+                        .pointerInput(anchors) {
+                            detectVerticalDragGestures { change, _ ->
+                                change.consume()
+                                jump(change.position.y, size.height)
+                            }
+                        }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        anchors.forEach { (letter, _) ->
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                Text(letter, color = CineTextSecondary, fontSize = 10.sp, lineHeight = 11.sp)
+                            }
+                        }
                     }
                 }
             }
@@ -167,7 +240,7 @@ private fun DrawerItem(
             ),
         contentAlignment = Alignment.Center
     ) {
-        AppIcon(app = app, iconSize = 50.dp)
+        AppIcon(app = app, iconSize = 45.dp)
         AppLongPressMenu(
             expanded = menuOpen,
             app = app,

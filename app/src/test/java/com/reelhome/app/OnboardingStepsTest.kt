@@ -8,9 +8,16 @@ import org.junit.Test
 class OnboardingStepsTest {
 
     @Test
-    fun fullQuizHas27StepsPlusProfileScreen() {
-        // Screens 1-27 are steps; screen 28 is the taste profile summary.
-        assertEquals(27, OnboardingSteps.full.size)
+    fun fullQuizHasFourChaptersAndThreeSingleTicketPicks() {
+        val steps = OnboardingSteps.full
+        assertEquals(37, steps.size)
+        assertEquals(listOf(8, 10, 12, 7), (0..3).map { chapter -> steps.count { it.chapter == chapter } })
+        val tickets = steps.filter { it.kind.name == "COMPARISON" }
+        assertEquals(listOf("comparison_1", "comparison_2", "more_titles"), tickets.map { it.id })
+        assertTrue(tickets.all { it.min == 1 && it.max == 1 })
+        assertEquals(2, steps.first { it.id == "languages" }.min)
+        assertEquals(1, steps.first { it.id == "countries" }.max)
+        assertTrue(steps.all { it.options.map { option -> option.id }.distinct().size == it.options.size })
     }
 
     @Test
@@ -23,6 +30,19 @@ class OnboardingStepsTest {
     fun quickModeIsShortAndIncludesNotifications() {
         assertTrue(OnboardingSteps.quick.size in 5..8)
         assertTrue(OnboardingSteps.quick.any { it.id == "notifications" })
+    }
+
+    @Test
+    fun bothQuizPathsStartWithTwoFavouritesAndReachFourChapters() {
+        for (steps in listOf(OnboardingSteps.full, OnboardingSteps.quick)) {
+            assertEquals("favourite_movies", steps.first().id)
+            assertEquals(2, steps.first().min)
+            val chapters = steps.map { OnboardingSteps.chapter(it.id) }
+            assertEquals(chapters.sorted(), chapters)
+            assertEquals(listOf(0, 1, 2, 3), chapters.distinct())
+            assertEquals("notifications", steps.last().id)
+            assertEquals(2, steps.last().min)
+        }
     }
 
     @Test

@@ -1,29 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- In-app splash logo: coral tile with the ReelHome mark (house + film reel). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="112dp"
-    android:height="112dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <path
-        android:fillColor="#FFFF515F"
-        android:pathData="M30,4h48a26,26 0,0 1,26 26v48a26,26 0,0 1,-26 26h-48a26,26 0,0 1,-26 -26v-48a26,26 0,0 1,26 -26z" />
-
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="1.25"
-        android:scaleY="1.25">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M54,31L32,50V73.5a3.5,3.5 0 0,0 3.5,3.5H72.5a3.5,3.5 0 0,0 3.5,-3.5V50Z"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeLineJoin="round"
-            android:strokeWidth="3" />
-        <path
-            android:fillColor="#FFFF515F"
-            android:fillType="evenOdd"
-            android:pathData="M43.50,60.00a10.5,10.5 0 1,0 21.0,0a10.5,10.5 0 1,0 -21.0,0ZM51.75,54.70a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM56.79,58.36a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM54.87,64.29a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM48.63,64.29a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM46.71,58.36a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0ZM52.60,60.00a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0Z" />
-    </group>
-</vector>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/reel_mark"
+    android:inset="15%" />

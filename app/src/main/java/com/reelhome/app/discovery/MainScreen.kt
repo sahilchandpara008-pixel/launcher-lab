@@ -1,5 +1,25 @@
 package com.reelhome.app.discovery
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Explore
@@ -58,7 +78,7 @@ fun MainScreen(
         containerColor = CineBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar(containerColor = CineSurface) {
+            NavigationBar(containerColor = CineSurface, tonalElevation = 0.dp) {
                 MainTab.entries.forEach { tab ->
                     val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                     NavigationBarItem(
@@ -70,12 +90,15 @@ fun MainScreen(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
+                        icon = {
+                            val zoom by animateFloatAsState(if (selected) 1.1f else 1f, label = "Selected tab")
+                            Icon(tab.icon, contentDescription = null, modifier = Modifier.scale(zoom))
+                        },
+                        label = { Text(tab.label, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color.White,
+                            selectedIconColor = CineAccent,
                             selectedTextColor = CineAccent,
-                            indicatorColor = CineAccent,
+                            indicatorColor = CineAccent.copy(.15f),
                             unselectedIconColor = CineTextSecondary,
                             unselectedTextColor = CineTextSecondary
                         )
@@ -87,7 +110,9 @@ fun MainScreen(
         NavHost(
             navController = tabsNav,
             startDestination = MainTab.HOME.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding).background(CineBackdrop),
+            enterTransition = { fadeIn(tween(215)) + slideInVertically(tween(230)) { it / 32 } },
+            exitTransition = { fadeOut(tween(125)) }
         ) {
             composable(MainTab.HOME.route) { HomeFeedScreen(onOpenTitle = onOpenTitle) }
             composable(MainTab.EXPLORE.route) { ExploreScreen(onOpenTitle = onOpenTitle) }

@@ -1,5 +1,20 @@
 package com.reelhome.app.search
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -158,10 +173,12 @@ fun SearchScreen(
     }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        PageHeading("Search", Modifier.padding(horizontal = 18.dp),
+            if (viewModel.isDemo) "Preview" else null)
         OutlinedTextField(
             value = query,
             onValueChange = viewModel::setQuery,
-            placeholder = { Text("Search movies, series, actors") },
+            placeholder = { Text("Movies, series, people", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 Row {
@@ -181,7 +198,7 @@ fun SearchScreen(
             keyboardActions = KeyboardActions(onSearch = { viewModel.submit() }),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = CineAccent,
-                unfocusedBorderColor = CineCard,
+                unfocusedBorderColor = CineOutline,
                 focusedContainerColor = CineCard,
                 unfocusedContainerColor = CineCard,
                 cursorColor = CineAccent
@@ -191,7 +208,7 @@ fun SearchScreen(
 
         TabRow(
             selectedTabIndex = tab.ordinal,
-            containerColor = CineBackground,
+            containerColor = Color.Transparent,
             contentColor = CineTextPrimary,
             indicator = { positions ->
                 TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(positions[tab.ordinal]), color = CineAccent)
@@ -206,10 +223,12 @@ fun SearchScreen(
             columns = GridCells.Fixed(3),
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(bottom = 24.dp, top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (viewModel.isDemo) item(span = { GridItemSpan(maxLineSpan) }) { DemoBanner() }
+            if (query.isBlank() && tab != SearchTab.PEOPLE && !showFilters && history.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader("Popular right now") }
+            }
             if (showFilters && tab != SearchTab.PEOPLE) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     FilterPanel(filters = filters, providers = providers, onChange = viewModel::setFilters,
@@ -253,7 +272,8 @@ fun SearchScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clickable { viewModel.setTab(SearchTab.ALL); viewModel.setQuery(person.name) }
                         ) {
-                            PersonAvatar(person, size = 84.dp)
+                            PersonAvatar(person, size = 82.dp)
+                            Spacer(Modifier.height(7.dp))
                             Text(person.name, style = MaterialTheme.typography.labelLarge, color = CineTextPrimary, maxLines = 2)
                             if (person.knownFor.isNotBlank()) {
                                 Text(person.knownFor, style = MaterialTheme.typography.labelMedium, color = CineTextSecondary, maxLines = 1)

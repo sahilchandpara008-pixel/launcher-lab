@@ -1,5 +1,18 @@
 package com.reelhome.app.discovery
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,16 +81,20 @@ fun HomeFeedScreen(
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
-            Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
-                Text(greeting(), style = MaterialTheme.typography.headlineMedium, color = CineTextPrimary)
-                Text("What are we watching tonight?", style = MaterialTheme.typography.bodyMedium, color = CineTextSecondary)
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                ReelMark(39.dp)
+                Column(Modifier.padding(start = 7.dp).weight(1f)) {
+                    Text("ReelHome", style = MaterialTheme.typography.headlineMedium, color = CineTextPrimary)
+                    Text(greeting(), style = MaterialTheme.typography.labelMedium, color = CineTextSecondary)
+                }
+                if (state.isDemo) Capsule("Preview")
             }
         }
-        if (state.isDemo) item { DemoBanner() }
 
         when {
             state.loading -> {
-                item { SkeletonBox(Modifier.padding(20.dp).fillMaxWidth().aspectRatio(16f / 9f)) }
+                item { SkeletonBox(Modifier.padding(20.dp).fillMaxWidth().aspectRatio(1.02f)) }
                 items(3) { SkeletonRow() }
             }
             state.error != null && state.rows.isEmpty() -> item {
@@ -113,49 +130,59 @@ private fun FeaturedCarousel(titles: List<Title>, onOpen: (Title) -> Unit) {
     LaunchedEffect(titles) {
         while (true) {
             delay(5_000)
-            if (titles.isNotEmpty()) pager.animateScrollToPage((pager.currentPage + 1) % titles.size)
+            if (!pager.isScrollInProgress && titles.size > 1) pager.animateScrollToPage((pager.currentPage + 1) % titles.size)
         }
     }
-    Column(Modifier.padding(top = 16.dp)) {
+    Column {
         HorizontalPager(
             state = pager,
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            pageSpacing = 12.dp
+            contentPadding = PaddingValues(horizontal = 18.dp),
+            pageSpacing = 10.dp
         ) { page ->
             val title = titles[page]
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable { onOpen(title) }
-            ) {
+            Box(Modifier.fillMaxWidth().heightIn(max = 432.dp).aspectRatio(1.02f)
+                .graphicsLayer {
+                    val distance = kotlin.math.abs(pager.currentPage - page + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
+                    scaleY = 1f - .055f * distance
+                    alpha = 1f - .24f * distance
+                }
+                .clip(RoundedCornerShape(26.dp))
+                .border(1.dp, CineOutline, RoundedCornerShape(26.dp))
+                .clickable(onClickLabel = "View details") { onOpen(title) }) {
                 PosterImage(title, Modifier.fillMaxSize(), backdrop = true)
                 ScrimBottom()
-                Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                    Text(title.name, style = MaterialTheme.typography.titleLarge, color = Color.White,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        listOfNotNull(title.year?.toString(), title.genreIds.take(2).joinToString(" · ") { Genres.name(it) }.ifBlank { null })
-                            .joinToString(" • "),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
+                Row(Modifier.padding(16.dp).background(CineBackground.copy(.84f), CircleShape)
+                    .padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(15.dp), tint = CineAccentSecondary)
+                    Text("  Spotlight", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                }
+                Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
+                    Text(title.name, style = MaterialTheme.typography.headlineLarge, color = Color.White,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (title.rating > 0) {
+                            Icon(Icons.Rounded.Star, null, tint = CineGold, modifier = Modifier.size(16.dp))
+                            Text(" %.1f   ".format(java.util.Locale.US, title.rating), color = CineGold,
+                                style = MaterialTheme.typography.labelLarge)
+                        }
+                        Text(listOfNotNull(title.year?.toString(), title.type.label,
+                            title.genreIds.take(2).joinToString(" · ") { Genres.name(it) }.ifBlank { null })
+                            .joinToString("  ·  "), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelMedium, color = Color.White)
+                    }
+                    Row(Modifier.padding(top = 16.dp).background(CineAction, CircleShape)
+                        .padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("View details", style = MaterialTheme.typography.labelLarge, color = CineBackground)
+                        Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = CineBackground)
+                    }
                 }
             }
         }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 10.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
+        Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
             repeat(titles.size) { i ->
-                Box(
-                    Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(if (i == pager.currentPage) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(if (i == pager.currentPage) CineAccent else CineTextSecondary.copy(alpha = 0.5f))
-                )
+                val width by animateDpAsState(if (i == pager.currentPage) 23.dp else 6.dp, label = "Slide position")
+                Box(Modifier.size(width, 6.dp).clip(CircleShape)
+                    .background(if (i == pager.currentPage) CineAccent else CineTextSecondary.copy(.35f)))
             }
         }
     }

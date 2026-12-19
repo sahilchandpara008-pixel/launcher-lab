@@ -1,5 +1,12 @@
 package com.reelhome.app.designsystem.components
 
+import com.reelhome.app.designsystem.theme.*
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -72,9 +79,11 @@ private val DemoPalettes = listOf(
 fun PosterImage(title: Title, modifier: Modifier = Modifier, backdrop: Boolean = false) {
     val url = if (backdrop) title.backdropUrl ?: title.posterUrl else title.posterUrl
     Box(modifier = modifier.background(CineCard)) {
-        if (url != null) {
+        var failed by remember(url) { mutableStateOf(false) }
+        if (url != null && !failed) {
             AsyncImage(
                 model = url,
+                onError = { failed = true },
                 contentDescription = title.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -108,20 +117,20 @@ fun PosterCard(
     title: Title,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = 116.dp,
+    width: Dp = 128.dp,
     selected: Boolean = false,
     showMeta: Boolean = true,
     badge: String? = null
 ) {
-    val shape = RoundedCornerShape(12.dp)
-    Column(modifier = modifier.width(width)) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(modifier = modifier.width(width).clip(shape).clickable(onClick = onClick)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .clip(shape)
                 .then(if (selected) Modifier.border(3.dp, CineSelectedBorder, shape) else Modifier)
-                .clickable(onClick = onClick)
+                .border(1.dp, CineOutline, shape)
         ) {
             PosterImage(title, Modifier.fillMaxSize())
             if (selected) {
@@ -140,6 +149,7 @@ fun PosterCard(
             if (badge != null) {
                 Text(
                     text = badge,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = Color.White,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
@@ -147,13 +157,13 @@ fun PosterCard(
                         .align(Alignment.TopStart)
                         .padding(6.dp)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color.Black.copy(alpha = 0.6f))
+                        .background(CineBackground.copy(alpha = .84f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
         }
         if (showMeta) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(9.dp))
             Text(
                 text = title.name,
                 style = MaterialTheme.typography.labelLarge,
@@ -169,7 +179,7 @@ fun PosterCard(
                 )
                 if (title.rating > 0) {
                     Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFC107), modifier = Modifier.size(12.dp))
+                    Icon(Icons.Rounded.Star, contentDescription = null, tint = CineGold, modifier = Modifier.size(12.dp))
                     Text(
                         text = String.format(java.util.Locale.US, "%.1f", title.rating),
                         style = MaterialTheme.typography.labelMedium,
@@ -215,10 +225,12 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 14.dp, top = 24.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = CineTextPrimary, modifier = Modifier.weight(1f))
+        Box(Modifier.width(4.dp).height(19.dp).clip(CircleShape).background(CineAction))
+        Spacer(Modifier.width(9.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, color = CineTextPrimary, modifier = Modifier.weight(1f).semantics { heading() })
         if (action != null && onAction != null) {
             TextButton(onClick = onAction) { Text(action, color = CineAccent) }
         }
@@ -278,13 +290,11 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Something went wrong", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
+        ReelMark(56.dp)
+        Spacer(Modifier.height(12.dp))
+        Text("Can’t load this right now", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
         Spacer(Modifier.height(6.dp))
         Text(friendlyError(message), style = MaterialTheme.typography.bodyMedium, color = CineTextSecondary, textAlign = TextAlign.Center)
-        if (com.reelhome.app.BuildConfig.DEBUG && message.isNotBlank() && friendlyError(message) != message) {
-            Spacer(Modifier.height(6.dp))
-            Text(message, style = MaterialTheme.typography.labelSmall, color = CineTextSecondary.copy(alpha = 0.6f), textAlign = TextAlign.Center)
-        }
         Spacer(Modifier.height(16.dp))
         CineSecondaryButton(text = "Try again", onClick = onRetry, modifier = Modifier.width(180.dp))
     }
@@ -307,17 +317,12 @@ fun friendlyError(message: String?): String {
 /** Shown wherever demo content appears, so it is never mistaken for real listings. */
 @Composable
 fun DemoBanner(modifier: Modifier = Modifier) {
-    Text(
-        text = "Demo mode: sample titles for testing. Add a TMDB API key to show real movies.",
-        style = MaterialTheme.typography.labelMedium,
-        color = CineTextPrimary,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(CineAccent.copy(alpha = 0.18f))
-            .padding(10.dp)
-    )
+    Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Capsule("Preview")
+        Spacer(Modifier.width(9.dp))
+        Text("Sample titles", style = MaterialTheme.typography.labelMedium, color = CineTextSecondary)
+    }
 }
 
 @Composable
@@ -325,6 +330,6 @@ fun BoxScope.ScrimBottom() {
     Box(
         Modifier
             .matchParentSize()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(.28f), CineBackground.copy(.97f))))
     )
 }

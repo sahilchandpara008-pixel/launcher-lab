@@ -30,11 +30,10 @@ data class AppFlowState(
 )
 
 /** Saved quiz position so an interrupted quiz resumes where it stopped. */
-data class QuizProgress(val mode: String?, val stepIndex: Int)
+data class QuizProgress(val mode: String?, val stepIndex: Int, val stepId: String?)
 
 data class AppSettings(
     val notificationsEnabled: Boolean = false,
-    val isPremium: Boolean = false,
     val adFreeUntil: Long = 0,
     val region: String = "IN"
 )
@@ -61,13 +60,12 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     val quizProgress: Flow<QuizProgress> = data.map { prefs ->
-        QuizProgress(prefs[QUIZ_MODE], prefs[QUIZ_STEP] ?: 0)
+        QuizProgress(prefs[QUIZ_MODE], prefs[QUIZ_STEP] ?: 0, prefs[QUIZ_ID])
     }
 
     val settings: Flow<AppSettings> = data.map { prefs ->
         AppSettings(
             notificationsEnabled = prefs[NOTIFICATIONS_ENABLED] ?: false,
-            isPremium = prefs[IS_PREMIUM] ?: false,
             adFreeUntil = prefs[AD_FREE_UNTIL] ?: 0L,
             region = prefs[REGION] ?: "IN"
         )
@@ -80,29 +78,30 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
-        context.reelDataStore.edit { it[ONBOARDING_COMPLETED] = completed }
-    }
-
-    suspend fun saveTasteProfile(profile: TasteProfile) {
-        val encoded = json.encodeToString(TasteProfile.serializer(), profile.copy(updatedAt = System.currentTimeMillis()))
-        context.reelDataStore.edit { it[TASTE_PROFILE] = encoded }
-    }
-
-    suspend fun currentTasteProfile(): TasteProfile = tasteProfile.first()
-
-    suspend fun saveQuizProgress(mode: String?, stepIndex: Int) {
         context.reelDataStore.edit {
+            it[ONBOARDING_COMPLETED] = completed
+            if (completed) {
+                it.remove(QUIZ_MODE)
+                it.remove(QUIZ_STEP)
+                it.remove(QUIZ_ID)
+            }
+        }
+    }
+
+    suspend fun saveTasteProfile(profile: TasteProfile, mode: String?, stepIndex: Int, stepId: String?) {
+        val encoded = json.encodeToString(TasteProfile.serializer(), profile.copy(updatedAt = System.currentTimeMillis()))
+        context.reelDataStore.edit {
+            it[TASTE_PROFILE] = encoded
             if (mode == null) it.remove(QUIZ_MODE) else it[QUIZ_MODE] = mode
+            if (stepId == null) it.remove(QUIZ_ID) else it[QUIZ_ID] = stepId
             it[QUIZ_STEP] = stepIndex
         }
     }
 
+    suspend fun currentTasteProfile(): TasteProfile = tasteProfile.first()
+
     suspend fun setNotificationsEnabled(enabled: Boolean) {
         context.reelDataStore.edit { it[NOTIFICATIONS_ENABLED] = enabled }
-    }
-
-    suspend fun setPremium(premium: Boolean) {
-        context.reelDataStore.edit { it[IS_PREMIUM] = premium }
     }
 
     suspend fun setAdFreeUntil(until: Long) {
@@ -123,15 +122,17 @@ class UserPreferencesRepository @Inject constructor(
             it.remove(ONBOARDING_COMPLETED)
             it.remove(QUIZ_MODE)
             it.remove(QUIZ_STEP)
+            it.remove(QUIZ_ID)
         }
     }
 
-    /** "Delete my data": everything personal, but keeps purchase state. */
+    /** Clear discovery preferences without changing the launcher layout or an earned ad break. */
     suspend fun clearPersonalData() {
         context.reelDataStore.edit {
             it.remove(TASTE_PROFILE)
             it.remove(QUIZ_MODE)
             it.remove(QUIZ_STEP)
+            it.remove(QUIZ_ID)
             it.remove(NOTIFIED_TITLES)
             it.remove(ONBOARDING_COMPLETED)
             it[NOTIFICATIONS_ENABLED] = false
@@ -142,10 +143,10 @@ class UserPreferencesRepository @Inject constructor(
         val LAUNCHER_INTRO_SEEN = booleanPreferencesKey("launcher_intro_seen")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val TASTE_PROFILE = stringPreferencesKey("taste_profile")
+        val QUIZ_ID = stringPreferencesKey("quiz_step_id")
         val QUIZ_MODE = stringPreferencesKey("quiz_mode")
         val QUIZ_STEP = intPreferencesKey("quiz_step")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
-        val IS_PREMIUM = booleanPreferencesKey("is_premium")
         val AD_FREE_UNTIL = longPreferencesKey("ad_free_until")
         val REGION = stringPreferencesKey("region")
         val NOTIFIED_TITLES = stringSetPreferencesKey("notified_titles")

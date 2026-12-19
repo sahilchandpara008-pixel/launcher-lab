@@ -1,4 +1,14 @@
-# ReelHome handoff (18 Dec 2026)
+# ReelHome 2.4.0
+
+The Android app is free, with local watchlists and preferences. It uses AdMob only.
+The optional Supabase client reads the public ad policy. Sign-in belongs to the separate admin dashboard.
+Use the README for current build instructions. No database migration or deletion is required for this update.
+Before rollout, review any historical cloud records from earlier installations separately.
+The live catalog requires a configured TMDB_API_KEY on the Cloudflare Worker.
+
+## Archived handoff for 2.1.0 (18 Dec 2026)
+
+The notes below describe the earlier version. The previous monetization and sync plans are retired.
 
 ## What this is
 ReelHome is a movie/series discovery app (inspired by the structure of MovMate:

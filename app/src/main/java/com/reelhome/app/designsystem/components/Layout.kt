@@ -31,7 +31,7 @@ fun CineGradientBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(CineSurface, CineBackground))),
+            .background(com.reelhome.app.designsystem.theme.CineBackdrop),
         content = content
     )
 }
@@ -50,6 +50,8 @@ fun CineEmptyState(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        ReelMark(androidx.compose.ui.unit.Dp(78f))
+        Spacer(Modifier.height(18.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,

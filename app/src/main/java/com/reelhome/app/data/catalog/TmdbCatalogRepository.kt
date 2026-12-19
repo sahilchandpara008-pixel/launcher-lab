@@ -168,12 +168,14 @@ class TmdbCatalogRepository @Inject constructor(
             .take(14)
             .map { Provider(it.providerId, it.providerName, TmdbImages.logo(it.logoPath)) }
 
-    override suspend fun onboardingTitles(): List<Title> = cached("onboarding:titles") {
-        (api.popularMovies(region).results + api.trending().results.filter { it.mediaType == "movie" })
-            .map { it.toTitle(MediaType.MOVIE) }
+    override suspend fun onboardingTitles(): List<Title> = cached("onboarding:mixed:v2") {
+        val trending = api.trending().titles(null)
+        val movies = api.popularMovies(region).titles(MediaType.MOVIE)
+        val series = runCatching { section(FeedSection.POPULAR_SERIES) }.getOrDefault(emptyList())
+        (trending + movies + series.take(10))
             .filter { it.posterUrl != null }
             .distinctBy { it.key }
-            .take(30)
+            .take(50)
     }
 
     // ------------------------------------------------------------------ helpers
@@ -184,7 +186,8 @@ class TmdbCatalogRepository @Inject constructor(
             val fresh = load()
             cache.put(CacheEntity(key, json.encodeToString(serializer, fresh), System.currentTimeMillis()))
             fresh
-        } catch (e: IOException) {
+        } catch (e: Exception) {
+            if (e !is IOException && !(e is retrofit2.HttpException && e.code() >= 500)) throw e
             val stored = cache.get(key) ?: throw e
             json.decodeFromString(serializer, stored.json)
         }
@@ -196,7 +199,8 @@ class TmdbCatalogRepository @Inject constructor(
             val fresh = load()
             cache.put(CacheEntity(key, json.encodeToString(serializer, fresh), System.currentTimeMillis()))
             fresh
-        } catch (e: IOException) {
+        } catch (e: Exception) {
+            if (e !is IOException && !(e is retrofit2.HttpException && e.code() >= 500)) throw e
             val stored = cache.get(key) ?: throw e
             json.decodeFromString(serializer, stored.json)
         }

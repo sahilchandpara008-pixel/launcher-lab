@@ -12,7 +12,7 @@ import com.reelhome.app.designsystem.theme.ReelHomeTheme
 import com.reelhome.app.monetization.AdsManager
 import com.reelhome.app.navigation.ReelHomeNavHost
 import com.reelhome.app.notifications.EXTRA_OPEN_TITLE
-import com.reelhome.app.sync.SyncRepository
+import com.reelhome.app.monetization.AdPolicyLoader
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var ads: AdsManager
-    @Inject lateinit var sync: SyncRepository
+    @Inject lateinit var adPolicyLoader: AdPolicyLoader
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         // Consent first; the ads SDK only starts once consent allows it.
         // No ad is ever shown at startup.
         ads.gatherConsent(this)
-        lifecycleScope.launch { sync.loadRemoteConfig() }
+        lifecycleScope.launch { adPolicyLoader.load() }
 
         setContent {
             ReelHomeTheme {

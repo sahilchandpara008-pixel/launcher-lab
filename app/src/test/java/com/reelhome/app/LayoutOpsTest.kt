@@ -7,6 +7,26 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LayoutOpsTest {
+    @Test
+    fun shrinkingGridPreservesEveryShortcut() {
+        val capacity = LayoutOps.MAX_PAGES * 20
+        val full = HomeLayout(columns = 5, rows = 6, pageCount = LayoutOps.MAX_PAGES,
+            slots = (0..capacity).associateWith { "app$it" })
+        assertEquals(full, LayoutOps.setGrid(full, 4, 5))
+        val fits = full.copy(slots = full.slots - capacity)
+        assertEquals(fits.slots, LayoutOps.setGrid(fits, 4, 5).slots)
+    }
+
+
+    @Test
+    fun freshHomePaginatesTheRecordedAppCount() {
+        val keys = (1..158).map { "shortcut$it" }
+        val home = LayoutOps.populate(HomeLayout(), keys, listOf("phone", "sms", "web", "camera"))
+        assertEquals(8, home.pageCount)
+        assertEquals(keys, home.slots.toSortedMap().values.toList())
+        assertEquals(false, home.showMovieWidget)
+        assertEquals(1, LayoutOps.populate(HomeLayout(), emptyList(), emptyList()).pageCount)
+    }
 
     @Test
     fun moveSwapsOccupiedCells() {

@@ -5,7 +5,7 @@ Read HANDOFF.md first. It has the current status, what's left and the rules.
 ## Quick facts
 - Android app, package `com.reelhome.app`, Kotlin + Jetpack Compose + Material 3, Hilt, Room,
   DataStore, Retrofit/OkHttp + kotlinx.serialization, Coil, Paging 3, WorkManager,
-  AdMob + UMP consent, Play Billing.
+  AdMob + UMP consent. The Android app is free, with device-local data and no sign-in.
 - AGP 8.10.1, Gradle 8.11.1, Kotlin 2.0.21, KSP 2.0.21-1.0.25, Hilt 2.56.2.
   compileSdk/targetSdk 36 (Play requires API 36 for new apps), minSdk 26.
 - Build: GitHub Actions (`.github/workflows/build.yml`) runs unit tests and builds

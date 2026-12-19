@@ -1,5 +1,13 @@
 package com.reelhome.app.launcher.home
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.text.style.TextOverflow
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -30,7 +38,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Movie
@@ -73,6 +82,7 @@ import kotlinx.coroutines.delay
 
 private val TextShadow = Shadow(color = Color.Black.copy(alpha = 0.6f), offset = Offset(0f, 2f), blurRadius = 8f)
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(viewModel: HomeViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -121,7 +131,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, Color.Black.copy(alpha = 0.45f))
+                    listOf(Color.Black.copy(alpha = 0.12f), Color.Transparent, Color.Black.copy(alpha = 0.21f))
                 )
             )
     ) {
@@ -139,7 +149,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
                     )
                 }
         ) {
-            HomeHeader(onOpenSettings = { settingsOpen = true })
+            if (layout.showMovieWidget) HomeHeader(onOpenSettings = { settingsOpen = true })
 
             if (layout.showMovieWidget) {
                 MovieWidget(
@@ -158,25 +168,33 @@ fun HomeScreen(viewModel: HomeViewModel) {
                     page = page,
                     layout = layout,
                     appsByKey = state.appsByKey,
-                    actions = actions
+                    actions = actions,
+                    onBlankLongPress = { settingsOpen = true }
                 )
             }
 
             PageIndicator(count = layout.pageCount, current = pagerState.currentPage)
 
+            Column(Modifier.fillMaxWidth().height(48.dp).combinedClickable(
+                onClick = { drawerOpen = true }, onLongClick = { settingsOpen = true },
+                onLongClickLabel = "Home screen settings"
+            ), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(Icons.Rounded.KeyboardArrowUp, null, Modifier.size(19.dp), tint = Color.White)
+                Text("Swipe up for all apps", style = MaterialTheme.typography.labelMedium.copy(shadow = TextShadow),
+                    color = Color.White)
+            }
             Dock(
                 layout = layout,
                 appsByKey = state.appsByKey,
                 actions = actions,
-                onOpenDrawer = { drawerOpen = true },
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
             )
         }
 
         AnimatedVisibility(
             visible = drawerOpen,
-            enter = slideInVertically { it / 3 } + fadeIn(),
-            exit = slideOutVertically { it / 3 } + fadeOut()
+            enter = slideInVertically(tween(295)) { it } + fadeIn(tween(200)),
+            exit = slideOutVertically(tween(240)) { it } + fadeOut(tween(210))
         ) {
             AppDrawer(
                 apps = state.apps,
@@ -258,12 +276,13 @@ private fun MovieWidget(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Brush.horizontalGradient(listOf(CineAccent.copy(alpha = 0.92f), CineAccentSecondary.copy(alpha = 0.85f))))
+            .background(Brush.horizontalGradient(listOf(Color(0xF22C1C2C), Color(0xF212111D))))
+            .border(1.dp, CineOutline, RoundedCornerShape(18.dp))
             .clickable(onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Rounded.Movie, contentDescription = null, tint = Color.White)
+        ReelMark(39.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Movie night", style = MaterialTheme.typography.titleMedium, color = Color.White)
@@ -293,9 +312,9 @@ private fun PageIndicator(count: Int, current: Int) {
             Box(
                 modifier = Modifier
                     .padding(horizontal = 3.dp)
-                    .size(if (index == current) 8.dp else 6.dp)
+                    .size(if (index == current) 16.dp else 5.dp, 5.dp)
                     .clip(CircleShape)
-                    .background(if (index == current) Color.White else Color.White.copy(alpha = 0.45f))
+                    .background(if (index == current) CineAccentSecondary else Color.White.copy(alpha = 0.56f))
             )
         }
     }
@@ -307,17 +326,14 @@ private fun Dock(
     layout: HomeLayout,
     appsByKey: Map<String, AppEntry>,
     actions: HomeActions,
-    onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(Color.White.copy(alpha = 0.14f))
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically
     ) {
         layout.dock.mapNotNull(appsByKey::get).forEach { app ->
@@ -344,16 +360,6 @@ private fun Dock(
                     onDismiss = { menuOpen = false }
                 )
             }
-        }
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.22f))
-                .clickable(onClick = onOpenDrawer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Rounded.Apps, contentDescription = "All apps", tint = Color.White)
         }
     }
     if (layout.dock.isEmpty()) {

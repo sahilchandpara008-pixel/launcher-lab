@@ -9,7 +9,7 @@ default `ad_policy` configuration the app reads.
 - CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
 ## Required project settings
-- Authentication > Sign In / Providers > **Allow anonymous sign-ins: on** (guest sync).
+- App users need no authentication. Anonymous sign-in is not required. Keep dashboard admin authentication enabled.
 - Add the first admin: create a user under Authentication > Users, then
   `insert into public.admins (user_id) values ('<user id>');`
 

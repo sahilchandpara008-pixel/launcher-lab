@@ -33,12 +33,6 @@ export default async function Overview() {
   const tmdb = await tmdbHealth();
 
   const cards: [string, string][] = [
-    ["users_total", "Users"],
-    ["guests", "Guest accounts"],
-    ["active_7d", "Active, last 7 days"],
-    ["active_30d", "Active, last 30 days"],
-    ["watchlist_items", "Watchlist items"],
-    ["subscriptions_active", "Active Premium"],
     ["banners_active", "Live banners"],
     ["collections_active", "Live collections"]
   ];
@@ -71,7 +65,7 @@ export default async function Overview() {
           </tr>
         </tbody>
       </table>
-      <p className="muted">Statistics are aggregates only. Active users are counted from synced profiles.</p>
+      <p className="muted">Content totals come from the dashboard. ReelHome keeps viewer preferences and watchlists on each device.</p>
     </Shell>
   );
 }

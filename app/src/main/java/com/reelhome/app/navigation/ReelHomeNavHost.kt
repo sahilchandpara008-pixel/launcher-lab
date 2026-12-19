@@ -1,5 +1,10 @@
 package com.reelhome.app.navigation
 
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
+import com.reelhome.app.launcher.HomeRole
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +33,7 @@ import com.reelhome.app.splash.SplashRoute
 fun ReelHomeNavHost(
     navController: NavHostController = rememberNavController()
 ) {
+    val context = LocalContext.current
     val appFlow: AppFlowViewModel = hiltViewModel()
 
     fun replaceWith(route: String, current: String) {
@@ -58,7 +64,12 @@ fun ReelHomeNavHost(
         }
     }
 
-    NavHost(navController = navController, startDestination = Routes.SPLASH) {
+    NavHost(navController = navController, startDestination = Routes.SPLASH,
+        enterTransition = { fadeIn(tween(240)) + slideInHorizontally(tween(290)) { it / 7 } },
+        exitTransition = { fadeOut(tween(160)) },
+        popEnterTransition = { fadeIn(tween(200)) + slideInHorizontally(tween(230)) { -it / 7 } },
+        popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(210)) { it / 7 } }
+    ) {
 
         composable(Routes.SPLASH) {
             SplashRoute(onFinished = { destination -> replaceWith(destination, Routes.SPLASH) })
@@ -66,7 +77,11 @@ fun ReelHomeNavHost(
 
         composable(Routes.LAUNCHER_INTRO) {
             LauncherIntroScreen(
-                onContinue = { appFlow.markLauncherIntroSeen { replaceWith(Routes.ONBOARDING, Routes.LAUNCHER_INTRO) } }
+                onContinue = {
+                    appFlow.markLauncherIntroSeen {
+                        replaceWith(Routes.quiz(OnboardingSteps.MODE_FULL), Routes.LAUNCHER_INTRO)
+                    }
+                }
             )
         }
 
@@ -86,11 +101,12 @@ fun ReelHomeNavHost(
         ) { entry ->
             val editing = entry.arguments?.getBoolean("edit") ?: false
             OnboardingScreen(
+                onSkipSetup = if (editing) null else ({ appFlow.completeOnboarding { goToMainClearingSetup() } }),
                 onFinished = {
                     if (editing) navController.popBackStack()
                     else navController.navigate(Routes.tasteProfile(fromQuiz = true))
                 },
-                onExit = { navController.popBackStack() }
+                onExit = { if (editing) navController.popBackStack() else replaceWith(Routes.ONBOARDING, Routes.QUIZ) }
             )
         }
 
@@ -100,9 +116,16 @@ fun ReelHomeNavHost(
         ) { entry ->
             val fromQuiz = entry.arguments?.getBoolean("fromQuiz") ?: false
             TasteProfileScreen(
-                startLabel = if (fromQuiz) "Start exploring" else "Done",
+                fromQuiz = fromQuiz,
+                startLabel = if (fromQuiz) "Start swiping" else "Done",
                 onStartExploring = {
-                    if (fromQuiz) appFlow.completeOnboarding { goToMainClearingSetup() }
+                    if (fromQuiz) appFlow.completeOnboarding {
+                        goToMainClearingSetup()
+                        if (HomeRole.isDefaultHome(context)) {
+                            context.startActivity(Intent(Intent.ACTION_MAIN)
+                                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    }
                     else navController.popBackStack()
                 },
                 onEdit = { navController.navigate(Routes.quiz(OnboardingSteps.MODE_FULL, edit = true)) }

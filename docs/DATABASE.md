@@ -4,9 +4,8 @@
 | Store | Contents |
 |---|---|
 | Room `reelhome.db` | `watchlist`, `interactions` (viewed/liked/disliked/watched), `search_history`, `cache` (last feed responses), `shown_recommendations` |
-| DataStore `reelhome_prefs` | setup flags, taste profile (JSON), quiz progress, notification switch, premium flag, ad-free-until, notified titles |
+| DataStore `reelhome_prefs` | setup flags, taste profile (JSON), quiz progress, notification switch, ad-free-until, notified titles |
 | DataStore `launcher_layout` | grid size, pages, icon positions, dock, movie widget switch |
-| DataStore `reelhome_sync` | Supabase session, last sync time |
 
 ## Supabase (`backend/supabase/migrations/20261218000000_init.sql`)
 | Table | Purpose | Access (RLS) |
@@ -29,5 +28,4 @@
 Functions: `is_admin()`, `delete_my_account()` (deletes the auth user; everything
 cascades), `admin_stats()` (aggregate counts, admins only), trigger `handle_new_user`.
 
-Currently synced by the app: `user_preferences`, `watchlists`, and reads `app_configuration.ad_policy`.
-The other user tables are ready for future sync.
+The current Android client reads only the public ad_policy row. It never creates a user or writes to these tables. Legacy user and subscription tables are retained to avoid deleting historical records.

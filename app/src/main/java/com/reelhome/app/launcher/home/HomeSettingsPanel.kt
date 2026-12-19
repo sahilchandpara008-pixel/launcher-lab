@@ -1,5 +1,19 @@
 package com.reelhome.app.launcher.home
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +76,7 @@ fun HomeSettingsPanel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Home screen settings",
+                    "Home settings",
                     style = MaterialTheme.typography.headlineMedium,
                     color = CineTextPrimary,
                     modifier = Modifier.weight(1f)
@@ -73,6 +87,17 @@ fun HomeSettingsPanel(
             }
             Spacer(Modifier.height(20.dp))
 
+            Row(Modifier.fillMaxWidth().cinePanel().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                ReelMark(46.dp)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("ReelHome", style = MaterialTheme.typography.titleLarge, color = CineTextPrimary)
+                    Text("${layout.columns} × ${layout.rows} grid   ·   ${layout.pageCount} pages",
+                        style = MaterialTheme.typography.bodyMedium, color = CineTextSecondary)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
             SettingLabel("Grid columns")
             ChoiceRow(LayoutOps.COLUMN_CHOICES, layout.columns) { onSetGrid(it, layout.rows) }
             Spacer(Modifier.height(16.dp))
@@ -154,7 +179,7 @@ private fun ChoiceRow(choices: List<Int>, selected: Int, onSelect: (Int) -> Unit
                 label = { Text("$value") },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = CineAccent,
-                    selectedLabelColor = Color.White,
+                    selectedLabelColor = CineBackground,
                     labelColor = CineTextPrimary
                 )
             )

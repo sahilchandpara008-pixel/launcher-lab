@@ -1,5 +1,17 @@
 package com.reelhome.app.movies
 
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.reelhome.app.designsystem.theme.*
+import com.reelhome.app.designsystem.components.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
@@ -154,45 +166,40 @@ private fun DetailsContent(
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+    LazyColumn(Modifier.fillMaxSize().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
-                PosterImage(title, Modifier.fillMaxSize(), backdrop = true)
-                ScrimBottom()
-            }
-        }
-        item {
-            Row(
-                Modifier
-                    .padding(horizontal = 20.dp)
-                    .offset(y = (-48).dp)
-            ) {
-                PosterImage(title, Modifier.width(104.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)))
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f).padding(top = 52.dp)) {
-                    Text(title.name, style = MaterialTheme.typography.headlineMedium, color = CineTextPrimary,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    val meta = listOfNotNull(
-                        title.year?.toString(),
-                        formatRuntime(details.runtimeMinutes),
-                        title.language.takeIf { it.isNotBlank() }?.let { Languages.name(it) },
-                        if (title.type == MediaType.TV) "Series" else null
-                    ).joinToString(" • ")
-                    Text(meta, style = MaterialTheme.typography.labelLarge, color = CineTextSecondary)
-                    if (title.rating > 0) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFC107), modifier = Modifier.size(16.dp))
-                            Text(
-                                " ${String.format(java.util.Locale.US, "%.1f", title.rating)} (${title.voteCount} votes)",
-                                style = MaterialTheme.typography.labelLarge, color = CineTextPrimary
-                            )
+            Box(Modifier.fillMaxWidth().heightIn(min = 368.dp)) {
+                PosterImage(title, Modifier.matchParentSize(), backdrop = true)
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
+                    CineBackground.copy(.47f), Color.Transparent, CineBackground.copy(.72f), CineBackground))))
+                Row(Modifier.align(Alignment.BottomStart).statusBarsPadding()
+                    .padding(start = 18.dp, end = 18.dp, top = 145.dp, bottom = 16.dp),
+                    verticalAlignment = Alignment.Bottom) {
+                    PosterImage(title, Modifier.width(97.dp).aspectRatio(2f / 3f)
+                        .clip(RoundedCornerShape(15.dp)).border(1.dp, Color.White.copy(.26f), RoundedCornerShape(15.dp)))
+                    Spacer(Modifier.width(15.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(title.type.label.uppercase(), color = CineAccentSecondary, fontWeight = FontWeight.Black,
+                            fontSize = 11.sp, letterSpacing = 1.4.sp)
+                        Text(title.name, style = MaterialTheme.typography.headlineMedium, color = CineTextPrimary)
+                        val meta = listOfNotNull(title.year?.toString(), formatRuntime(details.runtimeMinutes),
+                            title.language.takeIf { it.isNotBlank() }?.let { Languages.name(it) }).joinToString("  ·  ")
+                        Text(meta, style = MaterialTheme.typography.labelMedium, color = CineTextSecondary)
+                        if (title.rating > 0) {
+                            Row(Modifier.padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Star, null, tint = CineGold, modifier = Modifier.size(17.dp))
+                                Text(" %.1f".format(java.util.Locale.US, title.rating),
+                                    style = MaterialTheme.typography.labelLarge, color = CineGold)
+                                if (title.voteCount > 0) Text("   ${title.voteCount} votes",
+                                    color = CineTextSecondary, style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
                 }
             }
         }
         item {
-            Column(Modifier.offset(y = (-36).dp)) {
+            Column {
                 if (isDemo) DemoBanner()
                 if (details.genres.isNotEmpty()) {
                     FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,7 +219,7 @@ private fun DetailsContent(
                     )
                     Spacer(Modifier.height(12.dp))
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).cinePanel().horizontalScroll(rememberScrollState()).padding(5.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ActionButton(if (inWatchlist) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                         if (inWatchlist) "Saved" else "Watchlist", inWatchlist, onToggleWatchlist)
                     ActionButton(Icons.Rounded.ThumbUp, "Like", reaction == InteractionKind.LIKED) { onReact(InteractionKind.LIKED) }
@@ -222,13 +229,14 @@ private fun DetailsContent(
                     ActionButton(Icons.Rounded.Share, "Share", false) { context.shareTitle(title) }
                 }
                 if (title.overview.isNotBlank()) {
+                    SectionHeader("Story")
                     Text(
                         title.overview,
                         style = MaterialTheme.typography.bodyLarge,
                         color = CineTextSecondary,
                         maxLines = if (expanded) Int.MAX_VALUE else 4,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp).clickable { expanded = !expanded }
+                        modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 18.dp).clickable { expanded = !expanded }
                     )
                 }
             }
@@ -274,7 +282,8 @@ private fun DetailsContent(
 private fun ActionButton(icon: ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(8.dp)
+        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (active) CineAccent.copy(.14f) else Color.Transparent)
+            .clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 10.dp)
     ) {
         Icon(icon, contentDescription = label, tint = if (active) CineAccent else CineTextPrimary)
         Spacer(Modifier.height(4.dp))
@@ -338,7 +347,7 @@ private fun SeasonsSection(details: TitleDetails, state: DetailsState, onSelectS
             val selected = season.number == state.selectedSeason
             Text(
                 season.name.ifBlank { "Season ${season.number}" },
-                color = if (selected) Color.White else CineTextPrimary,
+                color = if (selected) CineBackground else CineTextPrimary,
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
