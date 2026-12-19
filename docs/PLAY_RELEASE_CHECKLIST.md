@@ -4,7 +4,7 @@
 - [ ] All manual tests in TESTING_REPORT.md pass on a real phone
 - [ ] TMDB key added (or ship clearly as demo, which will likely be rejected as low-value)
 - [ ] TMDB commercial-use terms agreed (the app has ads and subscriptions)
-- [ ] Upload key created, GitHub secrets set, AAB built signed with it
+- [x] Upload key created, GitHub secrets set, AAB built signed with it (19 Dec 2026)
 - [ ] Privacy policy published at a public URL; same URL in `PRIVACY_POLICY_URL`
 - [ ] AdMob: payment details completed; your phone registered as a test device
 - [ ] Target API 36: done (Play requires it for new apps from 31 Aug 2026)

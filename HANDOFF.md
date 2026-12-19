@@ -19,7 +19,7 @@ chat; its sections are mirrored in the phase table below.
 | 7 | Supabase: guest (anonymous) sync of taste profile + watchlist over REST, account deletion RPC, remote ad policy; full migration with RLS in `backend/supabase/migrations` | Done (migration parsed, not yet applied to a live project). NOT done: Google sign-in |
 | 8 | AdMob native rows + interstitial on leaving details (frequency caps) + optional rewarded (2 h ad-free), UMP consent, Play Billing premium (`reelhome_premium`), WorkManager daily alert | Done. FCM push NOT done (needs Firebase project) |
 | 9 | Next.js 16 admin dashboard in `admin-dashboard/` (login, stats, active users, API health, banners, collections, ad frequency, config, notification drafts), server-side admin checks + RLS | Done, builds clean, 0 npm vulnerabilities |
-| 10 | Unit tests in CI, release signing via secrets, docs/ (SETUP, API_CONFIGURATION, DATABASE, TESTING_REPORT, PRIVACY_POLICY draft, PLAY_RELEASE_CHECKLIST incl. Data safety + listing), .env.template | Done except: upload key not created, privacy policy not published, manual device tests not run |
+| 10 | Unit tests in CI, release signing via secrets, docs/ (SETUP, API_CONFIGURATION, DATABASE, TESTING_REPORT, PRIVACY_POLICY draft, PLAY_RELEASE_CHECKLIST incl. Data safety + listing), .env.template | Done except: privacy policy not published, manual device tests not run. Release AAB is signed with the real upload key |
 
 Last green build: https://github.com/sahilchandpara008-pixel/launcher-lab/actions (run 50302630709).
 Nobody has run the app on a real phone yet. First on-device test is still outstanding.
@@ -55,7 +55,7 @@ app/src/test/      RecommendationEngineTest, LayoutOpsTest, OnboardingStepsTest
 | ADMOB_TEST_DEVICE_ID | GitHub secret | Sahil should register his phone in AdMob first |
 | TMDB_API_KEY | GitHub secret | v3 key or v4 token. Without it the app runs in demo mode. Commercial use of TMDB needs their commercial terms |
 | SUPABASE_URL, SUPABASE_ANON_KEY | GitHub secrets | Optional. Needs anonymous sign-ins enabled and the migrations (to write) |
-| KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD | GitHub secrets | Upload key for Play. Not created yet. Ask Sahil before generating one |
+| KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD | GitHub secrets | Set 19 Dec 2026. Upload key alias `reelhome`, SHA-256 CE:3A:8F:8D:C1:2B:32:FA:53:51:E6:E3:F1:71:66:7A:A0:12:1D:A5:26:31:F8:5A:67:99:2D:B2:B3:2C:A3:13. Sahil holds the only copy |
 | PRIVACY_POLICY_URL | gradle prop / env | Defaults to https://maximxdigital.in/reelhome/privacy (page doesn't exist yet) |
 | PREMIUM_PRODUCT_ID | gradle prop / env | Default `reelhome_premium`; must be created as a subscription in Play Console |
 
