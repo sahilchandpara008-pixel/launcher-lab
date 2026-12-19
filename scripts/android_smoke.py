@@ -35,16 +35,58 @@ def find(label):
     raise AssertionError("Missing UI element " + label)
 
 
-def tap(label):
-    node = find(label)
+def press(node):
     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     adb("shell", "input", "tap", (left + right) // 2, (top + bottom) // 2)
+    time.sleep(.25)
+
+
+def tap(label):
+    press(find(label))
     print("Tapped", label, flush=True)
     time.sleep(.65)
 
 
 def start(activity):
     adb("shell", "am", "start", "-W", "-n", APP + "/com.reelhome.app." + activity)
+
+
+def full_quiz():
+    # The CI emulator is disposable and contains only our preview's test data.
+    adb("shell", "pm", "clear", APP)
+    start("MainActivity")
+    time.sleep(3)
+    tap("Keep my current Home")
+    find("Tap the movies")
+    two_picks = {1, 2, 4, 7, 9, 16, 18, 37}
+    source = Path("app/src/main/java/com/reelhome/app/onboarding/OnboardingSteps.kt")
+    questions = re.findall(r'OnboardingStep\(StepIds\.\w+, \d+, "([^"]+)"', source.read_text())
+    assert len(questions) == 37
+    for i, title in enumerate(questions, 1):
+        find(title)
+        nodes = list(ET.parse(OUT / "last.xml").iter("node"))
+        words = [n.get("text", "") for n in nodes]
+        next_button = next(n for n in nodes if n.get("text") == "Next")
+        lower_edge = int(re.findall(r"\d+", next_button.get("bounds"))[1])
+        print("Question", i, title, flush=True)
+        # Press the first visible cards, independent of the display density.
+        choices = [n for n in nodes if n.get("clickable") == "true"
+                   and n.get("package") == APP and n.get("enabled") == "true"
+                   and n.get("text", "") not in ("Next", "Skip")
+                   and .15 * lower_edge < int(re.findall(r"\d+", n.get("bounds"))[1]) < lower_edge]
+        count = 2 if i in two_picks else 1
+        assert len(choices) >= count, (i, words)
+        for choice in choices[:count]:
+            press(choice)
+        if i in (1, 2, 3, 9, 11, 37):
+            screen(f"quiz-{i:02d}")
+        press(next_button)
+        time.sleep(.75)
+    find("Your taste profile is ready")
+    screen("summary")
+    tap("Start swiping")
+    find("Spotlight")
+    print("Completed all 37 questions and opened discovery", flush=True)
 
 
 try:
@@ -82,6 +124,7 @@ try:
     tap("Swipe up for all apps")
     find("Search ")
     screen("10-apps")
+    full_quiz()
     assert b"FATAL EXCEPTION" not in adb("logcat", "-b", "crash", "-d")
 finally:
     screen("last")
