@@ -13,6 +13,7 @@ import com.reelhome.app.database.SearchHistoryDao
 import com.reelhome.app.database.ShownRecommendationDao
 import com.reelhome.app.database.WatchlistDao
 import com.reelhome.app.network.TmdbApi
+import com.reelhome.app.network.TmdbEndpoints
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,11 +45,15 @@ object AppModule {
     @Singleton
     fun okHttp(): OkHttpClient {
         val key = BuildConfig.TMDB_API_KEY
+        val proxyHost = TmdbEndpoints.proxyHost
         return OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val request = chain.request()
+                if (proxyHost != null && request.url.host == proxyHost) {
+                    return@addInterceptor chain.proceed(request.newBuilder().header("X-ReelHome", "1").build())
+                }
                 if (key.isBlank() || request.url.host != "api.themoviedb.org") {
                     return@addInterceptor chain.proceed(request)
                 }
@@ -73,7 +78,7 @@ object AppModule {
     @Singleton
     fun tmdbApi(client: OkHttpClient, json: Json): TmdbApi =
         Retrofit.Builder()
-            .baseUrl("https://api.themoviedb.org/3/")
+            .baseUrl(TmdbEndpoints.apiBase)
             .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
@@ -92,12 +97,12 @@ object AppModule {
     @Provides fun cacheDao(db: ReelHomeDatabase): CacheDao = db.cacheDao()
     @Provides fun shownDao(db: ReelHomeDatabase): ShownRecommendationDao = db.shownRecommendationDao()
 
-    /** TMDB when a key is configured, otherwise clearly labelled demo content. */
+    /** TMDB (through the proxy, or directly with a key), otherwise clearly labelled demo content. */
     @Provides
     @Singleton
     fun catalog(
         tmdb: Provider<TmdbCatalogRepository>,
         demo: Provider<DemoCatalogRepository>
     ): CatalogRepository =
-        if (BuildConfig.TMDB_API_KEY.isBlank()) demo.get() else tmdb.get()
+        if (TmdbEndpoints.configured) tmdb.get() else demo.get()
 }

@@ -307,7 +307,7 @@ class TmdbCatalogRepository @Inject constructor(
 }
 
 object TmdbImages {
-    private const val BASE = "https://image.tmdb.org/t/p/"
+    private val BASE = com.reelhome.app.network.TmdbEndpoints.imageBase
     fun poster(path: String?) = path?.let { "${BASE}w342$it" }
     fun backdrop(path: String?) = path?.let { "${BASE}w780$it" }
     fun profile(path: String?) = path?.let { "${BASE}w185$it" }

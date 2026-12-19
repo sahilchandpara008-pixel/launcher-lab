@@ -56,6 +56,7 @@ app/src/test/      RecommendationEngineTest, LayoutOpsTest, OnboardingStepsTest
 | TMDB_API_KEY | GitHub secret | v3 key or v4 token. Without it the app runs in demo mode. Commercial use of TMDB needs their commercial terms |
 | SUPABASE_URL, SUPABASE_ANON_KEY | GitHub secrets | Optional. Needs anonymous sign-ins enabled and the migrations (to write) |
 | KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD | GitHub secrets | Set 19 Dec 2026. Upload key alias `reelhome`, SHA-256 CE:3A:8F:8D:C1:2B:32:FA:53:51:E6:E3:F1:71:66:7A:A0:12:1D:A5:26:31:F8:5A:67:99:2D:B2:B3:2C:A3:13. Sahil holds the only copy |
+| TMDB_PROXY_URL | gradle prop / env | Defaults to https://api.reelhome.workers.dev/ (Cloudflare Worker in backend/tmdb-proxy, holds the TMDB key as a Worker secret). Empty = call TMDB directly with TMDB_API_KEY |
 | PRIVACY_POLICY_URL | gradle prop / env | Defaults to https://reelhome-delta.vercel.app/privacy/ (live on Vercel, source in website-src/build.py) |
 | PREMIUM_PRODUCT_ID | gradle prop / env | Default `reelhome_premium`; must be created as a subscription in Play Console |
 

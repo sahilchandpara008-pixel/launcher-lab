@@ -280,9 +280,27 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
     ) {
         Text("Something went wrong", style = MaterialTheme.typography.titleMedium, color = CineTextPrimary)
         Spacer(Modifier.height(6.dp))
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = CineTextSecondary, textAlign = TextAlign.Center)
+        Text(friendlyError(message), style = MaterialTheme.typography.bodyMedium, color = CineTextSecondary, textAlign = TextAlign.Center)
+        if (com.reelhome.app.BuildConfig.DEBUG && message.isNotBlank() && friendlyError(message) != message) {
+            Spacer(Modifier.height(6.dp))
+            Text(message, style = MaterialTheme.typography.labelSmall, color = CineTextSecondary.copy(alpha = 0.6f), textAlign = TextAlign.Center)
+        }
         Spacer(Modifier.height(16.dp))
         CineSecondaryButton(text = "Try again", onClick = onRetry, modifier = Modifier.width(180.dp))
+    }
+}
+
+/** Turns network and server errors into plain words; other messages pass through. */
+fun friendlyError(message: String?): String {
+    val m = message.orEmpty()
+    val lower = m.lowercase()
+    return when {
+        m.isBlank() -> "Couldn't load this. Please try again."
+        listOf("failed to connect", "unable to resolve host", "timeout", "timed out", "connection", "socket", "ssl", "network").any { it in lower } ->
+            "Couldn't reach ReelHome. Check your internet connection and try again."
+        Regex("""\bhttp \d{3}\b""").containsMatchIn(lower) || "port " in lower || "exception" in lower ->
+            "Movies couldn't load right now. Please try again in a moment."
+        else -> m
     }
 }
 

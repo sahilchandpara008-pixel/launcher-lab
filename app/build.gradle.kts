@@ -46,7 +46,11 @@ android {
 
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
 
-        buildConfigField("String", "TMDB_API_KEY", quoted(config("TMDB_API_KEY")))
+        // The app talks to our Cloudflare Worker (backend/tmdb-proxy), which works on networks that
+        // block TMDB and keeps the key off the phone. Set TMDB_PROXY_URL to "" to call TMDB directly.
+        val tmdbProxy = config("TMDB_PROXY_URL", "https://api.reelhome.workers.dev/")
+        buildConfigField("String", "TMDB_PROXY_URL", quoted(tmdbProxy))
+        buildConfigField("String", "TMDB_API_KEY", quoted(if (tmdbProxy.isBlank()) config("TMDB_API_KEY") else ""))
         buildConfigField("String", "SUPABASE_URL", quoted(config("SUPABASE_URL")))
         buildConfigField("String", "SUPABASE_ANON_KEY", quoted(config("SUPABASE_ANON_KEY")))
         buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://reelhome-delta.vercel.app/privacy/")))

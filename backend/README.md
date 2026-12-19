@@ -14,3 +14,7 @@ default `ad_policy` configuration the app reads.
   `insert into public.admins (user_id) values ('<user id>');`
 
 See ../docs/DATABASE.md for the table reference.
+
+## TMDB proxy
+`tmdb-proxy/` is a Cloudflare Worker at https://api.reelhome.workers.dev that the app uses for all
+TMDB data and images. See `tmdb-proxy/README.md`.
