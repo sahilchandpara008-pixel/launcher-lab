@@ -71,6 +71,10 @@ def check_ads():
     screen("native-ad")
     events = ad_log()
     print(events, flush=True)
+    return events
+
+
+def assert_ad_loads(events):
     if LIVE:
         for event in ("SDK ready", "interstitial loaded", "rewarded loaded", "native loaded"):
             assert event in events, "Missing AdMob test callback: " + event
@@ -134,7 +138,7 @@ try:
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1)
     find("Spotlight")
-    check_ads()
+    test_events = check_ads()
     tap("Explore")
     find("All filters")
     screen("05-explore")
@@ -168,6 +172,7 @@ try:
     find("Search ")
     screen("10-apps")
     full_quiz()
+    assert_ad_loads(test_events)
     assert b"FATAL EXCEPTION" not in adb("logcat", "-b", "crash", "-d")
 finally:
     ad_log()
