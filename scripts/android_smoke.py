@@ -23,12 +23,16 @@ def screen(name):
 def find(label):
     for _ in range(6):
         time.sleep(.6)
-        dump = adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+        dump = adb("shell", "uiautomator", "dump", "/data/local/tmp/reelhome-window.xml")
         if b"ERROR" in dump:
             continue
-        raw = adb("exec-out", "cat", "/sdcard/window.xml")
+        raw = adb("exec-out", "cat", "/data/local/tmp/reelhome-window.xml")
+        try:
+            nodes = list(ET.fromstring(raw).iter("node"))
+        except ET.ParseError:
+            # The emulator may still be attaching the first activity.
+            continue
         (OUT / "last.xml").write_bytes(raw)
-        nodes = list(ET.fromstring(raw).iter("node"))
         nodes.sort(key=lambda n: n.get("text", "").casefold() != label.casefold())
         for node in nodes:
             values = [node.get(k, "") for k in ("text", "content-desc")]
@@ -76,8 +80,8 @@ def check_ads():
     if "native loaded" in ad_log():
         # Scroll only if the successfully loaded ad was prefetched off screen.
         for _ in range(3):
-            adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
-            if b'Sponsored' in adb("exec-out", "cat", "/sdcard/window.xml"):
+            adb("shell", "uiautomator", "dump", "/data/local/tmp/reelhome-window.xml")
+            if b'Sponsored' in adb("exec-out", "cat", "/data/local/tmp/reelhome-window.xml"):
                 break
             adb("shell", "input", "swipe", width // 2, int(height * .74),
                 width // 2, int(height * .49), 480)
@@ -136,7 +140,7 @@ def full_quiz():
 
 try:
     start("MainActivity")
-    time.sleep(3)
+    find("Keep my current Home")
     screen("01-intro")
     tap("Keep my current Home")
     find("Tap the movies")
