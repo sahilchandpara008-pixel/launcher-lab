@@ -2,6 +2,10 @@ name: Verify ReelHome catalog
 on:
   workflow_dispatch:
     inputs:
+      demo_ads:
+        type: boolean
+        default: false
+        description: Use Google demo units for the unpublished integration test
       android:
         type: boolean
         default: false
@@ -47,6 +51,8 @@ jobs:
         with:
           gradle-version: "8.11.1"
       - name: Assemble disposable test build with loopback-only HTTP
+        env:
+          DEMO_ADS: ${{ inputs.demo_ads }}
         run: |
           mkdir -p app/src/release/res/xml candidate
           cat > app/src/release/res/xml/loopback.xml <<'EOF'
@@ -62,7 +68,14 @@ jobs:
             <application android:networkSecurityConfig="@xml/loopback"/>
           </manifest>
           EOF
-          gradle --no-daemon -PTMDB_PROXY_URL=http://127.0.0.1:8765/ assembleRelease
+          args=()
+          if [[ "$DEMO_ADS" == "true" ]]; then
+            args+=(-PADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713)
+            args+=(-PADMOB_NATIVE_ID=ca-app-pub-3940256099942544/1044960115)
+            args+=(-PADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917)
+            args+=(-PADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712)
+          fi
+          gradle --no-daemon -PTMDB_PROXY_URL=http://127.0.0.1:8765/ "${args[@]}" assembleRelease
           cp app/build/outputs/apk/release/*.apk candidate/
       - name: Start local TMDB Worker
         env:

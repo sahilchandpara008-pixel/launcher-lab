@@ -68,6 +68,19 @@ def check_ads():
         adb("shell", "input", "swipe", width // 2, int(height * .77),
             width // 2, int(height * .32), 520)
         time.sleep(2)
+        for _ in range(8):
+            events = ad_log()
+            if events.count("native requested") <= events.count("native failed") + events.count("native loaded"):
+                break
+            time.sleep(1)
+    if "native loaded" in ad_log():
+        # Scroll only if the successfully loaded ad was prefetched off screen.
+        for _ in range(3):
+            adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
+            if b'Sponsored' in adb("exec-out", "cat", "/sdcard/window.xml"):
+                break
+            adb("shell", "input", "swipe", width // 2, int(height * .74),
+                width // 2, int(height * .49), 480)
     screen("native-ad")
     events = ad_log()
     print(events, flush=True)

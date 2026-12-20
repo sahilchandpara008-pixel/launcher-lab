@@ -54,12 +54,20 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    traceTestAd(context, "native failed ${error.code}")
+                    val reason = when {
+                        error.message.contains("javascript", ignoreCase = true) -> "javascript"
+                        error.message.contains("timeout", ignoreCase = true) -> "timeout"
+                        error.message.contains("image", ignoreCase = true) -> "image"
+                        error.message.contains("app id", ignoreCase = true) -> "app configuration"
+                        else -> "unspecified"
+                    }
+                    traceTestAd(context, "native failed ${error.code} $reason")
                     nativeAd = null
                 }
             })
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
             .build()
+        traceTestAd(context, "native requested")
         loader.loadAd(AdRequest.Builder().build())
         onDispose {
             destroyed = true
