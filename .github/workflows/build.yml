@@ -102,6 +102,9 @@ jobs:
         with:
           name: ${{ inputs.live && 'reelhome-release-apk' || 'reelhome-preview-apk' }}
           path: candidate
+      - name: Check deployed Worker with real TMDB data
+        if: inputs.live
+        run: node backend/tmdb-proxy/check.mjs
       - name: Boot Android and exercise the signed APK
         env:
           LIVE: ${{ inputs.live }}

@@ -16,5 +16,5 @@ default `ad_policy` configuration the app reads.
 See ../docs/DATABASE.md for the table reference.
 
 ## TMDB proxy
-`tmdb-proxy/` is a Cloudflare Worker at https://api.reelhome.workers.dev that the app uses for all
+`tmdb-proxy/` is a Cloudflare Worker at https://reelhome-api.help-raxmon.workers.dev that the app uses for all
 TMDB data and images. See `tmdb-proxy/README.md`.

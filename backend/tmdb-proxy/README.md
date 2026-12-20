@@ -1,6 +1,6 @@
 # TMDB proxy (Cloudflare Worker)
 
-Live at `https://api.reelhome.workers.dev`. Lets ReelHome load TMDB data and images on networks
+Live at `https://reelhome-api.help-raxmon.workers.dev`. Lets ReelHome load TMDB data and images on networks
 that block TMDB (for example Jio), and keeps the TMDB key off the phone.
 
 - `GET /health` shows whether the key secret is set.

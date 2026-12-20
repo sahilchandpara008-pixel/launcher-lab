@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "./worker.js";
 
 const offline = process.argv.includes("--local");
-const base = "https://api.reelhome.workers.dev";
+const base = "https://reelhome-api.help-raxmon.workers.dev";
 const env = offline ? { TMDB_API_KEY: process.env.TMDB_API_KEY?.trim() } : {};
 if (offline) {
   // Exercise the actual fetch handler with real TMDB requests and no persistent cache.

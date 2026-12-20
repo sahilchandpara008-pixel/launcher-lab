@@ -51,7 +51,7 @@ android {
         // block TMDB and keeps the key off the phone. Set TMDB_PROXY_URL to "" to call TMDB directly.
         val tmdbProxy = providers.gradleProperty("TMDB_PROXY_URL")
             .orElse(providers.environmentVariable("TMDB_PROXY_URL"))
-            .getOrElse("https://api.reelhome.workers.dev/").trim()
+            .getOrElse("https://reelhome-api.help-raxmon.workers.dev/").trim()
         buildConfigField("String", "TMDB_PROXY_URL", quoted(tmdbProxy))
         buildConfigField("String", "TMDB_API_KEY", quoted(if (tmdbProxy.isBlank()) config("TMDB_API_KEY") else ""))
         buildConfigField("String", "SUPABASE_URL", quoted(config("SUPABASE_URL")))
