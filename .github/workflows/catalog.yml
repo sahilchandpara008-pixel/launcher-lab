@@ -1,0 +1,27 @@
+name: Verify ReelHome catalog
+on:
+  workflow_dispatch:
+    inputs:
+      local:
+        type: boolean
+        default: false
+        description: Exercise the local Worker with the repository TMDB secret
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check deployed Cloudflare endpoints
+        if: ${{ !inputs.local }}
+        run: node backend/tmdb-proxy/check.mjs
+      - name: Check the fetch handler with real TMDB data
+        if: inputs.local
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: node backend/tmdb-proxy/check.mjs --local
