@@ -2,6 +2,10 @@ name: Verify ReelHome catalog
 on:
   workflow_dispatch:
     inputs:
+      android:
+        type: boolean
+        default: false
+        description: Also run an unpublished Android build against the loopback Worker
       local:
         type: boolean
         default: false
@@ -25,3 +29,55 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: node backend/tmdb-proxy/check.mjs --local
+
+  integration:
+    needs: catalog
+    if: inputs.local && inputs.android
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Assemble disposable test build with loopback-only HTTP
+        run: |
+          mkdir -p app/src/release/res/xml candidate
+          cat > app/src/release/res/xml/loopback.xml <<'EOF'
+          <network-security-config>
+            <base-config cleartextTrafficPermitted="false"/>
+            <domain-config cleartextTrafficPermitted="true">
+              <domain>127.0.0.1</domain>
+            </domain-config>
+          </network-security-config>
+          EOF
+          cat > app/src/release/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:networkSecurityConfig="@xml/loopback"/>
+          </manifest>
+          EOF
+          gradle --no-daemon -PTMDB_PROXY_URL=http://127.0.0.1:8765/ assembleRelease
+          cp app/build/outputs/apk/release/*.apk candidate/
+      - name: Start local TMDB Worker
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          node backend/tmdb-proxy/loopback.mjs >/dev/null 2>&1 &
+          sleep 1
+          curl --fail --silent http://127.0.0.1:8765/health | grep -q '"keyConfigured":true'
+      - name: Exercise real movies and production ad units on a test device
+        env:
+          LIVE: "true"
+          LOCAL_WORKER: "true"
+        run: bash scripts/run_android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-visual-checks
+          path: checks/
