@@ -6,7 +6,7 @@ export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p checks "$ANDROID_AVD_HOME"
 sudo chown "$USER" /dev/kvm
-image="system-images;android-34;google_apis;x86_64"
+image="system-images;android-${EMULATOR_API:-34};google_apis;x86_64"
 sdkmanager "platform-tools" "emulator" "$image"
 echo no | avdmanager create avd -n ReelTest -k "$image" -d pixel_5
 if [[ ! -f "$ANDROID_AVD_HOME/ReelTest.ini" ]]; then
@@ -15,7 +15,7 @@ if [[ ! -f "$ANDROID_AVD_HOME/ReelTest.ini" ]]; then
   export ANDROID_AVD_HOME="$(dirname "$avd_file")"
 fi
 emulator -list-avds | grep -Fx ReelTest
-emulator -avd ReelTest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > checks/emulator.log 2>&1 &
+emulator -avd ReelTest -no-window -memory 3072 -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > checks/emulator.log 2>&1 &
 trap 'adb emu kill || true' EXIT
 emulator_pid=$!
 sleep 4

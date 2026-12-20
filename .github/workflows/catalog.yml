@@ -70,6 +70,8 @@ jobs:
           EOF
           args=()
           if [[ "$DEMO_ADS" == "true" ]]; then
+            # Limit SDK diagnostics to the disposable build with Google sample units.
+            sed -i '/val reason = when {/i\                    traceTestAd(context, error.message.take(100).replace(Regex("[^A-Za-z .]"), ""))' app/src/main/java/com/reelhome/app/monetization/NativeAdCard.kt
             args+=(-PADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713)
             args+=(-PADMOB_NATIVE_ID=ca-app-pub-3940256099942544/1044960115)
             args+=(-PADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917)
@@ -84,10 +86,11 @@ jobs:
           node backend/tmdb-proxy/loopback.mjs >/dev/null 2>&1 &
           sleep 1
           curl --fail --silent http://127.0.0.1:8765/health | grep -q '"keyConfigured":true'
-      - name: Exercise real movies and production ad units on a test device
+      - name: Exercise real movies and selected ad units on a test device
         env:
           LIVE: "true"
           LOCAL_WORKER: "true"
+          EMULATOR_API: "35"
         run: bash scripts/run_android.sh
       - uses: actions/upload-artifact@v4
         if: always()

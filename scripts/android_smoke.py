@@ -50,7 +50,7 @@ def tap(label):
 
 
 def start(activity):
-    adb("shell", "am", "start", "-W", "-n", APP + "/com.reelhome.app." + activity)
+    adb("shell", "am", "start", "-n", APP + "/com.reelhome.app." + activity)
 
 
 def ad_log():
@@ -95,7 +95,10 @@ def assert_ad_loads(events):
 
 def full_quiz():
     # The CI emulator is disposable and contains only our app's test data.
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(1)
     adb("shell", "pm", "clear", APP)
+    time.sleep(1)
     start("MainActivity")
     time.sleep(3)
     tap("Keep my current Home")
