@@ -47,10 +47,16 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
         var destroyed = false
         val loader = AdLoader.Builder(context, BuildConfig.AD_UNIT_NATIVE)
             .forNativeAd { ad ->
-                if (destroyed) ad.destroy() else nativeAd = ad
+                if (destroyed) ad.destroy() else {
+                    nativeAd = ad
+                    traceTestAd(context, "native loaded")
+                }
             }
             .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) { nativeAd = null }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    traceTestAd(context, "native failed ${error.code}")
+                    nativeAd = null
+                }
             })
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
             .build()
@@ -139,6 +145,13 @@ private fun buildNativeAdView(context: Context): NativeAdView {
     row.addView(icon)
     row.addView(texts)
     root.addView(label)
+    val media = com.google.android.gms.ads.nativead.MediaView(context).apply {
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(180)).apply {
+            topMargin = context.dp(10)
+        }
+    }
+    adView.mediaView = media
+    root.addView(media)
     root.addView(row)
     root.addView(cta)
     adView.addView(root)
@@ -162,6 +175,10 @@ private fun bind(view: NativeAdView, ad: NativeAd) {
     }
     (view.callToActionView as? Button)?.apply {
         text = ad.callToAction ?: "Learn more"
+    }
+    view.mediaView?.apply {
+        mediaContent = ad.mediaContent
+        visibility = if (ad.mediaContent == null) android.view.View.GONE else android.view.View.VISIBLE
     }
     view.setNativeAd(ad)
 }

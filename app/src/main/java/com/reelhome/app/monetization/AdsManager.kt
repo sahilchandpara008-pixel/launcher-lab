@@ -33,6 +33,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+/** Diagnostics only on SDK-recognized test devices. Never log IDs or ad content. */
+internal fun traceTestAd(context: Context, result: String) {
+    if (AdRequest.Builder().build().isTestDevice(context)) {
+        android.util.Log.i("ReelTestAds", result)
+    }
+}
+
 /**
  * Frequency limits for ads. Defaults are deliberately light; the admin
  * dashboard can change them through Supabase app_configuration.
@@ -113,7 +120,10 @@ class AdsManager @Inject constructor(
                     refreshConsent()
                 }
             },
-            { _ -> refreshConsent() }
+            { error ->
+                traceTestAd(context, "consent error ${error.errorCode}")
+                refreshConsent()
+            }
         )
         refreshConsent()
     }
@@ -136,7 +146,10 @@ class AdsManager @Inject constructor(
                 RequestConfiguration.Builder().setTestDeviceIds(listOf(BuildConfig.ADMOB_TEST_DEVICE_ID)).build()
             )
         }
-        MobileAds.initialize(context) { _sdkReady.value = true }
+        MobileAds.initialize(context) {
+            _sdkReady.value = true
+            traceTestAd(context, "SDK ready")
+        }
     }
 
     // -------------------------------------------------------------- interstitial
@@ -145,8 +158,14 @@ class AdsManager @Inject constructor(
         if (!adsAllowed.value) return
         InterstitialAd.load(context, BuildConfig.AD_UNIT_INTERSTITIAL, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) { if (adsAllowed.value) interstitial = ad }
-                override fun onAdFailedToLoad(error: LoadAdError) { interstitial = null }
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    traceTestAd(context, "interstitial loaded")
+                    if (adsAllowed.value) interstitial = ad
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    traceTestAd(context, "interstitial failed ${error.code}")
+                    interstitial = null
+                }
             })
     }
 
@@ -188,8 +207,14 @@ class AdsManager @Inject constructor(
         if (!adsAllowed.value) return
         RewardedAd.load(context, BuildConfig.AD_UNIT_REWARDED, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(ad: RewardedAd) { if (adsAllowed.value) rewarded = ad }
-                override fun onAdFailedToLoad(error: LoadAdError) { rewarded = null }
+                override fun onAdLoaded(ad: RewardedAd) {
+                    traceTestAd(context, "rewarded loaded")
+                    if (adsAllowed.value) rewarded = ad
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    traceTestAd(context, "rewarded failed ${error.code}")
+                    rewarded = null
+                }
             })
     }
 

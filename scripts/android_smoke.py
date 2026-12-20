@@ -1,12 +1,14 @@
-"""Smoke test the preview on a fresh Android emulator. No account or live ads."""
+"""Exercise the preview or signed release on a fresh Android test emulator."""
 from pathlib import Path
 import re
+import sys
 import subprocess
 import time
 import xml.etree.ElementTree as ET
 
 OUT = Path("checks")
-APP = "com.reelhome.app.preview"
+LIVE = "--live" in sys.argv
+APP = "com.reelhome.app" if LIVE else "com.reelhome.app.preview"
 
 
 def adb(*args):
@@ -51,8 +53,31 @@ def start(activity):
     adb("shell", "am", "start", "-W", "-n", APP + "/com.reelhome.app." + activity)
 
 
+def ad_log():
+    events = adb("logcat", "-d", "-s", "ReelTestAds:I", "*:S").decode(errors="replace")
+    (OUT / "ad-test.txt").write_text(events)
+    return events
+
+
+def check_ads():
+    # Never tap an ad. Scroll the feed just far enough to compose the native card.
+    width, height = map(int, re.findall(rb"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    for _ in range(10):
+        if "native loaded" in ad_log():
+            break
+        adb("shell", "input", "swipe", width // 2, int(height * .77),
+            width // 2, int(height * .32), 520)
+        time.sleep(2)
+    screen("native-ad")
+    events = ad_log()
+    print(events, flush=True)
+    if LIVE:
+        for event in ("SDK ready", "interstitial loaded", "rewarded loaded", "native loaded"):
+            assert event in events, "Missing AdMob test callback: " + event
+
+
 def full_quiz():
-    # The CI emulator is disposable and contains only our preview's test data.
+    # The CI emulator is disposable and contains only our app's test data.
     adb("shell", "pm", "clear", APP)
     start("MainActivity")
     time.sleep(3)
@@ -99,6 +124,8 @@ try:
     tap("Skip")
     tap("Skip setup")
     find("Spotlight")
+    if LIVE:
+        assert 'text="Preview"' not in (OUT / "last.xml").read_text()
     screen("03-feed")
     tap("View details")
     find("Watchlist")
@@ -106,6 +133,8 @@ try:
     tap("Watchlist")
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1)
+    find("Spotlight")
+    check_ads()
     tap("Explore")
     find("All filters")
     screen("05-explore")
@@ -118,6 +147,20 @@ try:
     tap("Search")
     find("Movies, series, people")
     screen("08-search")
+    if LIVE:
+        tap("Movies, series, people")
+        adb("shell", "input", "text", "Interstellar")
+        adb("shell", "input", "keyevent", "ENTER")
+        time.sleep(4)
+        find("Interstellar")
+        nodes = ET.parse(OUT / "last.xml").iter("node")
+        result = next(n for n in nodes if n.get("class") != "android.widget.EditText"
+                      and "Interstellar" in (n.get("text", "") + n.get("content-desc", "")))
+        screen("live-search")
+        press(result)
+        find("Watchlist")
+        find("2014")
+        screen("live-interstellar")
     start("launcher.HomeActivity")
     find("Swipe up for all apps")
     screen("09-home")
@@ -127,5 +170,6 @@ try:
     full_quiz()
     assert b"FATAL EXCEPTION" not in adb("logcat", "-b", "crash", "-d")
 finally:
+    ad_log()
     screen("last")
     (OUT / "crashes.txt").write_bytes(adb("logcat", "-b", "crash", "-d"))
