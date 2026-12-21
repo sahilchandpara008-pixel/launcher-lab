@@ -7,10 +7,10 @@ ui.LIVE = os.environ["LIVE"] == "true"
 ui.APP = "com.reelhome.app" if ui.LIVE else "com.reelhome.app.preview"
 
 
-def wait_for(event, seconds):
+def wait_for(event, seconds, previous=0):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
-        if event in ui.ad_log():
+        if ui.ad_log().count(event) > previous:
             return True
         time.sleep(1)
     return False
@@ -23,6 +23,7 @@ def back():
 
 def fullscreen():
     # Only Google's published demo units may be shown by automation.
+    previous_rewards = 0
     if "interstitial loaded" in ui.ad_log():
         for n in range(4):
             ui.tap("View details")
@@ -30,7 +31,7 @@ def fullscreen():
             back()
             if n < 3:
                 assert "interstitial shown" not in ui.ad_log()
-                ui.find("Spotlight")
+                ui.find("View details")
         if wait_for("interstitial shown", 8):
             ui.screen("interstitial")
             time.sleep(8)
@@ -38,11 +39,13 @@ def fullscreen():
             if not wait_for("interstitial dismissed", 4):
                 # Leave the creative untouched. Return to discovery on a fresh launch.
                 ui.adb("shell", "am", "force-stop", ui.APP)
+                previous_rewards = ui.ad_log().count("rewarded loaded")
                 ui.start("MainActivity")
-                ui.find("Spotlight")
-                wait_for("rewarded loaded", 20)
-    if "rewarded loaded" in ui.ad_log():
+                ui.find("View details")
+    if wait_for("rewarded loaded", 25, previous_rewards):
         ui.tap("Profile")
+        ui.find("View taste profile")
+        ui.adb("shell", "input", "swipe", 500, 1640, 500, 990, 460)
         ui.tap("Watch an ad to pause")
         if wait_for("rewarded shown", 10):
             ui.screen("rewarded")
@@ -59,14 +62,14 @@ try:
     ui.tap("Keep my current Home")
     ui.tap("Skip")
     ui.tap("Skip setup")
-    ui.find("Spotlight")
+    ui.find("View details")
     assert wait_for("SDK ready", 35), "No SDK start on a verified test device"
     ui.check_ads()
     if not ui.LIVE:
-        # Return the scrolling feed to its top before the detail checks.
-        for _ in range(7):
-            ui.adb("shell", "input", "swipe", 500, 500, 500, 1800, 330)
-        ui.find("Spotlight")
+        # A failed native request collapses its row, changing the scroll distance.
+        for _ in range(12):
+            ui.adb("shell", "input", "swipe", 500, 470, 500, 1900, 290)
+        ui.find("View details")
         fullscreen()
 finally:
     ui.screen("last")
@@ -75,6 +78,13 @@ finally:
     for ad in ("native", "interstitial", "rewarded"):
         result = "loaded" if ad + " loaded" in events else "not loaded"
         print(ad, result, flush=True)
+    if not ui.LIVE:
+        # Keep SDK diagnostics anonymous. Do not save raw logcat or ad responses.
+        warnings = ui.adb("logcat", "-d", "-s", "Ads:W", "*:S").lower()
+        for pattern in ("image", "timeout", "network", "javascript", "ssl", "certificate",
+                        "webview", "internal error", "failed to load", "adapter", "video"):
+            if pattern.encode() in warnings:
+                print("Ads warning category", pattern, flush=True)
     (ui.OUT / "crashes.txt").write_bytes(ui.adb("logcat", "-b", "crash", "-d"))
 
 assert b"FATAL EXCEPTION" not in (ui.OUT / "crashes.txt").read_bytes()

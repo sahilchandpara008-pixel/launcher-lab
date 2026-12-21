@@ -97,18 +97,23 @@ def assert_ad_loads(events):
         return
     assert "SDK ready" in events, "AdMob did not initialize on the test device"
     missing = []
+    consent = re.search(r"consent (?:update|form) error (\d+) ([\w-]+)", events)
+    if consent:
+        print(f"::warning title=AdMob consent::UMP error {consent[1]} ({consent[2]})")
     for unit in ("interstitial", "rewarded", "native"):
         if unit + " loaded" in events:
             print(unit, "test ad loaded")
         elif unit + " failed 3" in events and os.getenv("LOCAL_WORKER") != "true":
             # Production inventory can be limited while an app awaits store review.
             # Keep inventory visible separately from app or SDK errors.
-            print(f"::warning title=AdMob {unit} no fill::Google returned code 3. No ad was displayed.")
-            missing.append(unit)
+            reason = re.search(rf"{unit} failed 3 ([\w-]+)", events)
+            detail = reason[1] if reason else "unspecified"
+            print(f"::warning title=AdMob {unit}::Google returned code 3 ({detail}). No ad was displayed.")
+            missing.append(f"{unit} ({detail})")
         else:
             raise AssertionError("AdMob test load failed or callback missing: " + unit)
     (OUT / "ad-inventory.txt").write_text(
-        "No fill: " + ", ".join(missing) if missing else "All three formats loaded on the test device"
+        "Not loaded: " + ", ".join(missing) if missing else "All three formats loaded on the test device"
     )
 
 

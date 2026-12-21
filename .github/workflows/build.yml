@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       ad_check:
-        description: Compare all three configured ad units with Google demo units on test emulators
+        description: Check Google demo ads on an emulator. Enable live to also check configured units
         type: boolean
         default: false
+      preview_run:
+        description: Optional prior build run ID to retest its preview APK with ad_check only
+        type: string
+        default: ""
       live:
         description: Verify the signed production APK against the live Worker and AdMob on a test device
         type: boolean
@@ -16,6 +20,7 @@ on:
 
 jobs:
   build:
+    if: ${{ !(inputs.ad_check && !inputs.live && inputs.preview_run) }}
     runs-on: ubuntu-latest
     env:
       # All optional. Add them under Settings > Secrets and variables > Actions.
@@ -125,21 +130,24 @@ jobs:
           path: checks/
 
   admob:
-    if: inputs.ad_check
+    if: ${{ !cancelled() && inputs.ad_check && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
-        variant: [release, preview]
+        variant: ${{ fromJSON(inputs.live && '["release","preview"]' || '["preview"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: reelhome-${{ matrix.variant }}-apk
+          github-token: ${{ github.token }}
+          run-id: ${{ (!inputs.live && inputs.preview_run) || github.run_id }}
           path: candidate
       - name: Check UMP and ad callbacks on a disposable test emulator
         env:
