@@ -2,8 +2,9 @@
 (ReelHome 2.4.1): AndroidManifest.xml, monetization/AdsManager.kt, profile/ProfileScreen.kt,
 data/library, data/preferences, launcher/data, notifications/, backend/tmdb-proxy/worker.js.
 Update the matching text when the app changes."""
-from build import (APP_VERSION, DEVELOPER, EFFECTIVE, EMAIL, LOCATION, PACKAGE, PLAY_STORE_PUBLISHED,
-                   PLAY_STORE_URL, SCREENSHOTS, SITE, availability_cta, doc_page, esc, icon, mail, page,
+from build import (APP_VERSION, DEVELOPER, EFFECTIVE, EMAIL, INSTALL_URL, LOCATION, PACKAGE, PLAY_STORE_PUBLISHED,
+                   PLAY_STORE_URL, RELEASE_STATE, SCREENSHOTS, SITE, availability_cta, doc_page, esc, icon,
+                   install_button, install_label, mail, page,
                    updated_line)
 
 DESCRIPTION = ("Discover movies and TV shows, personalize your recommendations, build your watchlist and "
@@ -89,7 +90,9 @@ FAQ = [
     ("How can I contact support?",
      p("Email " + mail("ReelHome support") + ". The " + L_SUPPORT + " page also covers the most common problems.")),
     ("When will ReelHome be available on Google Play?",
-     p("ReelHome is being prepared for Google Play and is not published there yet. No release date has been announced. This website will link to the official Google Play listing once it is live.")),
+     p({"coming_soon": "ReelHome is being prepared for Google Play and is not published there yet. No release date has been announced. This website will link to Google Play as soon as it is available.",
+        "open_testing": "ReelHome is in Early Access on Google Play. Join the open test from the <a href=\"/download/\">download page</a>, then install from Google Play. Early Access is available only in the countries or regions included in the test. The full public release will follow.",
+        "production": "ReelHome is available on Google Play. Get it from the <a href=\"/download/\">download page</a>."}[RELEASE_STATE])),
 ]
 
 
@@ -157,7 +160,7 @@ def home():
 </div>
 <div class="rise">
 <ul class="chips" aria-label="At a glance">
-<li>{icon("gift")}Free to use</li><li>{icon("lock")}No account required</li><li>{availability_cta() if PLAY_STORE_PUBLISHED else '<span class="status-dot" aria-hidden="true"></span>Coming soon to Google Play'}</li>
+<li>{icon("gift")}Free to use</li><li>{icon("lock")}No account required</li><li>{'<span class="status-dot" aria-hidden="true"></span>Coming soon to Google Play' if RELEASE_STATE == "coming_soon" else '<a href="/download/">' + install_label() + '</a>'}</li>
 </ul></div>
 </div>
 <div class="hero-art" aria-hidden="false">
@@ -251,6 +254,7 @@ def privacy():
         "The list of apps installed on your phone is used <strong>only on your phone</strong> for the optional home screen. It is never uploaded.",
         "To show movies, the app sends requests, including your <strong>search words</strong> and the titles you open, to our Cloudflare Worker, which forwards them to <strong>TMDB</strong>.",
         "The app shows ads through <strong>Google AdMob</strong>, which collects device identifiers, IP address, ad interactions and diagnostics, subject to your consent choices.",
+        "This website sets no cookies and has no Meta Pixel, analytics or other tracking, including for visitors who arrive from our Facebook or Instagram ads.",
         "We do not sell your personal information.")))
     s.append(("scope", "1. Introduction and scope", p(
         f"This policy explains how the ReelHome Android app (package <code>{PACKAGE}</code>) and the website at {SITE} handle information. It describes ReelHome {APP_VERSION} and later versions until this page is updated.",
@@ -324,7 +328,10 @@ def privacy():
     s.append(("international", "12. International processing", p(
         "ReelHome is developed in India. Google, Cloudflare, TMDB and Vercel operate internationally and may process information in other countries, including the United States, under their own safeguards and policies.")))
     s.append(("website", "13. Information processed when you visit this website", p(
-        "This website is static and hosted by Vercel. It does not use cookies, analytics, advertising, tracking pixels or third-party fonts. Like any web host, Vercel processes your IP address, browser information and the pages you request to deliver the site and keep it secure. See the " + VERCEL_PRIVACY + " and our <a href=\"/cookies/\">Cookie Policy</a>. If you email us from a link on this site, we receive your email address and message.")))
+        "This website is a static site hosted by Vercel. When you open a page, your browser sends an ordinary web request containing your IP address, your browser and device type, your language settings, the address of the page, including any parameters in the link you followed (such as <code>utm_source</code> or <code>fbclid</code> when you arrive from an ad), and, if your browser shares it, the site that referred you. Vercel receives this information to deliver the pages and to keep the service secure. See the " + VERCEL_PRIVACY + ". We have not enabled Vercel Web Analytics or Speed Insights for this website.",
+        "The website sets no cookies, does not use local or session storage, and loads no analytics, advertising, Meta Pixel or other tracking scripts. Its code does not read, store or forward campaign parameters or click identifiers, and its Google Play links always point to the same fixed address. Details are in our <a href=\"/cookies/\">Cookie Policy</a>.",
+        "<strong>Ads for ReelHome on Facebook and Instagram.</strong> We may promote ReelHome with paid ads on Facebook and Instagram. When you see or tap one of these ads, Meta processes that activity on its own platforms under the <a href=\"https://www.facebook.com/privacy/policy/\" rel=\"noopener\">Meta Privacy Policy</a>. This website and the ReelHome app do not send Meta information about your visit or your use of the app. This paid promotion is separate from the Google AdMob ads shown inside the ReelHome app, described in section 7.",
+        "If you email us from a link on this site, we receive your email address and message.")))
     s.append(("children", "14. Children's privacy", p(
         "ReelHome is intended for people aged 13 and over and is not directed at children under 13. We do not knowingly collect personal information from children under 13. Movie information comes from TMDB with adult titles excluded from results. If you believe a child has sent us personal information, email us and we will delete it.")))
     s.append(("rights", "15. Your choices and rights", p(
@@ -481,6 +488,8 @@ def advertising():
             "<strong>Reset or delete your advertising ID:</strong> usually <strong>Settings &gt; Privacy &gt; Ads</strong> or <strong>Settings &gt; Google &gt; Ads</strong>. When the ID is deleted, apps receive a string of zeros instead.",
             "<strong>Ad personalisation across Google:</strong> manage it at " + GOOGLE_ADS_SETTINGS + ".") + p(
             "Menu names vary between phone makers and Android versions.")),
+        ("promotion", "Our own ads on Facebook and Instagram", p(
+            "ReelHome may also be promoted with paid ads on Facebook and Instagram. That promotion is separate from the AdMob ads inside the app: Meta shows our ads on its own platforms, and neither the ReelHome app nor this website sends Meta information about you. See section 13 of the " + L_PRIVACY + ".")),
         ("links", "Google policies", ul(
             GOOGLE_PARTNERS,
             GOOGLE_PRIVACY,
@@ -552,15 +561,21 @@ def attribution():
 def cookies():
     s = [
         ("summary", "Summary", p(
-            "<strong>This website does not set cookies.</strong> It also does not use local storage, session storage, analytics, advertising, tracking pixels, embedded videos or social media widgets, and it loads its fonts and images from this website only.")),
+            "<strong>This website does not set cookies.</strong> It also does not use local storage, session storage, analytics, advertising, tracking pixels (including Meta Pixel), embedded videos or social media widgets, and it loads its fonts and images from this website only.")),
         ("what-we-checked", "What we checked", table(
             ["Technology", "Used on this website?"],
             [["Cookies", "No"], ["Local storage and session storage", "No"],
              ["Analytics (including Vercel Analytics and Speed Insights)", "No"],
-             ["Advertising or tracking pixels", "No"], ["Third-party fonts", "No. Fonts are self-hosted"],
+             ["Advertising or tracking pixels, including Meta Pixel", "No"],
+             ["Meta Conversions API or other server-side event sharing", "No"],
+             ["Tag managers", "No"],
+             ["Campaign parameters in links (utm_*, fbclid)", "Not read, stored or forwarded by the site"],
+             ["Third-party fonts", "No. Fonts are self-hosted"],
              ["Embedded videos or maps", "No"], ["Small script for the menu and screenshot gallery", "Yes. It stores nothing"]])),
         ("hosting", "Hosting", p(
-            "The site is hosted by Vercel, which processes standard request information such as your IP address and browser details to deliver pages and protect the service. This does not involve cookies set by us. See the " + VERCEL_PRIVACY + ".")),
+            "The site is hosted by Vercel. Like any web host, Vercel receives standard request information, such as your IP address, browser details and the address of the page you requested, including any link parameters, to deliver pages and protect the service. This does not involve cookies set by us. We have not enabled Vercel Web Analytics or Speed Insights. See the " + VERCEL_PRIVACY + ".")),
+        ("ads", "Arriving from an ad", p(
+            "We may advertise ReelHome on Facebook and Instagram. If you tap one of these ads, the link can include campaign parameters such as <code>utm_source</code>, <code>utm_campaign</code> or <code>fbclid</code>. This website does not read, store or pass them on, and sets no cookies when you arrive this way. What happens inside Facebook and Instagram is governed by the <a href=\"https://www.facebook.com/privacy/policy/\" rel=\"noopener\">Meta Privacy Policy</a>.")),
         ("app", "The ReelHome app", p(
             "The Android app does not use browser cookies. Google's Mobile Ads SDK and User Messaging Platform store advertising and consent information on your phone, as described in the " + L_PRIVACY + " and on the " + L_ADS + " page.")),
         ("changes", "Changes", p(
@@ -668,8 +683,9 @@ def support():
         ("clear", "Clearing application data", p(
             "Use <strong>Profile &gt; Privacy &gt; Clear discovery data</strong>, or clear the app's storage in Android settings. Step-by-step instructions are on the " + L_DELETE + " page.")),
         ("update", "Updating ReelHome", p(
-            ("Update ReelHome from its <a href=\"" + PLAY_STORE_URL + "\" rel=\"noopener\">Google Play page</a>." if PLAY_STORE_PUBLISHED else
-             "ReelHome is not on Google Play yet. Once it is published there, updates will arrive through Google Play.") +
+            {"production": "Update ReelHome from its <a href=\"" + PLAY_STORE_URL + "\" rel=\"noopener\">Google Play page</a>.",
+             "open_testing": "Early Access testers receive updates through Google Play, like any other app.",
+             "coming_soon": "ReelHome is not on Google Play yet. Once it is available there, updates will arrive through Google Play."}[RELEASE_STATE] +
             " Your version number is in <strong>Profile &gt; About</strong>.")),
         ("bugs", "Reporting a bug", p(
             "Email " + mail("ReelHome bug report") + " with what happened, the steps to repeat it, your phone model, Android version and ReelHome version, and a screenshot if possible. Please do not include passwords or other sensitive details.")),
@@ -692,23 +708,90 @@ def faq_page():
          body, current="/faq/", priority="0.6", jsonld=jsonld)
 
 
+LANDING_TITLE = "Get ReelHome for Android – Find your next favourite movie or series"
+LANDING_DESC = ("ReelHome is a free Android app for discovering movies and TV series, with personal recommendations, "
+                "a watchlist and an optional home screen. No account needed.")
+
+
 def download():
-    if PLAY_STORE_PUBLISHED:
-        status = (f'<p class="lead">ReelHome is available on Google Play.</p><div> class="u-mt24"{availability_cta()}</div>')
+    """/download/: the campaign landing page. Plain HTML that works without JavaScript and in in-app browsers."""
+    state = RELEASE_STATE
+    status = {
+        "coming_soon": ("Coming soon to Google Play",
+                        "ReelHome isn't available on Google Play yet, so there is nothing to install today. "
+                        "Early Access is being prepared, and this page will link to Google Play as soon as it opens."),
+        "open_testing": ("Google Play Early Access is open",
+                         "Join the test on Google Play first, then install ReelHome from Google Play. "
+                         "Early Access is available only in the countries or regions included in the test."),
+        "production": ("Available on Google Play", "Free on Google Play for Android phones."),
+    }[state]
+    if state == "open_testing":
+        how = ('<ol class="join-steps">'
+               '<li>Tap <strong>Join the Google Play Early Access test</strong>. Google Play opens the ReelHome test page.</li>'
+               '<li>Sign in with your Google account if asked, and tap <strong>Become a tester</strong>.</li>'
+               '<li>Tap the link to download ReelHome on Google Play, then tap <strong>Install</strong>.</li></ol>'
+               '<p class="small muted">If Google Play says the app isn\'t available, the test hasn\'t opened in your country or region yet.</p>')
+    elif state == "coming_soon":
+        how = (f'<p class="small muted">Questions in the meantime? Email {mail("ReelHome Early Access")}. '
+               'Please don\'t install ReelHome from other websites or file-sharing sources.</p>')
     else:
-        status = ('<p class="lead">ReelHome is being prepared for Google Play and is not published there yet. No release date has been announced.</p>'
-                  '<div class="note u-mw720"><p>Please do not install ReelHome from other websites or file-sharing sources. When it is released, the official link will appear here and across this website.</p></div>')
-    body = f"""<div class="page-hero"><div class="wrap"><span class="eyebrow">Availability</span>
-<h1>{"Get ReelHome" if PLAY_STORE_PUBLISHED else "Coming soon to Google Play"}</h1>{status}</div></div>
-<div class="wrap u-pb96"><div class="grid grid-3">
-<div class="card"><div class="icon">{icon("gift")}</div><h3>Free</h3><p>No subscription, purchases or payment details. Supported by ads.</p></div>
-<div class="card"><div class="icon">{icon("lock")}</div><h3>No account</h3><p>No sign-in or registration. Your lists stay on your phone.</p></div>
-<div class="card"><div class="icon">{icon("home")}</div><h3>Android</h3><p>Built for Android 8.0 and later, with an optional home screen.</p></div>
+        how = '<p class="small muted">Install from Google Play. Updates arrive through Google Play.</p>'
+
+    features = [
+        ("spark", "Picks that fit your taste", "A quick setup quiz and your likes and dislikes shape recommendations for movies and series."),
+        ("film", "Movies and TV series", "Trending, popular and upcoming titles with cast, ratings, trailers and where to watch them."),
+        ("bookmark", "Your watchlist", "Save titles for later and mark what you've watched. Your lists stay on your phone."),
+        ("home", "Optional home screen", "Use ReelHome as your Android launcher, or keep your current one. It's your choice."),
+    ]
+    cards = "".join(f'<div class="card"><div class="icon">{icon(i)}</div><h3>{t}</h3><p>{d}</p></div>' for i, t, d in features)
+
+    body = f"""
+<section class="landing-hero" aria-labelledby="dl-title"><div class="wrap landing-grid">
+<div class="landing-copy">
+<img class="hero-icon" src="/assets/img/reelhome-icon-144.webp" srcset="/assets/img/reelhome-icon-144.webp 1x, /assets/img/reelhome-icon-288.webp 2x" width="76" height="76" alt="ReelHome app icon">
+<span class="eyebrow">ReelHome for Android</span>
+<h1 id="dl-title">Find your next favourite <span class="grad-text">movie or series.</span></h1>
+<p class="lead">Discover movies and TV shows, get recommendations that fit your taste, keep a watchlist, and make ReelHome your Android home screen if you like.</p>
+<ul class="chips" aria-label="At a glance"><li>{icon("gift")}Free</li><li>{icon("lock")}No account needed</li><li>{icon("home")}Android 8.0 and later</li></ul>
+<div class="install-box" id="install">
+<p class="install-status"><span class="status-dot" aria-hidden="true"></span><strong>{status[0]}</strong></p>
+<p class="muted">{status[1]}</p>
+{install_button()}
+{how}
+<p class="install-links"><a href="/support/">Support</a><span aria-hidden="true">&middot;</span><a href="/privacy/">Privacy Policy</a><span aria-hidden="true">&middot;</span><a href="/cookies/">Cookie Policy</a></p>
 </div>
-<p class="muted u-mt28">Questions about availability? Email {mail("ReelHome availability")}.</p></div>"""
-    page("/download/", "Get ReelHome for Android – Availability",
-         "ReelHome availability for Android. The app is coming soon to Google Play." if not PLAY_STORE_PUBLISHED else "Get ReelHome for Android on Google Play.",
-         body, priority="0.7")
+</div>
+<div class="landing-art">
+<img src="/assets/img/feature-graphic.webp" srcset="/assets/img/feature-graphic-512.webp 512w, /assets/img/feature-graphic.webp 1024w" sizes="(max-width: 960px) 92vw, 560px" width="1024" height="500" alt="ReelHome artwork: illustrated movie cards and a film reel" fetchpriority="high">
+</div>
+</div></section>
+
+<section class="block tight" aria-labelledby="dl-what"><div class="wrap">
+<h2 id="dl-what" class="landing-h2">What you get</h2>
+<div class="grid grid-4">{cards}</div>
+</div></section>
+
+<section class="block tight" aria-labelledby="dl-free"><div class="wrap split">
+<div class="panel accent"><span class="eyebrow">Pricing</span><h2 id="dl-free">ReelHome is free.</h2>
+<ul class="ticks">
+<li>{icon("check")}<span>No purchases, no subscription and no account.</span></li>
+<li>{icon("check")}<span>Supported by Google AdMob ads inside the movie discovery screens.</span></li>
+<li>{icon("check")}<span>No ads on the optional home screen.</span></li>
+</ul><p class="small"><a href="/advertising/">How ads work in ReelHome</a></p></div>
+<div class="panel"><span class="eyebrow">Streaming</span><h2>Watching is separate.</h2>
+<p class="muted">ReelHome helps you find titles and shows where they're available. It doesn't stream movies or sell subscriptions. Watching a title may need a separate streaming service or subscription, at that service's own price.</p>
+<p class="small"><a href="/disclaimer/">Disclaimer</a></p></div>
+</div></section>
+
+<section class="block tight" aria-labelledby="dl-launcher"><div class="wrap">
+<div class="cta"><h2 id="dl-launcher">Your home screen, only if you want it.</h2>
+<p class="lead u-mxauto">ReelHome works with your current Android home screen. You can switch to ReelHome's launcher in Android's own settings, and switch back any time. Your app list never leaves your phone.</p>
+<div class="btns"><a class="btn btn-ghost" href="#install">{"Back to install" if state != "coming_soon" else "Back to availability"}</a><a class="btn btn-ghost" href="/faq/">Read the FAQ</a></div></div>
+</div></section>
+
+<nav class="wrap landing-legal" aria-label="Help and policies"><a href="/support/">Support</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="/privacy/">Privacy Policy</a><a href="/cookies/">Cookie Policy</a><a href="/delete-account/">Delete your data</a><a href="/terms/">Terms</a></nav>
+"""
+    page("/download/", LANDING_TITLE, LANDING_DESC, body, priority="0.9")
 
 
 def not_found():

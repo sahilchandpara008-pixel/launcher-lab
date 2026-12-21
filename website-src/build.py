@@ -25,14 +25,40 @@ LOCATION = "Surat, Gujarat, India"
 EFFECTIVE = "21 December 2026"          # policies' effective and last-updated date
 ADMOB_PUBLISHER = "pub-2912525931713146"
 
-# Google Play. After the listing is public, set PLAY_STORE_PUBLISHED = True, rebuild,
-# commit and push. Every "Coming soon" label on the site becomes a Google Play button.
+# --------------------------------------------------------------------------------------
+# Release state: the ONE setting that controls every install link on the site
+# (header, homepage, /download/, FAQ, support, structured data, web manifest).
+#
+#   "coming_soon"   Pre-release message. The install button is shown but inactive.
+#   "open_testing"  "Join the Google Play Early Access test". Needs OPEN_TESTING_URL:
+#                   paste the exact opt-in link from Play Console > Testing > Open testing
+#                   (only once that track is live). The build refuses to run without it.
+#   "production"    Links straight to the public Google Play listing (PLAY_STORE_URL).
+#
+# Links are used exactly as written here. The site never adds campaign parameters to them.
+# --------------------------------------------------------------------------------------
+RELEASE_STATE = "coming_soon"
+OPEN_TESTING_URL = ""
 PLAY_STORE_URL = f"https://play.google.com/store/apps/details?id={PACKAGE}"
-PLAY_STORE_PUBLISHED = False
+
+# Local previews only: REELHOME_RELEASE_STATE / REELHOME_OPEN_TESTING_URL / REELHOME_OUT override
+# the values above without editing this file. Never set them in Vercel.
+import os as _os
+RELEASE_STATE = _os.environ.get("REELHOME_RELEASE_STATE", RELEASE_STATE)
+OPEN_TESTING_URL = _os.environ.get("REELHOME_OPEN_TESTING_URL", OPEN_TESTING_URL)
+
+if RELEASE_STATE not in ("coming_soon", "open_testing", "production"):
+    raise SystemExit(f"RELEASE_STATE must be coming_soon, open_testing or production, not {RELEASE_STATE!r}")
+if RELEASE_STATE == "open_testing" and not OPEN_TESTING_URL.startswith("https://play.google.com/"):
+    raise SystemExit("open_testing needs OPEN_TESTING_URL: the exact https://play.google.com/... opt-in link from Play Console")
+
+# Destination of every install button in the current state ("" while coming soon)
+INSTALL_URL = {"coming_soon": "", "open_testing": OPEN_TESTING_URL, "production": PLAY_STORE_URL}[RELEASE_STATE]
+PLAY_STORE_PUBLISHED = RELEASE_STATE == "production"   # public listing is live
 
 ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
-OUT = REPO / "website"
+OUT = pathlib.Path(_os.environ["REELHOME_OUT"]).resolve() if _os.environ.get("REELHOME_OUT") else REPO / "website"
 ASSETS = OUT / "assets"
 PLAY = REPO / "play-store"
 YEAR = datetime.date.today().year
@@ -178,15 +204,33 @@ FOOTER = [
 PAGES = []  # (path, priority) for the sitemap
 
 
+def install_label():
+    return {"coming_soon": "Coming soon to Google Play",
+            "open_testing": "Join the Google Play Early Access test",
+            "production": "Get it on Google Play"}[RELEASE_STATE]
+
+
 def availability_cta(size=""):
+    """The install control used in the header and anywhere a compact link is needed."""
     cls = f" {size}" if size else ""
-    if PLAY_STORE_PUBLISHED:
+    if RELEASE_STATE == "production":
         badge = ASSETS / "img" / "google-play-badge.png"
         if badge.exists():
             return (f'<a class="play-badge" href="{PLAY_STORE_URL}" rel="noopener">'
                     f'<img src="/assets/img/google-play-badge.png" alt="Get it on Google Play" width="161" height="48"></a>')
         return f'<a class="btn btn-primary{cls}" href="{PLAY_STORE_URL}" rel="noopener">{icon("download")}Get it on Google Play</a>'
+    if RELEASE_STATE == "open_testing":
+        return f'<a class="btn btn-primary{cls}" href="/download/">{icon("download")}Join Early Access</a>'
     return f'<a class="status-pill" href="/download/"><span class="status-dot" aria-hidden="true"></span>Coming soon to Google Play</a>'
+
+
+def install_button():
+    """The large install button on /download/. Inactive while coming soon."""
+    if RELEASE_STATE == "coming_soon":
+        return (f'<button class="btn btn-disabled btn-lg" type="button" disabled>{icon("download")}'
+                f'Download coming soon</button>')
+    return (f'<a class="btn btn-primary btn-lg" href="{esc(INSTALL_URL)}" rel="noopener" '
+            f'data-release="{RELEASE_STATE}">{icon("download")}{install_label()}</a>')
 
 
 def header(current):
