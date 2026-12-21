@@ -10,7 +10,6 @@ Vercel deploys automatically on every push to `main`.
 3. Commit both `website-src/` and the regenerated `website/`, then push to `main`.
 
 Don't edit files in `website/` by hand: the next build replaces them.
-Don't put `[skip ci]` in a commit message that should reach the website, because Vercel skips those commits.
 
 ## After the Google Play listing is live (the one change)
 1. In `build.py`, set `PLAY_STORE_PUBLISHED = True`.
