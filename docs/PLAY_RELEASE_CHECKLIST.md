@@ -5,7 +5,10 @@
 - [ ] Configure the Worker’s TMDB_API_KEY and verify live catalog responses before building the release.
 - [ ] TMDB commercial-use terms agreed (the app has ads)
 - [x] Upload key created, GitHub secrets set, AAB built signed with it (19 Dec 2026)
-- [ ] Privacy policy published at a public URL; same URL in `PRIVACY_POLICY_URL`
+- [x] The [public privacy policy](https://reelhome-delta.vercel.app/privacy/) matches the app's default URL
+- [ ] Publish the AdMob consent message for ReelHome and check UMP on a test device
+- [ ] Link the supported public store listing in AdMob and verify app-ads.txt
+- [ ] Check app approval and confirm all three units load with the [AdMob checks](SETUP.md#4-admob)
 - [ ] AdMob: payment details completed; your phone registered as a test device
 - [ ] Target API 36: done (Play requires it for new apps from 31 Aug 2026)
 - [ ] Package `com.reelhome.app` is unique on Play (check when creating the app)

@@ -23,12 +23,36 @@ Commercial use (an app with ads) needs TMDB's commercial terms.
 Check this with TMDB before publishing.
 
 ## 4. AdMob
-App and ad unit IDs are in `gradle.properties`. Debug builds always use Google's
-test units; release builds use yours.
-1. AdMob > Settings > Test devices > add your phone's advertising ID.
-2. Add the same ID as GitHub secret `ADMOB_TEST_DEVICE_ID`.
-3. Fill in AdMob payments, and after publishing link the app to its Play listing
-   and host `app-ads.txt` on your developer website.
+The app and unit IDs are in `gradle.properties`. Debug and preview builds use
+[Google's demo units](https://developers.google.com/admob/android/test-ads).
+The production build uses ReelHome's native, interstitial and rewarded units.
+
+1. In [Privacy & messaging](https://admob.google.com/v2/privacymessaging/gdpr),
+   select ReelHome (Android) for the European regulations message. Set the
+   [privacy policy](https://reelhome-delta.vercel.app/privacy/), review the
+   languages and consent choices, and [publish the message](https://support.google.com/admob/answer/10113207).
+   A saved draft cannot be shown. A UMP `missing-form` error refers to this step.
+2. For [app review](https://support.google.com/admob/answer/10037806), publish
+   `com.reelhome.app` in a supported public store and link it to the existing
+   ReelHome app in AdMob. GitHub downloads alone cannot qualify. List
+   https://reelhome-delta.vercel.app/ as the developer website and verify
+   [app-ads.txt](https://reelhome-delta.vercel.app/app-ads.txt) in AdMob.
+   Check payment setup and app readiness. An ad load failure marked
+   `app-not-approved` is independent of consent.
+3. Android emulators are automatic test devices. For a physical phone use
+   AdMob > Settings > Test devices. If testing programmatically in a local
+   build, set `ADMOB_TEST_DEVICE_ID` to the SDK test ID from the
+   `setTestDeviceIds` Logcat entry. Keep physical device IDs out of public
+   releases. Never click a live ad to verify it.
+
+In GitHub Actions run **ReelHome build** with **ad_check**. Leave **live**
+off to test demo ads only. An optional **preview_run** can reuse an existing
+preview APK from the same repository. With **live** on, the workflow builds
+a fresh APK and also requests the configured units on a separate test emulator.
+The production check requires a successful consent update and three load
+callbacks. The demo check requires a native impression, an interstitial shown
+after the fourth detail visit, and a rewarded ad that earns a reward. Inspect
+`ad-test.txt` in the corresponding job artifacts for the individual outcomes.
 
 ## 5. Optional: public ad settings and admin dashboard (Supabase)
 1. Create a Supabase project. Apply `backend/supabase/migrations/*.sql`.
@@ -46,5 +70,7 @@ GitHub secrets: `KEYSTORE_BASE64` (contents of upload.b64), `KEYSTORE_PASSWORD`,
 `KEY_ALIAS` (reelhome), `KEY_PASSWORD`. Enrol in Play App Signing when you upload.
 
 ## 7. Privacy policy
-Publish `docs/PRIVACY_POLICY.md` (after filling in the bracketed details) at
-https://reelhome-delta.vercel.app/privacy/, or set `PRIVACY_POLICY_URL` to wherever you host it.
+The deployed [privacy page](https://reelhome-delta.vercel.app/privacy/) comes
+from `website-src/build.py`. Keep its URL consistent in the website, the app's
+`PRIVACY_POLICY_URL`, the AdMob message and the store listing. The Markdown
+draft in `docs/` is a separate reference.
