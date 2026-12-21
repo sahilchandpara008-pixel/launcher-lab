@@ -53,15 +53,9 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                 }
             }
             .withAdListener(object : AdListener() {
+                override fun onAdImpression() { traceTestAd(context, "native impression") }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    val reason = when {
-                        error.message.contains("javascript", ignoreCase = true) -> "javascript"
-                        error.message.contains("timeout", ignoreCase = true) -> "timeout"
-                        error.message.contains("image", ignoreCase = true) -> "image"
-                        error.message.contains("app id", ignoreCase = true) -> "app configuration"
-                        else -> "unspecified"
-                    }
-                    traceTestAd(context, "native failed ${error.code} $reason")
+                    traceTestAd(context, "native failed ${error.code} ${adReason(error.message)}")
                     nativeAd = null
                 }
             })

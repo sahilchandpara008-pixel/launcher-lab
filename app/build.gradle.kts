@@ -41,8 +41,8 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "2.4.0"
+        versionCode = 14
+        versionName = "2.4.1"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -176,7 +176,7 @@ dependencies {
 
     // Monetisation
     implementation("com.google.android.gms:play-services-ads:24.0.0")
-    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")

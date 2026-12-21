@@ -168,6 +168,9 @@ fun ProfileScreen(
         Card {
             SettingHeading(Icons.Rounded.PlayCircle, "Ads")
             val adsAllowed by viewModel.ads.adsAllowed.collectAsStateWithLifecycle()
+            androidx.compose.runtime.LaunchedEffect(adsAllowed) {
+                if (adsAllowed) viewModel.ads.prepareAds()
+            }
             val policy by viewModel.ads.policy.collectAsStateWithLifecycle()
             val privacyRequired by viewModel.ads.privacyOptionsRequired.collectAsStateWithLifecycle()
             Text(

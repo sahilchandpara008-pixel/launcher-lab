@@ -2,6 +2,8 @@ package com.reelhome.app.monetization
 
 import android.app.Activity
 import android.content.Context
+import android.os.SystemClock
+import com.google.android.ump.FormError
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -80,8 +82,9 @@ class AdsManager @Inject constructor(
     private val _adsAllowed = MutableStateFlow(false)
     val adsAllowed = _adsAllowed.asStateFlow()
 
-    private var interstitial: InterstitialAd? = null
-    private var rewarded: RewardedAd? = null
+    private val interstitial = AdSlot<InterstitialAd>(SystemClock::elapsedRealtime)
+    private val rewarded = AdSlot<RewardedAd>(SystemClock::elapsedRealtime)
+    private var consentUpdating = false
     private var detailVisits = 0
     private var lastInterstitialAt = 0L
     private var interstitialsThisSession = 0
@@ -93,8 +96,8 @@ class AdsManager @Inject constructor(
                 if (ready && granted) settings.adFreeUntil else null
             }.distinctUntilChanged().collectLatest { until ->
                 _adsAllowed.value = false
-                interstitial = null
-                rewarded = null
+                interstitial.reset()
+                rewarded.reset()
                 if (until == null) return@collectLatest
                 delay((until - System.currentTimeMillis()).coerceAtLeast(0L))
                 if (!consentInformation.canRequestAds()) return@collectLatest
@@ -111,21 +114,33 @@ class AdsManager @Inject constructor(
 
     /** Runs the consent flow once per launch, then starts the SDK if allowed. */
     fun gatherConsent(activity: Activity) {
-        val params = ConsentRequestParameters.Builder().build()
+        if (consentUpdating || activity.isFinishing || activity.isDestroyed) return
+        consentUpdating = true
         consentInformation.requestConsentInfoUpdate(
             activity,
-            params,
+            ConsentRequestParameters.Builder().build(),
             {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
-                    refreshConsent()
+                if (activity.isFinishing || activity.isDestroyed) {
+                    finishConsent("activity-closed", null)
+                } else {
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                        finishConsent("form", error)
+                    }
                 }
             },
-            { error ->
-                traceTestAd(context, "consent error ${error.errorCode}")
-                refreshConsent()
-            }
+            { error -> finishConsent("update", error) }
         )
+        // A previous session may already allow ads. Never override Google's response.
         refreshConsent()
+    }
+
+    private fun finishConsent(stage: String, error: FormError?) {
+        consentUpdating = false
+        if (error != null) {
+            traceTestAd(context, "consent $stage error ${error.errorCode} ${consentReason(error.message)}")
+        }
+        refreshConsent()
+        traceTestAd(context, "consent canRequestAds=${consentInformation.canRequestAds()}")
     }
 
     private fun refreshConsent() {
@@ -136,7 +151,9 @@ class AdsManager @Inject constructor(
     }
 
     fun showPrivacyOptions(activity: Activity) {
-        UserMessagingPlatform.showPrivacyOptionsForm(activity) { refreshConsent() }
+        if (consentUpdating) return
+        consentUpdating = true
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { finishConsent("privacy", it) }
     }
 
     private fun startSdk() {
@@ -152,19 +169,27 @@ class AdsManager @Inject constructor(
         }
     }
 
+    /** Retry on real discovery activity, never in an automatic background loop. */
+    fun prepareAds() {
+        preloadInterstitial()
+        preloadRewarded()
+    }
+
     // -------------------------------------------------------------- interstitial
 
     private fun preloadInterstitial() {
-        if (!adsAllowed.value) return
+        if (!adsAllowed.value || !consentInformation.canRequestAds()) return
+        val ticket = interstitial.begin() ?: return
+        traceTestAd(context, "interstitial requested")
         InterstitialAd.load(context, BuildConfig.AD_UNIT_INTERSTITIAL, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     traceTestAd(context, "interstitial loaded")
-                    if (adsAllowed.value) interstitial = ad
+                    if (adsAllowed.value) interstitial.loaded(ticket, ad)
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    traceTestAd(context, "interstitial failed ${error.code}")
-                    interstitial = null
+                    traceTestAd(context, "interstitial failed ${error.code} ${adReason(error.message)}")
+                    interstitial.failed(ticket)
                 }
             })
     }
@@ -176,22 +201,24 @@ class AdsManager @Inject constructor(
     fun onDetailsClosed(activity: Activity, onContinue: () -> Unit) {
         detailVisits++
         val p = _policy.value
-        val ad = interstitial
+        preloadInterstitial()
         val dueByCount = detailVisits % p.interstitialEveryDetails == 0
         val dueByTime = System.currentTimeMillis() - lastInterstitialAt >= p.interstitialMinIntervalMs
-        if (!adsAllowed.value || !consentInformation.canRequestAds() || ad == null || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
+        if (!adsAllowed.value || !consentInformation.canRequestAds() || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
             onContinue()
             return
         }
+        val ad = interstitial.take() ?: return onContinue()
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() { traceTestAd(context, "interstitial shown") }
             override fun onAdDismissedFullScreenContent() {
-                interstitial = null
+                traceTestAd(context, "interstitial dismissed")
                 preloadInterstitial()
                 onContinue()
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                interstitial = null
+                traceTestAd(context, "interstitial show failed")
                 preloadInterstitial()
                 onContinue()
             }
@@ -204,16 +231,18 @@ class AdsManager @Inject constructor(
     // ------------------------------------------------------------------ rewarded
 
     private fun preloadRewarded() {
-        if (!adsAllowed.value) return
+        if (!adsAllowed.value || !consentInformation.canRequestAds()) return
+        val ticket = rewarded.begin() ?: return
+        traceTestAd(context, "rewarded requested")
         RewardedAd.load(context, BuildConfig.AD_UNIT_REWARDED, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     traceTestAd(context, "rewarded loaded")
-                    if (adsAllowed.value) rewarded = ad
+                    if (adsAllowed.value) rewarded.loaded(ticket, ad)
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    traceTestAd(context, "rewarded failed ${error.code}")
-                    rewarded = null
+                    traceTestAd(context, "rewarded failed ${error.code} ${adReason(error.message)}")
+                    rewarded.failed(ticket)
                 }
             })
     }
@@ -225,7 +254,7 @@ class AdsManager @Inject constructor(
             return
         }
         val duration = policy.value.rewardedAdFreeMs
-        val ad = rewarded
+        val ad = rewarded.take()
         if (ad == null) {
             preloadRewarded()
             onResult(false)
@@ -233,19 +262,21 @@ class AdsManager @Inject constructor(
         }
         var earned = false
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() { traceTestAd(context, "rewarded shown") }
             override fun onAdDismissedFullScreenContent() {
-                rewarded = null
+                traceTestAd(context, "rewarded dismissed")
                 if (!earned) preloadRewarded()
                 onResult(earned)
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                rewarded = null
+                traceTestAd(context, "rewarded show failed")
                 preloadRewarded()
                 onResult(false)
             }
         }
         ad.show(activity) { _ ->
+            traceTestAd(context, "rewarded earned")
             earned = true
             scope.launch {
                 preferences.setAdFreeUntil(System.currentTimeMillis() + duration)

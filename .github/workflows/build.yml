@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      ad_check:
+        description: Compare all three configured ad units with Google demo units on test emulators
+        type: boolean
+        default: false
       live:
         description: Verify the signed production APK against the live Worker and AdMob on a test device
         type: boolean
@@ -93,6 +97,7 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
 
   android-smoke:
+    if: ${{ !inputs.ad_check }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 16
@@ -117,4 +122,33 @@ jobs:
         if: always()
         with:
           name: android-visual-checks
+          path: checks/
+
+  admob:
+    if: inputs.ad_check
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [release, preview]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: reelhome-${{ matrix.variant }}-apk
+          path: candidate
+      - name: Check UMP and ad callbacks on a disposable test emulator
+        env:
+          AD_CHECK: "true"
+          LIVE: ${{ matrix.variant == 'release' }}
+          EMULATOR_API: "36"
+        run: bash scripts/run_android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admob-${{ matrix.variant }}
           path: checks/

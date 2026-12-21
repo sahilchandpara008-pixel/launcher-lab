@@ -31,7 +31,9 @@ if [[ "${LOCAL_WORKER:-}" == "true" ]]; then
 fi
 adb install candidate/*.apk
 adb logcat -c
-if [[ "$LIVE" == "true" ]]; then
+if [[ "${AD_CHECK:-}" == "true" ]]; then
+  python3 scripts/check_admob.py
+elif [[ "$LIVE" == "true" ]]; then
   python3 scripts/android_smoke.py --live
 else
   python3 scripts/android_smoke.py
