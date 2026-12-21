@@ -1,14 +1,13 @@
 """Builds the static ReelHome website into ../website. Run: python3 website-src/build.py"""
 import pathlib, html
 OUT = pathlib.Path(__file__).resolve().parent.parent / "website"
-EMAIL = ""  # support/privacy email; set before Play submission
+EMAIL = "help.reelhome@gmail.com"
 UPDATED = "19 December 2026"
+CONTACT_UPDATED = "21 December 2026"
 PUBLISHER = "Sahil Bharatbhai Chandpara, Surat, Gujarat, India"
 
 def contact():
-    if EMAIL:
-        return f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
-    return "a support email that will be listed here before ReelHome is released"
+    return f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
 
 def page(title, desc, body, path):
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -39,7 +38,7 @@ page("ReelHome: find what to watch next", "ReelHome is an Android app for discov
 </section>""", "index.html")
 
 page("Privacy Policy | ReelHome", "How ReelHome handles your data.", f"""
-<article class="doc"><h1>Privacy Policy</h1><p class="date">Last updated: {UPDATED}</p>
+<article class="doc"><h1>Privacy Policy</h1><p class="date">Last updated: {CONTACT_UPDATED}</p>
 <p>ReelHome ("the app") is published by {PUBLISHER}. Contact: {contact()}.</p>
 <h2>Summary</h2><ul>
 <li>Your taste answers, watchlist, history and home-screen layout are stored <strong>on your phone</strong>.</li>
@@ -70,7 +69,7 @@ page("Privacy Policy | ReelHome", "How ReelHome handles your data.", f"""
 <h2>Contact</h2><p>{contact()}</p></article>""", "privacy/index.html")
 
 page("Terms of Use | ReelHome", "Terms for using ReelHome.", f"""
-<article class="doc"><h1>Terms of Use</h1><p class="date">Last updated: {UPDATED}</p>
+<article class="doc"><h1>Terms of Use</h1><p class="date">Last updated: {CONTACT_UPDATED}</p>
 <p>By using ReelHome you agree to these terms. If you do not agree, please do not use the app.</p>
 <h2>What ReelHome is</h2><p>ReelHome helps you discover movies and series and keep a watchlist. It does not host or stream films or shows. Where-to-watch information points to services you may already use; their own terms apply.</p>
 <h2>Movie data</h2><p>Titles, images and details come from The Movie Database (TMDB). This product uses the TMDB API but is not endorsed or certified by TMDB. Information may be incomplete or change without notice.</p>

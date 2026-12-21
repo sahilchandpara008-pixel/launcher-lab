@@ -5,7 +5,7 @@
 Last updated: [date]
 
 ReelHome ("the app") is published by [Sahil Bharatbhai Chandpara / MaximX Digital], [address], India.
-Contact: [privacy contact email].
+Contact: help.reelhome@gmail.com.
 
 ## Summary
 - Your taste answers, watchlist, history and home-screen layout are stored **on your phone**.
@@ -61,4 +61,4 @@ ReelHome is not directed at children under 13 and does not knowingly collect the
 We will update this page and the date above when this policy changes.
 
 ## Contact
-[privacy contact email]
+help.reelhome@gmail.com
