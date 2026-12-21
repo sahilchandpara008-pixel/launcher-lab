@@ -199,6 +199,7 @@ try:
         press(result)
         find("Watchlist")
         find("2014")
+        find("Watch trailer")
         screen("live-interstellar")
     start("launcher.HomeActivity")
     find("Swipe up for all apps")

@@ -90,7 +90,16 @@ class TmdbCatalogRepository @Inject constructor(
     }
 
     override suspend fun details(type: MediaType, id: Long): TitleDetails {
-        val dto = if (type == MediaType.MOVIE) api.movieDetails(id) else api.tvDetails(id)
+        val dto = try {
+            if (type == MediaType.MOVIE) api.movieDetails(id) else api.tvDetails(id)
+        } catch (error: Exception) {
+            // A large combined response can fail if any optional section is unavailable.
+            // Keep the title, cast and trailers usable without retrying permanent HTTP errors.
+            if (error !is IOException && error !is kotlinx.serialization.SerializationException &&
+                !(error is retrofit2.HttpException && error.code() in 500..599)) throw error
+            if (type == MediaType.MOVIE) api.movieDetails(id, "credits,videos")
+            else api.tvDetails(id, "credits,videos")
+        }
         return dto.toDetails(type)
     }
 

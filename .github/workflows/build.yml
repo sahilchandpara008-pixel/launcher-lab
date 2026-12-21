@@ -48,6 +48,8 @@ jobs:
           } > keystore.properties
 
       - name: Unit tests, debug APK, release APK and release AAB
+        env:
+          VERIFY_LIVE_CATALOG: ${{ inputs.live }}
         run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
 
       - name: Show which key signed the AAB
