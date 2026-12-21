@@ -1,5 +1,8 @@
 package com.reelhome.app.discovery
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -84,6 +87,13 @@ fun MainScreen(
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
+                            if (!selected) Campaign.record(when (tab) {
+                                MainTab.HOME -> CampaignAction.HOME
+                                MainTab.EXPLORE -> CampaignAction.EXPLORE
+                                MainTab.SEARCH -> CampaignAction.SEARCH_TAB
+                                MainTab.WATCHLIST -> CampaignAction.LIST
+                                MainTab.PROFILE -> CampaignAction.PROFILE
+                            })
                             tabsNav.navigate(tab.route) {
                                 popUpTo(tabsNav.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true

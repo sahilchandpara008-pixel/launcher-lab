@@ -1,5 +1,8 @@
 package com.reelhome.app.movies
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.rounded.*
@@ -214,7 +217,7 @@ private fun DetailsContent(
                 if (details.trailerUrl != null) {
                     CinePrimaryButton(
                         text = "Watch trailer",
-                        onClick = { context.openUrl(details.trailerUrl) },
+                        onClick = { Campaign.record(CampaignAction.TRAILER); context.openUrl(details.trailerUrl) },
                         modifier = Modifier.padding(horizontal = 20.dp)
                     )
                     Spacer(Modifier.height(12.dp))
@@ -314,7 +317,7 @@ private fun WhereToWatch(providers: ProviderAvailability?, isDemo: Boolean) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .width(72.dp)
-                            .clickable(enabled = providers.link != null) { providers.link?.let { context.openUrl(it) } }
+                            .clickable(enabled = providers.link != null) { providers.link?.let { Campaign.record(CampaignAction.PROVIDER); context.openUrl(it) } }
                     ) {
                         Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(CineCard), contentAlignment = Alignment.Center) {
                             if (provider.logoUrl != null) {

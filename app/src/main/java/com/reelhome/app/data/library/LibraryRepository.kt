@@ -1,5 +1,8 @@
 package com.reelhome.app.data.library
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import com.reelhome.app.core.model.Title
 import com.reelhome.app.database.InteractionDao
 import com.reelhome.app.database.InteractionEntity
@@ -45,9 +48,13 @@ class LibraryRepository @Inject constructor(
 
     suspend fun addToWatchlist(title: Title) {
         watchlistDao.add(WatchlistEntity(title.key, encode(title), System.currentTimeMillis()))
+        Campaign.record(CampaignAction.SAVE)
     }
 
-    suspend fun removeFromWatchlist(key: String) = watchlistDao.remove(key)
+    suspend fun removeFromWatchlist(key: String) {
+        watchlistDao.remove(key)
+        Campaign.record(CampaignAction.REMOVE)
+    }
 
     fun recentlyViewed(): Flow<List<Title>> =
         interactionDao.observeByKind(InteractionKind.VIEWED.name, limit = 60).map { list ->
@@ -71,14 +78,22 @@ class LibraryRepository @Inject constructor(
             InteractionKind.VIEWED -> Unit
         }
         interactionDao.add(InteractionEntity(titleKey = title.key, kind = kind.name, titleJson = encode(title), at = System.currentTimeMillis()))
+        Campaign.record(when (kind) {
+            InteractionKind.VIEWED -> CampaignAction.DETAIL
+            InteractionKind.LIKED -> CampaignAction.LIKE
+            InteractionKind.DISLIKED -> CampaignAction.DISLIKE
+            InteractionKind.WATCHED -> CampaignAction.WATCHED
+        })
     }
 
     suspend fun clearReaction(title: Title) {
         interactionDao.removeKinds(title.key, listOf(InteractionKind.LIKED.name, InteractionKind.DISLIKED.name))
+        Campaign.record(CampaignAction.CLEAR)
     }
 
     suspend fun unmarkWatched(title: Title) {
         interactionDao.removeKinds(title.key, listOf(InteractionKind.WATCHED.name))
+        Campaign.record(CampaignAction.UNWATCHED)
     }
 
     suspend fun signals(): UserSignals {

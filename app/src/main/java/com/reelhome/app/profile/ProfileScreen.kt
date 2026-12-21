@@ -109,6 +109,7 @@ class ProfileViewModel @Inject constructor(
 
     fun clearDiscoveryData(onDone: () -> Unit) {
         viewModelScope.launch {
+            com.reelhome.app.analytics.Campaign.choose(false)
             library.clearEverything()
             preferences.clearPersonalData()
             notifications.cancel()
@@ -230,6 +231,7 @@ fun ProfileScreen(
         // Privacy
         Card {
             SettingHeading(Icons.Rounded.Shield, "Privacy")
+            com.reelhome.app.analytics.MeasurementChoice()
             LinkText("Privacy policy") { context.openUrl(BuildConfig.PRIVACY_POLICY_URL) }
             LinkText("Clear watch history and searches") {
                 viewModel.clearHistory { Toast.makeText(context, "History cleared", Toast.LENGTH_SHORT).show() }

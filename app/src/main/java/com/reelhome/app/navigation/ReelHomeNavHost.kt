@@ -1,5 +1,8 @@
 package com.reelhome.app.navigation
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import com.reelhome.app.launcher.HomeRole
@@ -79,6 +82,7 @@ fun ReelHomeNavHost(
             LauncherIntroScreen(
                 onContinue = {
                     appFlow.markLauncherIntroSeen {
+                        Campaign.record(CampaignAction.INTRO_DONE)
                         replaceWith(Routes.quiz(OnboardingSteps.MODE_FULL), Routes.LAUNCHER_INTRO)
                     }
                 }
@@ -88,7 +92,7 @@ fun ReelHomeNavHost(
         composable(Routes.ONBOARDING) {
             OnboardingEntryScreen(
                 onStart = { mode -> navController.navigate(Routes.quiz(mode)) },
-                onSkip = { appFlow.completeOnboarding { goToMainClearingSetup() } }
+                onSkip = { appFlow.completeOnboarding { Campaign.record(CampaignAction.SKIP); goToMainClearingSetup() } }
             )
         }
 
@@ -101,8 +105,9 @@ fun ReelHomeNavHost(
         ) { entry ->
             val editing = entry.arguments?.getBoolean("edit") ?: false
             OnboardingScreen(
-                onSkipSetup = if (editing) null else ({ appFlow.completeOnboarding { goToMainClearingSetup() } }),
+                onSkipSetup = if (editing) null else ({ appFlow.completeOnboarding { Campaign.record(CampaignAction.SKIP); goToMainClearingSetup() } }),
                 onFinished = {
+                    Campaign.record(if (editing) CampaignAction.EDIT else CampaignAction.QUIZ_DONE)
                     if (editing) navController.popBackStack()
                     else navController.navigate(Routes.tasteProfile(fromQuiz = true))
                 },
@@ -120,6 +125,7 @@ fun ReelHomeNavHost(
                 startLabel = if (fromQuiz) "Start swiping" else "Done",
                 onStartExploring = {
                     if (fromQuiz) appFlow.completeOnboarding {
+                        Campaign.record(CampaignAction.START)
                         goToMainClearingSetup()
                         if (HomeRole.isDefaultHome(context)) {
                             context.startActivity(Intent(Intent.ACTION_MAIN)

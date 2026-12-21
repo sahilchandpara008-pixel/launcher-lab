@@ -33,7 +33,19 @@ val keystoreProps = Properties().apply {
 val releaseStoreFile = keystoreProps.getProperty("storeFile") ?: config("RELEASE_STORE_FILE")
 val hasReleaseKey = releaseStoreFile.isNotEmpty() && rootProject.file(releaseStoreFile).exists()
 
+val metaId = config("META_APP_ID")
+val metaToken = config("META_CLIENT_TOKEN")
+val preview = providers.gradleProperty("reelhomePreview").orNull == "true"
+require(preview || (metaId.isEmpty() && metaToken.isEmpty()) ||
+    (metaId.matches(Regex("[0-9]{5,24}")) && metaToken.matches(Regex("[a-zA-Z0-9_-]{16,128}")))) {
+    "Set both the numeric Meta app ID and Android client token, or leave both unset."
+}
+val enableMeta = metaId.isNotEmpty() && !preview
+
 android {
+    // Compile the real adapter in CI even when production credentials aren't available.
+    sourceSets.getByName("debug").java.srcDir("src/measurement/java")
+    sourceSets.getByName("release").java.srcDir(if (enableMeta) "src/measurement/java" else "src/noMeasurement/java")
     namespace = "com.reelhome.app"
     compileSdk = 36
 
@@ -41,8 +53,8 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.4.2"
+        versionCode = 16
+        versionName = "2.4.3"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -59,6 +71,8 @@ android {
         buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://reelhome-delta.vercel.app/privacy/")))
         buildConfigField("String", "ADMOB_TEST_DEVICE_ID", quoted(config("ADMOB_TEST_DEVICE_ID")))
 
+        buildConfigField("String", "META_APP_ID", quoted(""))
+        buildConfigField("String", "META_CLIENT_TOKEN", quoted(""))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -95,11 +109,15 @@ android {
             buildConfigField("String", "AD_UNIT_REWARDED", quoted(testRewarded))
         }
         release {
+            if (enableMeta) {
+                buildConfigField("String", "META_APP_ID", quoted(metaId))
+                buildConfigField("String", "META_CLIENT_TOKEN", quoted(metaToken))
+            }
             // R8 shrinks and obfuscates the release build. Its mapping.txt goes into the AAB
             // (and the build artifacts) so Play can deobfuscate crash reports.
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Bundle native debug symbols (from the Google ads libraries) for Play's crash reports.
+            // Bundle native debug symbols (when available from dependencies) for Play's crash reports.
             ndk { debugSymbolLevel = "FULL" }
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             buildConfigField("String", "AD_UNIT_NATIVE", quoted(if (previewCatalog) testNative else config("ADMOB_NATIVE_ID", testNative)))
@@ -131,6 +149,9 @@ android {
 // same schema file at once and could read it back empty.
 
 dependencies {
+    val metaCore = "com.facebook.android:facebook-core:18.1.3"
+    debugImplementation(metaCore)
+    if (enableMeta) releaseImplementation(metaCore)
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
 

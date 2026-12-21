@@ -1,5 +1,8 @@
 package com.reelhome.app
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import android.content.Intent
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
@@ -28,6 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        Campaign.start(application)
         // The app uses a dark palette even when the phone is in light mode.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -53,6 +57,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        intent?.getStringExtra(EXTRA_OPEN_TITLE)?.let { DeepLinks.pendingTitleKey.value = it }
+        intent?.getStringExtra(EXTRA_OPEN_TITLE)?.let {
+            if (DeepLinks.pendingTitleKey.value != it) Campaign.record(CampaignAction.ALERT)
+            DeepLinks.pendingTitleKey.value = it
+            intent.removeExtra(EXTRA_OPEN_TITLE)
+        }
     }
 }

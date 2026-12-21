@@ -1,5 +1,8 @@
 package com.reelhome.app.search
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -143,12 +146,19 @@ class SearchViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
+        // One collector per ViewModel, independent of paging or recomposition.
+        viewModelScope.launch {
+            debouncedQuery.collect { if (it.isNotBlank()) Campaign.record(CampaignAction.SEARCH) }
+        }
         viewModelScope.launch { _providers.value = runCatching { catalog.providers() }.getOrDefault(emptyList()) }
     }
 
     fun setQuery(value: String) { _query.value = value }
     fun setTab(value: SearchTab) { _tab.value = value }
-    fun setFilters(value: CatalogFilters) { _filters.value = value }
+    fun setFilters(value: CatalogFilters) {
+        if (_filters.value != value) Campaign.record(CampaignAction.FILTER)
+        _filters.value = value
+    }
     fun submit() { viewModelScope.launch { library.addSearch(_query.value) } }
     fun removeHistory(q: String) { viewModelScope.launch { library.removeSearch(q) } }
 }

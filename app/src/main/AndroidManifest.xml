@@ -63,6 +63,12 @@
         </provider>
 
         <!-- Standard app entry point: movie discovery. -->
+        <!-- No SDK launch or automatic measurement before an explicit choice. -->
+        <provider android:name="com.facebook.internal.FacebookInitProvider" tools:node="remove" />
+        <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false" />
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false" />
+        <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

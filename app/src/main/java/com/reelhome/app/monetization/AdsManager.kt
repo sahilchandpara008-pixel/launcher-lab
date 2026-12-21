@@ -1,5 +1,8 @@
 package com.reelhome.app.monetization
 
+import com.reelhome.app.analytics.Action as CampaignAction
+import com.reelhome.app.analytics.Campaign
+
 import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
@@ -280,6 +283,7 @@ class AdsManager @Inject constructor(
             earned = true
             scope.launch {
                 preferences.setAdFreeUntil(System.currentTimeMillis() + duration)
+                Campaign.record(CampaignAction.REWARD)
             }
         }
     }
