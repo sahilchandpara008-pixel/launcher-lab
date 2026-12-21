@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://reelhome-delta.vercel.app/sitemap.xml
