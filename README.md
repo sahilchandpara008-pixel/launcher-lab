@@ -6,6 +6,8 @@ DataStore.
 
 Package: `com.reelhome.app`
 
+[Android releases](https://github.com/sahilchandpara008-pixel/launcher-lab/releases) · [Google Play artwork and screenshots](play-store/README.md)
+
 ReelHome 2.4.0 is free and supported by AdMob. All features work without an account.
 The optional launcher uses Android's Home chooser. An animated introduction leads
 to 37 questions across four chapters and a local taste profile. Back from the
@@ -34,15 +36,13 @@ Debug builds and the separate ReelHome Preview use test ads. Set TMDB_API_KEY on
 | 7 | Optional public ad configuration | Done |
 | 8 | AdMob and local notifications | Done (FCM pending) |
 | 9 | Admin dashboard (admin-dashboard/) | Done |
-| 10 | Release config and docs (docs/) | Done; upload key and device tests pending |
+| 10 | Release config and docs (docs/) | Signed builds and emulator tests configured |
 
 ## Get the APK and AAB
 
-Every push to `main` builds on GitHub Actions. Open the Actions tab, pick the
-latest "ReelHome build" run and download under Artifacts:
+Download the signed APK from [GitHub Releases](https://github.com/sahilchandpara008-pixel/launcher-lab/releases/latest) for installation on Android 8 or newer. The separate Preview uses sample movies and test ads.
 
-- `reelhome-debug-apk`: install this on your phone.
-- `reelhome-release-aab`: Play Console format (debug-signed until a release key is added).
+The ReelHome build workflow also produces a release AAB for Play Console. A release requires the signing secrets configured in GitHub Actions. For production checks, dispatch the workflow with `live` enabled. It runs the catalog checks, installs the signed release APK on an emulator and records the navigation flow and AdMob test responses. A no-fill warning means Google received the request but supplied no ad.
 
 ## Ground rules this project follows
 
