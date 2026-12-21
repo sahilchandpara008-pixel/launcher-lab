@@ -127,9 +127,8 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
+// Room schema export is off (exportSchema = false): debug and release KSP runs used to write the
+// same schema file at once and could read it back empty.
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

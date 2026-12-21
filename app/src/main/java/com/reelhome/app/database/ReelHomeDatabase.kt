@@ -142,7 +142,7 @@ interface ShownRecommendationDao {
         ShownRecommendationEntity::class
     ],
     version = 1,
-    exportSchema = true
+    exportSchema = false
 )
 abstract class ReelHomeDatabase : RoomDatabase() {
     abstract fun watchlistDao(): WatchlistDao
