@@ -41,8 +41,8 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.4.1"
+        versionCode = 15
+        versionName = "2.4.2"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -95,7 +95,12 @@ android {
             buildConfigField("String", "AD_UNIT_REWARDED", quoted(testRewarded))
         }
         release {
-            isMinifyEnabled = false
+            // R8 shrinks and obfuscates the release build. Its mapping.txt goes into the AAB
+            // (and the build artifacts) so Play can deobfuscate crash reports.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Bundle native debug symbols (from the Google ads libraries) for Play's crash reports.
+            ndk { debugSymbolLevel = "FULL" }
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             buildConfigField("String", "AD_UNIT_NATIVE", quoted(if (previewCatalog) testNative else config("ADMOB_NATIVE_ID", testNative)))
             buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(if (previewCatalog) testInterstitial else config("ADMOB_INTERSTITIAL_ID", testInterstitial)))
