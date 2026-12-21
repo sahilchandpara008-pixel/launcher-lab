@@ -57,6 +57,13 @@ class MovieDetailsTest {
         assertEquals(1, requests.size)
     }
 
+    @Test fun rateLimitsStopAfterTwoRetries() = kotlinx.coroutines.test.runTest {
+        val failure = runCatching { simulated(429).details(MediaType.MOVIE, 157336) }.exceptionOrNull()
+        assertTrue(failure is HttpException && failure.code() == 429)
+        assertEquals(3, requests.size)
+        assertEquals(1, requests.distinct().size)
+    }
+
     @Test fun liveCatalogDecodesInTheAndroidClient() {
         assumeTrue(System.getenv("VERIFY_LIVE_CATALOG") == "true")
         runBlocking {

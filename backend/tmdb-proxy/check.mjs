@@ -15,7 +15,14 @@ async function request(path, authorized = true) {
     headers: authorized ? { "X-ReelHome": "1" } : {},
     signal: AbortSignal.timeout(20000)
   });
-  return offline ? worker.fetch(req, env, { waitUntil() {} }) : fetch(req);
+  for (let attempt = 0; ; attempt++) {
+    const response = offline ? await worker.fetch(req, env, { waitUntil() {} }) : await fetch(req);
+    if (response.status !== 429 || attempt >= 2) return response;
+    const seconds = Number(response.headers.get("Retry-After") ?? (attempt + 1));
+    if (!Number.isInteger(seconds) || seconds < 0 || seconds > 5) return response;
+    await response.body?.cancel();
+    await new Promise(resolve => setTimeout(resolve, seconds * 1000 + 250));
+  }
 }
 
 async function data(path) {
