@@ -1,0 +1,36 @@
+{
+  "name": "reelhome-control",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:dashboard": "vite build --config dashboard/vite.config.ts",
+    "dev:dashboard": "vite --config dashboard/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p dashboard/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev:public": "wrangler dev -c wrangler.public.jsonc --local --persist-to .wrangler/state --port 8787",
+    "dev:admin": "wrangler dev -c wrangler.admin.jsonc --local --persist-to .wrangler/state --port 8788",
+    "migrate:local": "wrangler d1 migrations apply reelhome-admin-db -c wrangler.admin.jsonc --local --persist-to .wrangler/state"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "puppeteer-core": "^23.11.1",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9",
+    "wrangler": "^4.176.2"
+  },
+  "dependencies": {
+    "jose": "^5.10.0",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6",
+    "recharts": "^2.15.4"
+  }
+}

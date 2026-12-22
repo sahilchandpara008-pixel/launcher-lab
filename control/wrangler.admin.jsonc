@@ -1,0 +1,25 @@
+{
+  // reelhome-admin: private dashboard and admin API, behind Cloudflare Access.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reelhome-admin",
+  "main": "src/admin/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  "assets": { "directory": "dashboard/dist", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "single-page-application" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "reelhome-admin-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "services": [ { "binding": "CONTROL", "service": "reelhome-control" } ],
+  "ratelimits": [ { "name": "ADMIN_RL", "namespace_id": "41003", "simple": { "limit": 120, "period": 60 } } ],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "TMDB_PROXY_URL": "https://reelhome-api.help-raxmon.workers.dev",
+    "PUBLIC_API_URL": "https://reelhome-control.help-raxmon.workers.dev",
+    "CREDENTIALS_KEY_ID": "k1"
+    // ACCESS_TEAM_DOMAIN, ACCESS_AUD and OWNER_EMAILS are added at deploy time from GitHub variables.
+    // CREDENTIALS_KEY is a Worker secret, never a var.
+  }
+}
