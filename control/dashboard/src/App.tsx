@@ -63,7 +63,7 @@ export default function App() {
   const sidebar = (
     <nav className="flex h-full flex-col">
       <div className={cx("flex h-16 items-center gap-3 px-4", collapsed && "lg:justify-center lg:px-0")}>
-        <div className="grad grid h-9 w-9 shrink-0 place-items-center rounded-xl shadow-lg shadow-coral/30"><svg viewBox="0 0 24 24" className="h-4 w-4 fill-white"><path d="M8 5v14l11-7z" /></svg></div>
+        <img src="/logo-144.webp" alt="" width="36" height="36" className="h-9 w-9 shrink-0 rounded-xl shadow-lg shadow-coral/30" />
         <div className={cx("min-w-0", collapsed && "lg:hidden")}><div className="text-sm font-semibold leading-tight">ReelHome</div><div className="text-[11px] text-muted">Admin console</div></div>
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 pt-2">

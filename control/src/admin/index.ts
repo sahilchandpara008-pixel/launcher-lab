@@ -25,7 +25,7 @@ function withHeaders(res: Response, extra: Record<string, string> = {}) {
 }
 
 function deniedPage(status: number, message: string) {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReelHome admin</title><style>body{font-family:system-ui,sans-serif;background:#0b0b10;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0}main{max-width:420px;padding:32px;border:1px solid #2a2a35;border-radius:16px;background:#14141c}h1{font-size:18px;margin:0 0 8px}p{color:#aaa;line-height:1.5}a{color:#ff7a59}</style></head><body><main><h1>ReelHome admin</h1><p>${message}</p><p><a href="/cdn-cgi/access/logout">Sign out</a></p></main></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReelHome admin</title><link rel="icon" href="/favicon.ico"><style>body{font-family:system-ui,sans-serif;background:#0b0b10;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0}main{max-width:420px;padding:32px;border:1px solid #2a2a35;border-radius:16px;background:#14141c}h1{font-size:18px;margin:0 0 8px}p{color:#aaa;line-height:1.5}a{color:#ff7a59}</style></head><body><main><img src="/logo-144.webp" alt="" width="48" height="48" style="border-radius:12px;margin-bottom:12px"><h1>ReelHome admin</h1><p>${message}</p><p><a href="/cdn-cgi/access/logout">Sign out</a></p></main></body></html>`;
   return withHeaders(new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }));
 }
 
