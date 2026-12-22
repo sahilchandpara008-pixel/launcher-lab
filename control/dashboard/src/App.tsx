@@ -101,7 +101,7 @@ export default function App() {
             {me.environment !== "production" && <span className="rounded-md bg-amber-500/15 px-2 py-1 text-xs font-medium text-amber-600 dark:text-amber-300">{me.environment}</span>}
             <button className="focus-ring rounded-lg p-2 text-muted hover:bg-raised" onClick={() => setDark((d) => !d)} aria-label="Toggle theme">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
             <div className="hidden text-right sm:block"><div className="text-xs font-medium">{me.email}</div><div className="text-[11px] text-muted">{ROLE_LABEL[me.role]}</div></div>
-            <a href={me.logout_url} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:text-ink" title="Sign out of Cloudflare Access"><LogOut className="h-3.5 w-3.5" />Sign out</a>
+            <a href={me.logout_url} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:text-ink" title="Sign out of ReelHome"><LogOut className="h-3.5 w-3.5" />Sign out</a>
           </header>
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
             <Routes>

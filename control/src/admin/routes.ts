@@ -78,7 +78,7 @@ async function publishConfig(c: Ctx, cfg: AndroidConfig, action: "publish" | "ro
 const routes: [string, string, Handler][] = [];
 const on = (method: string, path: string, h: Handler) => routes.push([method, path, h]);
 
-on("GET", "/me", async (c) => json({ email: c.admin.email, role: c.admin.role, permissions: c.admin.permissions, environment: c.env.ENVIRONMENT, logout_url: "/cdn-cgi/access/logout" }));
+on("GET", "/me", async (c) => json({ email: c.admin.email, role: c.admin.role, permissions: c.admin.permissions, environment: c.env.ENVIRONMENT, logout_url: c.url.hostname === "reelhome-panel.help-raxmon.workers.dev" ? "/logout" : "/cdn-cgi/access/logout" }));
 
 // Overview -------------------------------------------------------------------------------------------
 on("GET", "/overview", async (c) => {

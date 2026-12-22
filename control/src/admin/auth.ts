@@ -34,6 +34,10 @@ export async function authenticate(request: Request, env: AdminEnv): Promise<Adm
   } catch {
     throw new AuthError(401, "invalid_token", "Your sign-in could not be verified. Sign in again.");
   }
+  return resolveAdmin(email, env);
+}
+
+export async function resolveAdmin(email: string, env: AdminEnv): Promise<Admin> {
   const owners = (env.OWNER_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   let role: Role | null = null;
   if (owners.includes(email)) {

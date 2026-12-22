@@ -3,6 +3,7 @@ export interface AdminEnv {
   ASSETS: Fetcher;
   CONTROL?: Fetcher;            // service binding to reelhome-control (health checks)
   ADMIN_RL?: RateLimit;
+  PANEL_VERIFIERS?: string;
   ENVIRONMENT: string;          // "production" | "preview" | "local"
   ACCESS_TEAM_DOMAIN?: string;  // e.g. yourteam.cloudflareaccess.com
   ACCESS_AUD?: string;          // Access application AUD tag

@@ -1,0 +1,24 @@
+{
+  "name": "reelhome-panel",
+  "main": "src/panel.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [
+    {
+      "binding": "DASHBOARD",
+      "service": "reelhome-admin",
+      "entrypoint": "PasswordPanel"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LOGIN_RL",
+      "namespace_id": "41004",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ]
+}

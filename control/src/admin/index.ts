@@ -1,5 +1,7 @@
-// reelhome-admin: private dashboard + admin API. Every request, including static files, must carry a
-// valid Cloudflare Access token for an allowed administrator. Nothing here is reachable without it.
+// Default entry point requires Access. The separate service binding validates a panel session.
+import { WorkerEntrypoint } from "cloudflare:workers";
+import { panelLogin, panelSession } from "./panel";
+import type { Admin } from "./env";
 
 import type { AdminEnv } from "./env";
 import { authenticate, AuthError } from "./auth";
@@ -29,13 +31,34 @@ function deniedPage(status: number, message: string) {
   return withHeaders(new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }));
 }
 
-export default {
-  async fetch(request: Request, env: AdminEnv, ctx: ExecutionContext): Promise<Response> {
+export class PasswordPanel extends WorkerEntrypoint<AdminEnv> {
+  async fetch(request: Request) {
+    const url = new URL(request.url);
+    if (this.env.ENVIRONMENT !== "production" || url.origin !== "https://reelhome-panel.help-raxmon.workers.dev" || !this.env.PANEL_VERIFIERS) {
+      return new Response("Unavailable", {status: 503});
+    }
+    try {
+      const reply = await panelLogin(request, this.env);
+      // Browser POSTs need their same-origin Origin header for CSRF checks.
+      if (reply) return withHeaders(reply, {"cache-control":"no-store","referrer-policy":"same-origin"});
+      const admin = await panelSession(request, this.env);
+      return serve(request, this.env, this.ctx, admin);
+    } catch (e) {
+      const status = e instanceof AuthError ? e.status : 503;
+      if (status === 401 && !url.pathname.startsWith("/api/") && request.method === "GET") {
+        return withHeaders(new Response(null, {status:303,headers:{location:"/login"}}), {"cache-control":"no-store"});
+      }
+      return withHeaders(errorJson(status, "unauthenticated", "Sign in again or contact the dashboard owner."), {"cache-control":"no-store"});
+    }
+  }
+}
+
+async function serve(request: Request, env: AdminEnv, ctx: ExecutionContext, session?: Admin) {
     const url = new URL(request.url);
     const isApi = url.pathname.startsWith("/api/");
     let admin;
     try {
-      admin = await authenticate(request, env);
+      admin = session ?? await authenticate(request, env);
     } catch (e) {
       const err = e instanceof AuthError ? e : new AuthError(500, "auth_error", "Sign-in check failed.");
       return isApi ? withHeaders(errorJson(err.status, err.code, err.message)) : deniedPage(err.status, err.message);
@@ -68,8 +91,10 @@ export default {
       console.error("admin api error", url.pathname, (e as Error).name);
       return withHeaders(errorJson(500, "server_error", "Something went wrong. The action was not completed."));
     }
-  },
+}
 
+export default {
+  fetch: (request:Request, env:AdminEnv, ctx:ExecutionContext) => serve(request,env,ctx),
   async scheduled(event: ScheduledController, env: AdminEnv, ctx: ExecutionContext) {
     ctx.waitUntil((async () => {
       await processQueue(env, 20).catch(() => 0);
