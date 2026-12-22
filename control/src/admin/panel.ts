@@ -49,12 +49,12 @@ export async function panelLogin(request:Request,env:AdminEnv):Promise<Response|
   const email=(form.get("email") || "").trim().toLowerCase();
   const password=form.get("password") || "";
   const account=records(env).find(v=>v.email===email);
-  // Only provisioned, random 256-bit passwords. No user-supplied password creation.
+  // Only pre-provisioned verifiers can authenticate. No public account creation.
   const enc=new TextEncoder();
   const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
   const digest=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(account?.salt || "0".repeat(32)),iterations:100000},key,256);
   const expected=Uint8Array.from(atob(account?.digest || "A".repeat(43)+"="),c=>c.charCodeAt(0));
-  if (!crypto.subtle.timingSafeEqual(digest,expected) || !account || !/^[A-Za-z0-9_-]{43}$/.test(password))
+  if (!crypto.subtle.timingSafeEqual(digest,expected) || !account || !password || password.length > 128)
     return loginPage(false,true);
   await resolveAdmin(email,env);
   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,"0")).join("");
