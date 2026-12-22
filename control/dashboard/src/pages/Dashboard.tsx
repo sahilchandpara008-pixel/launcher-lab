@@ -25,7 +25,7 @@ export default function Dashboard() {
             {loading && !data ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[108px] rounded-2xl" />) : data && <>
               <Stat tone="accent" label="Events received" icon={<Activity className="h-4 w-4" />} value={fmtNum(data.events_total)} hint={data.range.label} />
               <Stat label="App activations (opens)" icon={<MousePointerClick className="h-4 w-4" />} value={data.analytics_enabled_events && data.events_total !== null ? fmtNum(data.activations) : "—"} hint="fb_mobile_activate_app from opted-in users. An open, not an install." />
-              <Stat label="Events enabled" icon={<ListChecks className="h-4 w-4" />} value={`${data.analytics_enabled_events} / 26`} hint={`${data.meta_enabled_events} marked for Meta (inactive in v17)`} />
+              <Stat label="Events enabled" icon={<ListChecks className="h-4 w-4" />} value={`${data.analytics_enabled_events} / 26`} hint={`${data.meta_enabled_events} marked for Meta (requires consent)`} />
               <Stat label="Ads" icon={data.ads.enabled ? <SlidersHorizontal className="h-4 w-4" /> : <Ban className="h-4 w-4 text-red-500" />} value={data.ads.enabled ? "On" : "Off"} hint={`Config revision ${data.config.revision}${data.config.has_draft ? " · draft waiting" : ""}`} />
             </>}
           </div>
@@ -33,7 +33,7 @@ export default function Dashboard() {
           <div className="grid gap-6 lg:grid-cols-3">
             <Card className="lg:col-span-2" title="Events per day" description="Accepted, de-duplicated events (UTC days)">
               {loading && !data ? <Skeleton className="h-60" /> : data && (data.events_total === 0
-                ? <Empty title="No events in this period" icon={<Activity className="h-5 w-5" />}>{data.analytics_enabled_events === 0 ? "Collection is off." : "Events appear once opted-in users of version 17 use the enabled features."}</Empty>
+                ? <Empty title="No events in this period" icon={<Activity className="h-5 w-5" />}>{data.analytics_enabled_events === 0 ? "Collection is off." : "Events appear once opted-in users of version 18 use the enabled features."}</Empty>
                 : <TrendChart data={fillDays(data.events_by_day, data.range.from, data.range.to)} />)}
               {data && <SourceNote>{data.source}</SourceNote>}
             </Card>
@@ -63,8 +63,8 @@ export default function Dashboard() {
                     const h = data.health.find((x: any) => x.integration === k);
                     return <Row key={k} k={k === "meta" ? "Meta" : "AdMob reporting"} v={<span className="flex items-center gap-2"><StatusPill status={h?.status || "not_configured"} />{h && <span className="text-xs text-muted">{fmtAgo(h.checked_at)}</span>}</span>} />;
                   })}
-                  <Row k="Meta SDK in app" v={<StatusPill status="not_present" label="Not in v17" />} />
-                  <Row k="Website Pixel" v={<StatusPill status="not_present" label="Not installed" />} />
+                  <Row k="Meta SDK in app" v={<StatusPill status="ok" label="Included in v18" />} />
+                  <Row k="Website Pixel" v={<StatusPill status="ok" label="Opt-in" />} />
                 </div>
               ) : <LoadingBlock />}
             </Card>

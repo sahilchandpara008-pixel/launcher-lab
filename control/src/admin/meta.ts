@@ -114,7 +114,7 @@ export async function testConnection(env: AdminEnv) {
       ? { name: "Ad account", status: "ok", detail: `${r.data.name} · ${r.data.currency} · status ${r.data.account_status}` }
       : { name: "Ad account", status: "error", detail: tokenExpired(r) ? "The Marketing API token has expired or was revoked. Replace it." : r.error!.message });
   }
-  checks.push({ name: "Android app (SDK)", status: "not_checked", detail: "Version 17 has no active Meta SDK, so no app events reach Meta. Check the app in Events Manager once Codex ships an SDK build." });
+  checks.push({ name: "Android app (SDK)", status: "not_checked", detail: "Check version 18 on a consenting device in Meta Events Manager." });
   const worst = checks.some((c) => c.status === "error") ? "error" : checks.some((c) => c.status === "ok") ? "ok" : "not_configured";
   await setHealth(env, "meta", worst, checks.map((c) => `${c.name}: ${c.status}`).join("; "));
   return { checked_at: now(), checks };

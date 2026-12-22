@@ -51,11 +51,11 @@ export function ReleaseInfo() {
             <div className="mt-5"><Button variant="primary" icon={<Save className="h-4 w-4" />} disabled={!can("config.edit")} onClick={save}>Save</Button></div>
             <SourceNote>Saved {fmtTime(data.value?.updated_at)} · D1 settings.app_info</SourceNote>
           </Card>
-          <Card title="Version 17 facts">
+          <Card title="Version 18 facts">
             <div className="space-y-3 text-sm text-muted">
               <p>Reads <code>/api/v1/android/config</code> on foreground, at most once a minute, and keeps ad settings for 24 hours.</p>
               <p>Sends first-party events only after the user agrees, and only for events in <code>analytics_events</code>.</p>
-              <p>Contains no active Meta SDK.</p>
+              <p>Includes the Meta SDK. Requires opt-in and published event names.</p>
             </div>
             <div className="mt-4"><Notice>Need something new in the app? See the Codex contract in ANDROID_API_CONTRACT.md.</Notice></div>
           </Card>

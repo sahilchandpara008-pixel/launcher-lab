@@ -40,7 +40,7 @@ export default function EventManager() {
   };
   const bulk = async (kind: "analytics" | "meta", on: boolean) => {
     const names = list.map((e: any) => e.event);
-    if (!(await confirm({ title: `${on ? "Enable" : "Disable"} ${names.length} events for ${kind === "analytics" ? "ReelHome analytics" : "Meta"}?`, body: <>This changes the draft only. Nothing reaches phones until the draft is published.{kind === "meta" && on && <> Meta marks have no effect in version 17, which has no Meta SDK.</>}</>, confirm: on ? "Enable" : "Disable", danger: !on }))) return;
+    if (!(await confirm({ title: `${on ? "Enable" : "Disable"} ${names.length} events for ${kind === "analytics" ? "ReelHome analytics" : "Meta"}?`, body: <>This changes the draft only. Nothing reaches phones until the draft is published.{kind === "meta" && on && <> Include fb_mobile_activate_app to enable measurement after consent.</>}</>, confirm: on ? "Enable" : "Disable", danger: !on }))) return;
     const a = new Set<string>(working.analytics_events), m = new Set<string>(working.meta_events);
     for (const n of names) (kind === "analytics" ? a : m)[on ? "add" : "delete"](n);
     saveLists([...a], [...m], `Draft updated for ${names.length} events.`);
@@ -50,7 +50,7 @@ export default function EventManager() {
     const turningOn = cfg.data.published.analytics_events.length === 0 && working.analytics_events.length > 0;
     if (!(await confirm({ title: "Publish to the Android app?", body: <>
       <ul className="list-disc space-y-1 pl-5">{diff.map((d, i) => <li key={i}><code>{d.path}</code>: {d.from === null ? `+ ${d.to}` : d.to === null ? `− ${d.from}` : `${JSON.stringify(d.from)} → ${JSON.stringify(d.to)}`}</li>)}</ul>
-      {turningOn && <p className="mt-3 text-amber-600 dark:text-amber-300">Turning on the first event makes version 17 show the "share usage counts?" question to users once. People who say no send nothing.</p>}
+      {turningOn && <p className="mt-3 text-amber-600 dark:text-amber-300">Turning on the first event makes version 18 show the "share usage counts?" question to users once. People who say no send nothing.</p>}
       <p className="mt-2">Phones pick this up when the app next comes to the foreground (at most once a minute).</p></>, confirm: "Publish" }))) return;
     try { const res = await api.post("/config/publish", { expected_revision: cfg.data.published_revision, note: "Event settings" }); toast.ok(`Published revision ${res.revision}.`); cfg.reload(); ev.reload(); } catch (e) { toast.error(errorText(e)); }
   };
@@ -64,7 +64,7 @@ export default function EventManager() {
       <PageHeader eyebrow="Marketing" title="Event Manager" description="Choose which of the app's 26 events ReelHome counts, and which are marked for Meta. Changes go to a draft first. The user's consent in the app always wins over these settings."
         actions={<RangePicker value={r} onChange={setR} />} />
       <div className="mb-6 space-y-3">
-        <Notice tone="warn" title="Meta column has no effect in version 17">The current release has no active Meta SDK. An event name starting with fb_ does not mean it reached Meta. The Meta switches are stored for a future SDK build.</Notice>
+        <Notice tone="warn" title="Android Meta measurement">Version 18 requires fb_mobile_activate_app and individual opt-in. First-party counts do not confirm delivery to Meta.</Notice>
         {cfg.data?.draft && (
           <div className="flex flex-col gap-3 rounded-xl border border-coral/40 bg-coral/5 p-4 sm:flex-row sm:items-center">
             <div className="flex-1 text-sm"><b>Unpublished draft</b> · {cfg.data.diff.length} change(s) from revision {cfg.data.published_revision}</div>
@@ -102,7 +102,7 @@ export default function EventManager() {
             })}
           </Table>
         )}
-        <div className="px-5 pb-4"><SourceNote>Counts from D1 event_daily_metrics for {ev.data?.range.label}. Sent by version 17 only for opted-in users. See also <Link className="underline" to="/app/config">Remote Configuration</Link>.</SourceNote></div>
+        <div className="px-5 pb-4"><SourceNote>Counts from D1 event_daily_metrics for {ev.data?.range.label}. Sent by version 18 only for opted-in users. See also <Link className="underline" to="/app/config">Remote Configuration</Link>.</SourceNote></div>
       </Card>
     </>
   );

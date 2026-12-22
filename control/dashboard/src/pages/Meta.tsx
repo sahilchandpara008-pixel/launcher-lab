@@ -18,8 +18,8 @@ const SWITCHES: [string, string, string][] = [
   ["integration", "Meta integration", "Master switch. Off stops all Meta calls from the dashboard."],
   ["conversions_api", "Conversions API", "Allows test events to your dataset. Production delivery stays blocked until an authorised source exists."],
   ["campaign_reporting", "Campaign reporting", "Reads campaign insights with the read-only Marketing API token."],
-  ["android_measurement", "Android measurement", "Records that you want app events in Meta. Has no effect until Codex ships a build with the Meta SDK."],
-  ["website_pixel", "Website pixel", "No pixel is installed on the website. Adding one needs a website and privacy policy change."],
+  ["android_measurement", "Android measurement", "Use Event Manager to publish Android event choices separately."],
+  ["website_pixel", "Website pixel", "The website manages consent and Pixel loading independently."],
   ["test_mode", "Test mode", "Keep on: events go only to Test events in Events Manager."],
 ];
 
@@ -122,9 +122,9 @@ function Overview({ data, reload }: { data: any; reload: () => void }) {
         </Card>
         <Card title="What is what">
           <div className="space-y-3 text-xs text-muted">
-            <p><b className="text-ink">Pixel</b> runs in a website's browser. Not installed on reelhome-delta.vercel.app.</p>
+            <p><b className="text-ink">Pixel</b> runs in a website's browser. Available after consent on ReelHome landing pages.</p>
             <p><b className="text-ink">Dataset</b> is where Meta stores events from all sources (pixel, app, server).</p>
-            <p><b className="text-ink">Android SDK</b> sends app events from the phone. Needs the <b className="text-ink">App ID</b> and <b className="text-ink">Client Token</b> built into the app by Codex. Not in version 17.</p>
+            <p><b className="text-ink">Android SDK</b> sends app events from the phone. Needs the <b className="text-ink">App ID</b> and <b className="text-ink">Client Token</b> built into the app at build time.</p>
             <p><b className="text-ink">Conversions API</b> sends events from a server to the dataset with a dataset access token.</p>
             <p><b className="text-ink">Marketing API</b> reads campaign results with a separate read-only token.</p>
           </div>
@@ -141,20 +141,19 @@ function Overview({ data, reload }: { data: any; reload: () => void }) {
 function Android({ data }: { data: any }) {
   return (
     <div className="space-y-6">
-      <Notice tone="warn" title="No Meta SDK in the current release">{data.android.explanation}</Notice>
+      <Notice tone="warn" title="Android measurement requires consent">{data.android.explanation}</Notice>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Android SDK status">
           <KV items={[
-            ["Current release", data.android.current_release], ["Meta SDK", <StatusPill key="a" status="not_present" label="Not active" />],
-            ["App ID in app", "Not built in"], ["Client Token in app", "Not built in"],
-            ["Activation event in meta_events", data.android.activation_event_published ? "Listed (no effect in v17)" : "Not listed"],
+            ["Current release", data.android.current_release], ["Meta SDK", <StatusPill key="a" status="ok" label="Included in v18" />],
+            ["App ID in app", "2341938849713677"], ["Client Token in app", "Configured at build time"],
+            ["Activation event in meta_events", data.android.activation_event_published ? "Listed" : "Not listed"],
             ["meta_events published", data.android.meta_events_published.length ? data.android.meta_events_published.join(", ") : "None"],
           ]} />
         </Card>
-        <Card title="When Codex adds the SDK">
+        <Card title="Verify app events">
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
-            <li>Add the Meta App ID here (not secret) and create the Client Token in the Meta app's Advanced settings.</li>
-            <li>Codex builds them into a new release from GitHub secrets. They are never sent by this dashboard.</li>
+            <li>Install the signed version 18 and check the Android data source for App ID 2341938849713677.</li>
             <li>The app only sends Meta events after the user agrees, and only for events listed in <code>meta_events</code>.</li>
             <li>Then turn on the events in <Link className="text-coral underline" to="/marketing/events">Event Manager</Link> and check them in Events Manager → Test events.</li>
           </ol>
@@ -168,15 +167,12 @@ function Pixel({ data }: { data: any }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card title="Website pixel">
-        <KV items={[["Pixel ID", data.config.pixel_id || "Not set"], ["Installed on website", <StatusPill key="p" status="not_present" label="No" />], ["Website", "https://reelhome-delta.vercel.app"]]} />
+        <KV items={[["Live website Pixel", "2041004783112823"], ["Installed on website", <StatusPill key="p" status="ok" label="Opt-in" />], ["Website", "https://reelhome-delta.vercel.app"]]} />
         <div className="mt-4"><Notice>{data.website_pixel.explanation}</Notice></div>
       </Card>
-      <Card title="If you add it later">
+      <Card title="Check website measurement">
         <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
-          <li>Update the privacy policy to describe the Meta Pixel and cookies.</li>
-          <li>Add a cookie consent banner that blocks the pixel until visitors agree.</li>
-          <li>Install the pixel on the website, then verify the domain in Business Settings.</li>
-          <li>Send the same event_id from the pixel and the server so Meta removes duplicates.</li>
+          <li>Open the homepage and allow measurement.</li><li>Check PageView in Meta Test Events. Filter by the ReelHome domain because Shopdeck shares this Pixel.</li><li>Use Cookie choices to withdraw consent.</li>
         </ol>
         <SourceNote>This dashboard does not change the public website.</SourceNote>
       </Card>
@@ -228,7 +224,7 @@ function EventConfig({ data }: { data: any }) {
         <KV items={[["Deduplication", "Every event carries a unique event_id. Meta drops repeats with the same event_name and event_id."], ["Timestamps", "event_time in Unix seconds, set when the event happens."], ["action_source", "website for dashboard tests. app would be used by the Android SDK."], ["Attribution window", data.config.attribution_window]]} />
       </Card>
       <Card title="Which events go where" actions={<Link to="/marketing/events" className="text-xs text-coral hover:underline">Open Event Manager</Link>}>
-        <p className="text-sm text-muted">Turn each of the 26 Android events on for ReelHome's own counter and, separately, mark it for Meta. Meta marks have no effect until an SDK build ships, and the user's consent always wins.</p>
+        <p className="text-sm text-muted">Turn each of the 26 Android events on for ReelHome's own counter and, separately, mark it for Meta. Version 18 sends only enabled events after consent.</p>
         <div className="mt-4"><KV items={[["Marked for Meta (published)", data.android.meta_events_published.length]]} /></div>
       </Card>
     </div>

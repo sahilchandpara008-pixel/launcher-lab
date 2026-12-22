@@ -157,7 +157,7 @@ on("GET", "/events", async (c) => {
   const working = cfg.draft || cfg.published;
   return json({
     range: r,
-    meta_sdk_active_in_current_release: false,
+    meta_sdk_active_in_current_release: cfg.published.meta_events.includes(META_ACTIVATION_EVENT),
     events: defs.results.map((d) => ({
       ...d,
       analytics_published: cfg.published.analytics_events.includes(d.event),
@@ -348,16 +348,16 @@ on("GET", "/meta", async (c) => {
     config: row?.config, updated_at: row?.updated_at, updated_by: row?.updated_by,
     credentials: creds, health,
     android: {
-      meta_sdk_in_current_release: false,
-      current_release: "2.5.0 (17)",
-      explanation: "The version 17 release does not contain an active Meta SDK (no app ID or client token is built in). Event names starting with fb_ are counted only by ReelHome's own first-party counter, when enabled. Nothing reaches Meta from the app today.",
+      meta_sdk_in_current_release: true,
+      current_release: "2.5.1 (18)",
+      explanation: "The signed version 18 includes the SDK. Delivery requires opt-in and fb_mobile_activate_app in the published configuration. Verify receipt in Meta Events Manager.",
       meta_events_published: cfg.published.meta_events,
       activation_event_published: cfg.published.meta_events.includes(META_ACTIVATION_EVENT),
     },
-    website_pixel: { installed: false, explanation: "The public website has no Meta Pixel and its policies say it does not track visitors. Adding one needs a website change and a policy update first." },
+    website_pixel: { installed: true, explanation: "The production site uses shared Pixel 2041004783112823 after consent. Website settings are independent of dashboard test credentials." },
     capi: { production_allowed: false, production_blockers: [
       ...(ready ? [] : ["Privacy requirements are not all confirmed on the Privacy and Consent page."]),
-      "No authorised production event source exists: the website has no tracking and the Android app does not send server events.",
+      "No authorised production event source exists: the website uses only a browser Pixel and the Android app does not send server events.",
       ...(row?.config.environment !== "production" ? ["Environment is set to test."] : []),
     ], queue: queue.results },
     test_event_names: META_TEST_EVENT_NAMES,
@@ -393,7 +393,7 @@ on("POST", "/meta/validate", async (c) => {
     { name: "Business Portfolio ID", ok: !!cfg.business_portfolio_id, detail: cfg.business_portfolio_id ? "Present" : "Optional, recommended" },
     { name: "Ad Account ID", ok: !!cfg.ad_account_id, detail: cfg.ad_account_id ? `act_${cfg.ad_account_id}` : "Needed for campaign reporting" },
     { name: "Dataset ID", ok: !!cfg.dataset_id, detail: cfg.dataset_id || "Needed for Conversions API" },
-    { name: "Pixel ID", ok: !!cfg.pixel_id, detail: cfg.pixel_id ? (cfg.pixel_id === cfg.dataset_id ? "Same as the dataset (normal for new setups)" : "Different from the dataset ID — check this is intended") : "Optional: no website pixel is installed" },
+    { name: "Pixel ID", ok: !!cfg.pixel_id, detail: cfg.pixel_id ? (cfg.pixel_id === cfg.dataset_id ? "Same as the dataset (normal for new setups)" : "Different from the dataset ID — check this is intended") : "Dashboard test ID unset" },
     { name: "Meta App ID", ok: !!cfg.app_id, detail: cfg.app_id ? "Present (used by Codex for the Android SDK)" : "Needed only when the Android SDK is added" },
     { name: "Conversions API token", ok: !!has("meta.capi_access_token"), detail: has("meta.capi_access_token") ? "Stored encrypted" : "Not set" },
     { name: "Test event code", ok: !!has("meta.test_event_code"), detail: has("meta.test_event_code") ? "Stored" : "Needed for Send Test Event" },
@@ -482,9 +482,9 @@ on("GET", "/meta/diagnostics", async (c) => {
     { name: "Dataset and token", status: cfg.dataset_id && has("meta.capi_access_token") ? "ok" : "not_configured", detail: "Needed for Conversions API tests" },
     { name: "Last connection test", status: health?.status === "ok" ? "ok" : health?.status === "error" ? "error" : "not_checked", detail: health ? `${health.detail} (${new Date(health.checked_at * 1000).toISOString()})` : "Never run" },
     { name: "Failed deliveries", status: (failed?.n ?? 0) > 0 ? "warning" : "ok", detail: `${failed?.n ?? 0} failed` },
-    { name: "Android Meta SDK", status: "not_present", detail: "Not in version 17. meta_events has no effect until Codex ships an SDK build with an App ID and Client Token." },
-    { name: "meta_events in published config", status: pub.published.meta_events.length ? "warning" : "ok", detail: pub.published.meta_events.length ? `${pub.published.meta_events.length} listed, but version 17 cannot send them` : "Empty (recommended for version 17)" },
-    { name: "Website Pixel", status: "not_present", detail: "Not installed on the public website." },
+    { name: "Android Meta SDK", status: "ok", detail: "SDK included in signed version 18. Delivery requires consent." },
+    { name: "meta_events in published config", status: pub.published.meta_events.length ? "warning" : "ok", detail: pub.published.meta_events.length ? `${pub.published.meta_events.length} listed for opted-in version 18 users` : "No events enabled" },
+    { name: "Website Pixel", status: "ok", detail: "Opt-in Pixel published. Check delivery separately." },
     { name: "Production delivery", status: "disabled", detail: "Kept off until an authorised source and the privacy checklist are in place." },
   ];
   return json({ items });

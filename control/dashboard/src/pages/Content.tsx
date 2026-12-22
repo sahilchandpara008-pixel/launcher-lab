@@ -100,7 +100,7 @@ function NewCollection({ kind, reload }: { kind: string; reload: () => void }) {
   </>;
 }
 
-function AppNote() { return <Notice title="Not shown in the app yet">ReelHome 2.5.0 does not read this content. It is served at GET /api/v1/android/content for a future build; the contract for Codex is in ANDROID_API_CONTRACT.md.</Notice>; }
+function AppNote() { return <Notice title="Not shown in the app yet">ReelHome 2.5.1 does not read this content. It is served at GET /api/v1/android/content for a future build; the contract for Codex is in ANDROID_API_CONTRACT.md.</Notice>; }
 
 export function Featured({ kind }: { kind: "featured_movies" | "featured_tv" }) {
   const can = useCan();
