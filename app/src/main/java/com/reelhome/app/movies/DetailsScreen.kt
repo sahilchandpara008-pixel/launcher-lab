@@ -229,7 +229,7 @@ private fun DetailsContent(
                     ActionButton(Icons.Rounded.ThumbDown, "Dislike", reaction == InteractionKind.DISLIKED) { onReact(InteractionKind.DISLIKED) }
                     ActionButton(if (watched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
                         "Watched", watched, onToggleWatched)
-                    ActionButton(Icons.Rounded.Share, "Share", false) { context.shareTitle(title) }
+                    ActionButton(Icons.Rounded.Share, "Share", false) { Campaign.record(CampaignAction.SHARE); context.shareTitle(title) }
                 }
                 if (title.overview.isNotBlank()) {
                     SectionHeader("Story")

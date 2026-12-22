@@ -110,6 +110,7 @@ class ProfileViewModel @Inject constructor(
     fun clearDiscoveryData(onDone: () -> Unit) {
         viewModelScope.launch {
             com.reelhome.app.analytics.Campaign.choose(false)
+            com.reelhome.app.analytics.Usage.choose(false)
             library.clearEverything()
             preferences.clearPersonalData()
             notifications.cancel()
@@ -183,7 +184,7 @@ fun ProfileScreen(
                 val expiry = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                     .format(Date(settings.adFreeUntil))
                 Text("Ads paused until $expiry", color = CineTextPrimary)
-            } else if (adsAllowed) {
+            } else if (adsAllowed && policy.enabled && policy.rewardedEnabled) {
                 Spacer(Modifier.height(10.dp))
                 val minutes = policy.rewardedAdFreeMs / 60_000
                 val duration = if (minutes % 60 == 0L) {
@@ -231,6 +232,15 @@ fun ProfileScreen(
         // Privacy
         Card {
             SettingHeading(Icons.Rounded.Shield, "Privacy")
+            val usageOn by com.reelhome.app.analytics.Usage.enabled.collectAsStateWithLifecycle()
+            val usageOffered by com.reelhome.app.analytics.Usage.offered.collectAsStateWithLifecycle()
+            if (usageOffered || usageOn) {
+                Text("Optional usage statistics", color = CineTextPrimary)
+                Text("Share action names, event times, random event IDs and app version with ReelHome to improve the app. No titles or search text. This is separate from Meta ads.", color = CineTextSecondary)
+                androidx.compose.material3.Switch(checked = usageOn, onCheckedChange = {
+                    com.reelhome.app.analytics.Usage.choose(it)
+                })
+            }
             com.reelhome.app.analytics.MeasurementChoice()
             LinkText("Privacy policy") { context.openUrl(BuildConfig.PRIVACY_POLICY_URL) }
             LinkText("Clear watch history and searches") {

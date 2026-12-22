@@ -1,53 +1,50 @@
 package com.reelhome.app.monetization
 
+import android.content.Context
 import com.reelhome.app.BuildConfig
+import com.reelhome.app.analytics.Campaign
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** Public read-only configuration. No user identity or device data is included. */
+@Singleton
 class AdPolicyLoader @Inject constructor(
-    private val client: OkHttpClient,
-    private val json: Json,
+    @ApplicationContext context: Context,
     private val ads: AdsManager
 ) {
-    private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
-    private val anonKey = BuildConfig.SUPABASE_ANON_KEY
-    private val isConfigured = baseUrl.isNotBlank() && anonKey.isNotBlank()
+    private val prefs = context.getSharedPreferences("published_ads_v1", Context.MODE_PRIVATE)
+    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+        .callTimeout(6, TimeUnit.SECONDS).build()
+    private var lastAttempt = 0L
 
-    /** Pulls ad frequency limits set in the admin dashboard, if any. */
-    suspend fun load() = withContext(Dispatchers.IO) {
-        if (!isConfigured) return@withContext
-        runCatching {
-            val request = Request.Builder()
-                .url("$baseUrl/rest/v1/app_configuration?key=eq.ad_policy&select=value")
-                .header("apikey", anonKey)
-                .get()
-                .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@use
-                val body = response.body?.string() ?: return@use
-                val value = json.parseToJsonElement(body).let { it as? kotlinx.serialization.json.JsonArray }
-                    ?.firstOrNull()?.jsonObject?.get("value") as? JsonObject ?: return@use
-                fun long(name: String, fallback: Long) = value[name]?.jsonPrimitive?.long ?: fallback
-                val defaults = AdPolicy()
-                ads.updatePolicy(
-                    AdPolicy(
-                        nativeEveryRows = long("native_every_rows", defaults.nativeEveryRows.toLong()).toInt().coerceAtLeast(2),
-                        interstitialEveryDetails = long("interstitial_every_details", defaults.interstitialEveryDetails.toLong()).toInt().coerceAtLeast(2),
-                        interstitialMinIntervalMs = long("interstitial_min_interval_seconds", defaults.interstitialMinIntervalMs / 1000).coerceAtLeast(60) * 1000,
-                        maxInterstitialsPerSession = long("max_interstitials_per_session", defaults.maxInterstitialsPerSession.toLong()).toInt().coerceIn(0, 10),
-                        rewardedAdFreeMs = long("rewarded_ad_free_minutes", defaults.rewardedAdFreeMs / 60000).coerceIn(15L, 1440L) * 60000
-                    )
-                )
-            }
+    suspend fun load() {
+        if (BuildConfig.DEBUG || BuildConfig.APPLICATION_ID != "com.reelhome.app") return
+        val now = System.currentTimeMillis()
+        if (now - lastAttempt in 0L..59999L) return
+        lastAttempt = now
+        // Only ad limits may be reused offline. Measurement always needs a live policy.
+        val cached = if (now - prefs.getLong("at", 0L) in 0L..86400000L)
+            parseRules(prefs.getString("raw", null).orEmpty())?.ads else null
+        ads.updatePolicy(cached ?: AdPolicy())
+        val raw = withContext(Dispatchers.IO) {
+            runCatching {
+                val req = Request.Builder().url("$API_ROOT/config").header("Accept", "application/json").build()
+                client.newCall(req).execute().use { response ->
+                    require(response.code == 200 && response.body?.contentType()?.subtype == "json")
+                    response.peekBody(16385L).string().also { require(it.toByteArray().size <= 16384) }
+                }
+            }.getOrNull()
+        }
+        val rules = raw?.let(::parseRules)
+        Campaign.configure(rules)
+        if (rules != null) {
+            prefs.edit().putString("raw", raw).putLong("at", now).apply()
+            ads.updatePolicy(rules.ads)
         }
     }
 }

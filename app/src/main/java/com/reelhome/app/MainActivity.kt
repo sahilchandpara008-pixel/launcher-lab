@@ -42,13 +42,17 @@ class MainActivity : ComponentActivity() {
         // Consent first; the ads SDK only starts once consent allows it.
         // No ad is ever shown at startup.
         ads.gatherConsent(this)
-        lifecycleScope.launch { adPolicyLoader.load() }
 
         setContent {
             ReelHomeTheme {
                 ReelHomeNavHost()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch { adPolicyLoader.load() }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,5 +1,6 @@
 package com.reelhome.app.analytics
 
+import com.reelhome.app.monetization.RemoteRules
 import android.app.Application
 import android.content.Context
 import com.reelhome.app.BuildConfig
@@ -17,7 +18,7 @@ internal enum class Action(val event: String) {
     SAVE("fb_mobile_add_to_wishlist"), REMOVE("watchlist_remove"),
     LIKE("title_like"), DISLIKE("title_dislike"), CLEAR("reaction_removed"),
     WATCHED("marked_watched"), UNWATCHED("unmarked_watched"),
-    ALERT("notification_open"), REWARD("ad_break_earned")
+    SHARE("share_tap"), ALERT("notification_open"), REWARD("ad_break_earned")
 }
 
 internal class Gate(private val configured: Boolean, private val send: (Action) -> Unit) {
@@ -43,22 +44,38 @@ internal object Campaign {
     val choice = MutableStateFlow<Boolean?>(null)
     private lateinit var app: Application
     private val prefs get() = app.getSharedPreferences("campaign_privacy", Context.MODE_PRIVATE)
-    private val gate = Gate(available) { action -> MetaSink.send(app, action) }
+    @Volatile private var permitted = emptySet<Action>()
+    private val gate = Gate(available) { action ->
+        if (action in permitted) MetaSink.send(app, action)
+    }
+
+    fun configure(rules: RemoteRules?) {
+        Usage.configure(rules?.analytics.orEmpty())
+        if (!available) return
+        permitted = rules?.meta.orEmpty()
+        val active = choice.value == true && Action.OPEN in permitted
+        gate.consent(active)
+        if (!active) MetaSink.stop()
+    }
 
     fun start(application: Application) {
+        Usage.start(application)
         if (!available) return
         app = application
         if (prefs.contains("allowed")) choice.value = prefs.getBoolean("allowed", false)
-        gate.consent(choice.value == true)
+        gate.consent(choice.value == true && Action.OPEN in permitted)
     }
 
     fun choose(allowed: Boolean) {
         if (!available) return
         prefs.edit().putBoolean("allowed", allowed).apply()
         choice.value = allowed
-        gate.consent(allowed)
+        gate.consent(allowed && Action.OPEN in permitted)
         if (!allowed) MetaSink.stop()
     }
 
-    fun record(action: Action) = gate.record(action)
+    fun record(action: Action) {
+        gate.record(action)
+        Usage.record(action)
+    }
 }

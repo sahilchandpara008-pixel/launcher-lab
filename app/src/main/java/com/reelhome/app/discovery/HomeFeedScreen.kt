@@ -111,7 +111,7 @@ fun HomeFeedScreen(
                             badgeFor = { t -> if (row.key == "recommended") row.reasons[t.key]?.let { shortReason(it) } else null }
                         )
                     }
-                    val showAd = adsAllowed && policy.nativeEveryRows > 0 && (index + 1) % policy.nativeEveryRows == 0
+                    val showAd = adsAllowed && policy.enabled && policy.nativeEnabled && policy.nativeEveryRows > 0 && (index + 1) % policy.nativeEveryRows == 0
                     if (showAd) item(key = "ad_$index") { NativeAdCard() }
                 }
                 if (recent.isNotEmpty()) item(key = "recent") {

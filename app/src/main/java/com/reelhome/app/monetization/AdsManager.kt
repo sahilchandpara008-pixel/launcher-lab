@@ -50,6 +50,10 @@ internal fun traceTestAd(context: Context, result: String) {
  * dashboard can change them through Supabase app_configuration.
  */
 data class AdPolicy(
+    val enabled: Boolean = true,
+    val nativeEnabled: Boolean = true,
+    val interstitialEnabled: Boolean = true,
+    val rewardedEnabled: Boolean = true,
     /** A native "Sponsored" card after every N home rows. */
     val nativeEveryRows: Int = 4,
     /** Interstitial at most every N title-detail visits... */
@@ -95,9 +99,10 @@ class AdsManager @Inject constructor(
     // A pause can end without a screen change. Re-evaluate at the saved expiry.
     init {
         scope.launch {
-            combine(_sdkReady, consentGranted, preferences.settings) { ready, granted, settings ->
-                if (ready && granted) settings.adFreeUntil else null
-            }.distinctUntilChanged().collectLatest { until ->
+            combine(_sdkReady, consentGranted, preferences.settings, _policy) { ready, granted, settings, policy ->
+                if (ready && granted && policy.enabled) settings.adFreeUntil to policy else null
+            }.distinctUntilChanged().collectLatest { state ->
+                val until = state?.first
                 _adsAllowed.value = false
                 interstitial.reset()
                 rewarded.reset()
@@ -181,6 +186,7 @@ class AdsManager @Inject constructor(
     // -------------------------------------------------------------- interstitial
 
     private fun preloadInterstitial() {
+        if (!policy.value.enabled || !policy.value.interstitialEnabled || policy.value.maxInterstitialsPerSession == 0) return
         if (!adsAllowed.value || !consentInformation.canRequestAds()) return
         val ticket = interstitial.begin() ?: return
         traceTestAd(context, "interstitial requested")
@@ -207,7 +213,7 @@ class AdsManager @Inject constructor(
         preloadInterstitial()
         val dueByCount = detailVisits % p.interstitialEveryDetails == 0
         val dueByTime = System.currentTimeMillis() - lastInterstitialAt >= p.interstitialMinIntervalMs
-        if (!adsAllowed.value || !consentInformation.canRequestAds() || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
+        if (!p.enabled || !p.interstitialEnabled || !adsAllowed.value || !consentInformation.canRequestAds() || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
             onContinue()
             return
         }
@@ -234,6 +240,7 @@ class AdsManager @Inject constructor(
     // ------------------------------------------------------------------ rewarded
 
     private fun preloadRewarded() {
+        if (!policy.value.enabled || !policy.value.rewardedEnabled) return
         if (!adsAllowed.value || !consentInformation.canRequestAds()) return
         val ticket = rewarded.begin() ?: return
         traceTestAd(context, "rewarded requested")
@@ -252,7 +259,7 @@ class AdsManager @Inject constructor(
 
     /** Optional: the person chooses to watch an ad for a few ad-free hours. */
     fun showRewardedForAdFreeTime(activity: Activity, onResult: (earned: Boolean) -> Unit) {
-        if (!adsAllowed.value || !consentInformation.canRequestAds()) {
+        if (!policy.value.enabled || !policy.value.rewardedEnabled || !adsAllowed.value || !consentInformation.canRequestAds()) {
             onResult(false)
             return
         }

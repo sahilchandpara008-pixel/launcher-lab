@@ -53,8 +53,8 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "2.4.3"
+        versionCode = 17
+        versionName = "2.5.0"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -66,8 +66,6 @@ android {
             .getOrElse("https://reelhome-api.help-raxmon.workers.dev/").trim()
         buildConfigField("String", "TMDB_PROXY_URL", quoted(tmdbProxy))
         buildConfigField("String", "TMDB_API_KEY", quoted(if (tmdbProxy.isBlank()) config("TMDB_API_KEY") else ""))
-        buildConfigField("String", "SUPABASE_URL", quoted(config("SUPABASE_URL")))
-        buildConfigField("String", "SUPABASE_ANON_KEY", quoted(config("SUPABASE_ANON_KEY")))
         buildConfigField("String", "PRIVACY_POLICY_URL", quoted(config("PRIVACY_POLICY_URL", "https://reelhome-delta.vercel.app/privacy/")))
         buildConfigField("String", "ADMOB_TEST_DEVICE_ID", quoted(config("ADMOB_TEST_DEVICE_ID")))
 
@@ -98,8 +96,6 @@ android {
                 versionNameSuffix = "-preview"
                 buildConfigField("String", "TMDB_PROXY_URL", quoted(""))
                 buildConfigField("String", "TMDB_API_KEY", quoted(""))
-                buildConfigField("String", "SUPABASE_URL", quoted(""))
-                buildConfigField("String", "SUPABASE_ANON_KEY", quoted(""))
             }
         }
         debug {
