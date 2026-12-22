@@ -22,7 +22,8 @@ fun config(name: String, fallback: String = ""): String {
 fun quoted(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 // Google's published TEST ad units. Debug builds always use these.
-val testNative = "ca-app-pub-3940256099942544/2247696110"
+val testNative = if (providers.gradleProperty("testNativeVideo").orNull == "true")
+    "ca-app-pub-3940256099942544/1044960115" else "ca-app-pub-3940256099942544/2247696110"
 val testInterstitial = "ca-app-pub-3940256099942544/1033173712"
 val testRewarded = "ca-app-pub-3940256099942544/5224354917"
 
@@ -33,12 +34,13 @@ val keystoreProps = Properties().apply {
 val releaseStoreFile = keystoreProps.getProperty("storeFile") ?: config("RELEASE_STORE_FILE")
 val hasReleaseKey = releaseStoreFile.isNotEmpty() && rootProject.file(releaseStoreFile).exists()
 
-val metaId = config("META_APP_ID")
 val metaToken = config("META_CLIENT_TOKEN")
+val reelHomeAppId = "2341938849713677"
+val metaId = config("META_APP_ID", if (metaToken.isEmpty()) "" else reelHomeAppId)
 val preview = providers.gradleProperty("reelhomePreview").orNull == "true"
 require(preview || (metaId.isEmpty() && metaToken.isEmpty()) ||
-    (metaId.matches(Regex("[0-9]{5,24}")) && metaToken.matches(Regex("[a-zA-Z0-9_-]{16,128}")))) {
-    "Set both the numeric Meta app ID and Android client token, or leave both unset."
+    (metaId == reelHomeAppId && metaToken.matches(Regex("[a-zA-Z0-9_-]{16,128}")))) {
+    "Use the verified Reel Home app ID and Android client token, or leave both unset."
 }
 val enableMeta = metaId.isNotEmpty() && !preview
 
@@ -53,8 +55,8 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "2.5.0"
+        versionCode = 18
+        versionName = "2.5.1"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -196,7 +198,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     // Monetisation
-    implementation("com.google.android.gms:play-services-ads:24.0.0")
+    implementation("com.google.android.gms:play-services-ads:24.9.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 
     testImplementation("junit:junit:4.13.2")

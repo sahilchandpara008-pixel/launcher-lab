@@ -41,9 +41,9 @@ import com.reelhome.app.designsystem.theme.CineCard
 @Composable
 fun NativeAdCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+    var nativeAd by remember(context) { mutableStateOf<NativeAd?>(null) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(context) {
         var destroyed = false
         val loader = AdLoader.Builder(context, BuildConfig.AD_UNIT_NATIVE)
             .forNativeAd { ad ->
@@ -56,7 +56,11 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                 override fun onAdImpression() { traceTestAd(context, "native impression") }
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     traceTestAd(context, "native failed ${error.code} ${adReason(error.message)}")
-                    nativeAd = null
+                    val adapterErrors = error.responseInfo?.adapterResponses.orEmpty()
+                        .take(4).mapNotNull { it.adError }
+                        .joinToString { "${it.code} ${adReason(it.message)}" }
+                    traceTestAd(context, "native adapter errors [$adapterErrors]")
+                    if (!destroyed) nativeAd = null
                 }
             })
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
@@ -66,13 +70,13 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
         onDispose {
             destroyed = true
             nativeAd?.destroy()
+            nativeAd = null
         }
     }
 
     val ad = nativeAd ?: return
     AndroidView(
-        factory = { ctx -> buildNativeAdView(ctx) },
-        update = { view -> bind(view, ad) },
+        factory = { ctx -> buildNativeAdView(ctx).also { bind(it, ad) } },
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 12.dp)
