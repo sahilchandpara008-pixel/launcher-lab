@@ -9,10 +9,9 @@ import com.reelhome.app.BuildConfig
 internal object MetaSink {
     private var logger: AppEventsLogger? = null
 
-    // activateApp registers continuous lifecycle tracking, including unrelated Home
-    // sessions. Use the SDK's deduplicated install request and explicit events only.
+    // Automatic SDK event logging stays off. The consent gate owns activation
+    // and sends the allowlisted app event once per process.
     @Suppress("DEPRECATION")
-    @android.annotation.SuppressLint("VisibleForTests")
     fun send(app: Application, action: Action) {
         if (!Campaign.available) return
         runCatching {
@@ -22,7 +21,7 @@ internal object MetaSink {
                 FacebookSdk.sdkInitialize(app)
                 FacebookSdk.fullyInitialize()
                 FacebookSdk.setAdvertiserIDCollectionEnabled(true)
-                FacebookSdk.publishInstallAsync(app, BuildConfig.META_APP_ID)
+                AppEventsLogger.activateApp(app)
                 AppEventsLogger.newLogger(app).also { logger = it }
             }
             events.logEvent(action.event)

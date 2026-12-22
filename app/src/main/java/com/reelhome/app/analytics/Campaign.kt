@@ -22,19 +22,19 @@ internal enum class Action(val event: String) {
 }
 
 internal class Gate(private val configured: Boolean, private val send: (Action) -> Unit) {
-    private var active = false
+    private var events = emptySet<Action>()
     private var opened = false
 
-    @Synchronized fun consent(allowed: Boolean) {
-        active = configured && allowed
-        if (active && !opened) {
+    @Synchronized fun consent(allowed: Boolean, permitted: Set<Action>) {
+        events = if (configured && allowed && Action.OPEN in permitted) permitted.toSet() else emptySet()
+        if (events.isNotEmpty() && !opened) {
             send(Action.OPEN)
             opened = true
         }
     }
 
     @Synchronized fun record(action: Action) {
-        if (active && action != Action.OPEN) send(action)
+        if (action != Action.OPEN && action in events) send(action)
     }
 }
 
@@ -46,7 +46,7 @@ internal object Campaign {
     private val prefs get() = app.getSharedPreferences("campaign_privacy", Context.MODE_PRIVATE)
     @Volatile private var permitted = emptySet<Action>()
     private val gate = Gate(available) { action ->
-        if (action in permitted) MetaSink.send(app, action)
+        MetaSink.send(app, action)
     }
 
     fun configure(rules: RemoteRules?) {
@@ -54,7 +54,7 @@ internal object Campaign {
         if (!available) return
         permitted = rules?.meta.orEmpty()
         val active = choice.value == true && Action.OPEN in permitted
-        gate.consent(active)
+        gate.consent(active, permitted)
         if (!active) MetaSink.stop()
     }
 
@@ -63,14 +63,14 @@ internal object Campaign {
         if (!available) return
         app = application
         if (prefs.contains("allowed")) choice.value = prefs.getBoolean("allowed", false)
-        gate.consent(choice.value == true && Action.OPEN in permitted)
+        gate.consent(choice.value == true, permitted)
     }
 
     fun choose(allowed: Boolean) {
         if (!available) return
         prefs.edit().putBoolean("allowed", allowed).apply()
         choice.value = allowed
-        gate.consent(allowed && Action.OPEN in permitted)
+        gate.consent(allowed, permitted)
         if (!allowed) MetaSink.stop()
     }
 
