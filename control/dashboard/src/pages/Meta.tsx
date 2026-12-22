@@ -24,6 +24,7 @@ const SWITCHES: [string, string, string][] = [
 ];
 
 export default function MetaPage({ initial }: { initial: string }) {
+  const can = useCan();
   const [tab, setTab] = useState(initial);
   useEffect(() => setTab(initial), [initial]);
   const { data, error, loading, reload } = useApi("/meta");
@@ -41,7 +42,7 @@ export default function MetaPage({ initial }: { initial: string }) {
           {tab === "config" && <EventConfig data={data} />}
           {tab === "test" && <TestEvents data={data} reload={reload} />}
           {tab === "diagnostics" && <Diagnostics />}
-          {tab === "campaigns" && <Campaigns data={data} />}
+          {tab === "campaigns" && (can("reports.view") ? <Campaigns data={data} /> : <Card><Empty title="Campaign reports require reporting access">Ask the dashboard owner for a report.</Empty></Card>)}
         </>
       )}
     </>

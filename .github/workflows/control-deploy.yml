@@ -8,7 +8,7 @@ on:
       target:
         description: preview deploys *-preview Workers and database; production deploys reelhome-control and reelhome-admin
         type: choice
-        options: [preview, production]
+        options: [test-only, preview, production]
         default: preview
 
 concurrency:
@@ -37,6 +37,7 @@ jobs:
         with: { name: e2e-results, path: control/test/.tmp/e2e-results.json, if-no-files-found: ignore }
 
   deploy:
+    if: inputs.target != 'test-only'
     needs: test
     runs-on: ubuntu-latest
     environment: ${{ inputs.target }}
