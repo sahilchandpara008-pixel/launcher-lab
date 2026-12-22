@@ -695,6 +695,12 @@ on("DELETE", "/content/banners/:id", async (c) => {
   return json({ ok: true });
 });
 
+// Use a service binding for deployed Workers on the same account. Local tests can use HTTP.
+function movieRequest(env: AdminEnv, url: URL, init?: RequestInit) {
+  const request = new Request(url, init);
+  return env.MOVIES ? env.MOVIES.fetch(request) : fetch(request);
+}
+
 on("GET", "/tmdb/search", async (c) => {
   need(c, "view");
   const q = (c.url.searchParams.get("q") || "").trim().slice(0, 100);
@@ -704,7 +710,7 @@ on("GET", "/tmdb/search", async (c) => {
   const u = new URL("/3/search/multi", base);
   u.searchParams.set("query", q);
   u.searchParams.set("include_adult", "false");
-  const res = await fetch(u, { headers: { "X-ReelHome": "1", accept: "application/json" } });
+  const res = await movieRequest(c.env, u, { headers: { "X-ReelHome": "1", accept: "application/json" } });
   if (!res.ok) throw new HttpError(502, "tmdb_unavailable", `The movie API returned ${res.status}.`);
   const data: any = await res.json();
   const results = (data.results || [])
@@ -733,7 +739,7 @@ export async function runHealth(env: AdminEnv) {
       return r.status === 200 && v?.ok ? { status: "ok", detail: `200 JSON, ${text.length} bytes, revision ${r.headers.get("x-reelhome-revision")}` } : { status: "error", detail: `HTTP ${r.status} ${type}` };
     }),
     timed("Movie API (reelhome-api)", async () => {
-      const r = await fetch(new URL("/health", env.TMDB_PROXY_URL || "https://reelhome-api.help-raxmon.workers.dev"));
+      const r = await movieRequest(env, new URL("/health", env.TMDB_PROXY_URL || "https://reelhome-api.help-raxmon.workers.dev"));
       return r.ok ? { status: "ok", detail: `HTTP ${r.status}` } : { status: "error", detail: `HTTP ${r.status}` };
     }),
     timed("Credential encryption", async () => ({ status: env.CREDENTIALS_KEY ? "ok" : "error", detail: env.CREDENTIALS_KEY ? `Key ${env.CREDENTIALS_KEY_ID || "k1"} loaded` : "CREDENTIALS_KEY secret missing" })),

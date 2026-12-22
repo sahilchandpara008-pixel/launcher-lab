@@ -27,7 +27,7 @@ adm.name = "reelhome-admin" + suffix;
 adm.main = "../src/admin/index.ts";
 adm.assets.directory = "../dashboard/dist";
 adm.d1_databases = [{ ...adm.d1_databases[0], database_name: dbName, database_id: dbId, migrations_dir: "../migrations" }];
-adm.services = [{ binding: "CONTROL", service: pub.name }];
+adm.services = [{ binding: "CONTROL", service: pub.name }, { binding: "MOVIES", service: "reelhome-api" }];
 adm.vars = { ...adm.vars, ENVIRONMENT: target, PUBLIC_API_URL: `https://${pub.name}.${process.env.WORKERS_SUBDOMAIN || "help-raxmon"}.workers.dev` };
 if (target === "preview") delete adm.triggers; // no cron on preview
 writeFileSync(root + ".generated/wrangler.admin.json", JSON.stringify(adm, null, 2));

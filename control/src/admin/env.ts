@@ -2,6 +2,7 @@ export interface AdminEnv {
   DB: D1Database;
   ASSETS: Fetcher;
   CONTROL?: Fetcher;            // service binding to reelhome-control (health checks)
+  MOVIES?: Fetcher;
   ADMIN_RL?: RateLimit;
   PANEL_VERIFIERS?: string;
   ENVIRONMENT: string;          // "production" | "preview" | "local"

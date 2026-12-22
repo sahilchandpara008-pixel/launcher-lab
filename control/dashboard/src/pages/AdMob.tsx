@@ -20,7 +20,7 @@ export function AdmobOverview() {
   const [clientId, setClientId] = useState("");
   const [r, setR] = useState<Range>({ range: "7d" });
   const [refresh, setRefresh] = useState(0);
-  const report = useApi(data?.config.reporting_enabled ? `/admob/report?${rangeQuery(r)}${refresh ? "&refresh=1" : ""}` : null, [refresh]);
+  const report = useApi(can("reports.view") && data?.config.reporting_enabled ? `/admob/report?${rangeQuery(r)}${refresh ? "&refresh=1" : ""}` : null, [refresh]);
   useEffect(() => { if (data) setClientId(data.config.oauth_client_id); }, [data]);
   useEffect(() => { const s = params.get("admob"); if (s === "connected") toast.ok("AdMob connected."); if (s === "error") toast.error("AdMob connection failed. See Audit Logs for the reason."); }, [params]);
   const saveClient = async () => { try { await api.put("/admob", { oauth_client_id: clientId }); toast.ok("Client ID saved."); reload(); } catch (e) { toast.error(errorText(e)); } };
@@ -38,7 +38,7 @@ export function AdmobOverview() {
         actions={<a href="https://apps.admob.com" target="_blank" rel="noreferrer noopener" className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-raised px-4 text-sm font-medium hover:bg-line/60"><ExternalLink className="h-4 w-4" />Open AdMob</a>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={6} /></Card> : data && (
         <div className="space-y-6">
-          {data.config.reporting_enabled && refreshToken?.set ? (
+          {!can("reports.view") ? <Card><Empty title="AdMob reports require reporting access" /></Card> : data.config.reporting_enabled && refreshToken?.set ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3"><RangePicker value={r} onChange={setR} /><div className="flex gap-2"><Button icon={<RefreshCw className="h-4 w-4" />} onClick={() => setRefresh((n) => n + 1)}>Refresh</Button><CsvButton href={`/api/admin/admob/report?${rangeQuery(r)}&format=csv`} /></div></div>
               {report.error ? <Card><ErrorState message={report.error} onRetry={report.reload} /></Card> : report.loading && !report.data ? <Card><LoadingBlock rows={4} /></Card> : report.data?.status !== "ok" ? <Card><Empty title="AdMob report unavailable">{report.data?.message}</Empty></Card> : (
