@@ -1,0 +1,39 @@
+name: Signed Android cold starts
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: ReelHome build run ID with the signed release APK
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: reelhome-release-apk
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          path: candidate
+      - name: Exercise five cold starts on an isolated emulator
+        env:
+          COLD_START_CHECK: "true"
+          EMULATOR_API: ${{ matrix.api }}
+        run: |
+          sha256sum candidate/*.apk
+          bash scripts/run_android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-${{ matrix.api }}
+          path: checks/
