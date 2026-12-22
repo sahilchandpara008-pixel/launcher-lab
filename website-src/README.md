@@ -37,11 +37,9 @@ Optional: save Google's official "Get it on Google Play" badge as `website-src/s
 ## Campaign links
 Paid traffic should land on `/download/` with ordinary UTM parameters, for example
 `https://reelhome-delta.vercel.app/download/?utm_source=meta&utm_medium=paid_social&utm_campaign=reelhome_early_access`.
-The page keeps the canonical URL `/download/`, sets no cookies, and its scripts never read the query string.
-Do not add Meta Pixel, Conversions API or other tracking without first updating the Privacy and Cookie policies
-and the app's Play Data safety form.
+Production loads the shared Meta Pixel on / and /download/ only after consent. Cookie choices lets visitors withdraw. PageView and GooglePlayRedirect have site=reelhome. Keep disclosures in sync with any changes.
 
 ## Facts to keep in sync with the app
-The policies describe ReelHome 2.4.1. Update `content.py` when the app changes permissions, SDKs,
+The policies describe ReelHome 2.5.1. Update `content.py` when the app changes permissions, SDKs,
 ad placements or limits (`monetization/AdsManager.kt`), Profile labels, or the Worker's cache times
 (`backend/tmdb-proxy/worker.js`). `app-ads.txt` is generated from `ADMOB_PUBLISHER` in `build.py`.

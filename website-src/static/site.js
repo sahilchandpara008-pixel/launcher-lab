@@ -1,5 +1,85 @@
 // ReelHome website: mobile menu, header state, scroll reveals and the screenshot gallery.
-// No tracking, cookies or storage.
+(function () {
+  const panel = document.getElementById('rh-privacy');
+  const choices = document.getElementById('rh-choices');
+  if (!panel || !choices || location.hostname !== 'reelhome-delta.vercel.app') return;
+  const key = 'reelhome_pixel_v1';
+  const id = '2041004783112823';
+  const landing = /^\/(download\/?)?$/.test(location.pathname);
+  const allow = document.getElementById('rh-yes');
+  const blocked = navigator.globalPrivacyControl === true;
+  let active = false;
+  function readChoice() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved && saved.until > Date.now()) return saved.choice;
+    } catch {}
+    return null;
+  }
+  function start() {
+    if (blocked || active || !landing) return;
+    active = true;
+    const q = window.fbq = window._fbq = function () {
+      if (q.callMethod) q.callMethod.apply(q, arguments);
+      else q.queue.push(arguments);
+    };
+    q.queue = [];
+    q.push = q;
+    q.loaded = true;
+    q.version = '2.0';
+    q('consent', 'grant');
+    q('set', 'autoConfig', false, id);
+    q('init', id);
+    q('trackSingle', id, 'PageView', {site:'reelhome'});
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(script);
+  }
+  function stop() {
+    if (active) window.fbq('consent', 'revoke');
+    for (const name of ['_fbp','_fbc']) {
+      for (const domain of ['', '; Domain=' + location.hostname]) {
+        document.cookie = name + '=; Max-Age=0; Path=/; Secure; SameSite=Lax' + domain;
+      }
+    }
+    if (active) location.reload();
+  }
+  function choose(choice) {
+    if (blocked) choice = 'deny';
+    try {
+      localStorage.setItem(key, JSON.stringify({choice, until: Date.now() + 180*86400000}));
+    } catch {}
+    panel.hidden = true;
+    if (choice === 'allow') start();
+    else stop();
+  }
+  choices.hidden = false;
+  choices.onclick = () => { panel.hidden = false; document.getElementById('rh-no').focus(); };
+  document.getElementById('rh-no').onclick = () => choose('deny');
+  allow.onclick = () => choose('allow');
+  if (blocked) {
+    allow.disabled = true;
+    document.getElementById('rh-note').textContent = 'Global Privacy Control is on. Ad measurement is off.';
+    stop();
+  } else if (readChoice() === 'allow') start();
+  else if (landing && !readChoice()) panel.hidden = false;
+  window.addEventListener('storage', e => {
+    if (e.key && e.key !== key) return;
+    panel.hidden = true;
+    if (readChoice() === 'allow') start();
+    else stop();
+  });
+  window.addEventListener('pageshow', e => {
+    if (e.persisted && active && readChoice() !== 'allow') stop();
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!active || !a || a.origin !== 'https://play.google.com' ||
+        a.pathname !== '/store/apps/details' || new URL(a.href).searchParams.get('id') !== 'com.reelhome.app') return;
+    window.fbq('trackSingleCustom', id, 'GooglePlayRedirect', {site:'reelhome'});
+  });
+})();
 (function () {
   document.documentElement.classList.remove("no-js");
 

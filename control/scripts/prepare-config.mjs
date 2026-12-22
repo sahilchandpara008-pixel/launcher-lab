@@ -7,7 +7,8 @@ if (!["production", "preview"].includes(target) || !/^[0-9a-f-]{36}$/.test(dbId 
   console.error("usage: prepare-config.mjs production|preview <d1-database-id>");
   process.exit(1);
 }
-const root = new URL("..", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (f) => JSON.parse(readFileSync(root + f, "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
 const suffix = target === "preview" ? "-preview" : "";
 const dbName = "reelhome-admin-db" + suffix;

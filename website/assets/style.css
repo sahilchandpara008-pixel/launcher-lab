@@ -288,3 +288,11 @@ td,th{overflow-wrap:anywhere}
 @media (max-width:960px){.landing-grid{grid-template-columns:1fr;gap:28px}.landing-hero{padding-top:28px}}
 @media (max-width:420px){.install-box{padding:18px}}
 @media (max-width:600px){.landing-copy .hero-icon{width:52px;height:52px;border-radius:14px;margin-bottom:12px}.landing-copy .lead{font-size:1rem}.landing-copy .chips li{padding:6px 11px;font-size:.84rem}}
+
+#rh-privacy[hidden],#rh-choices[hidden]{display:none!important}
+#rh-privacy{position:fixed;bottom:16px;right:16px;z-index:1000;background:#171923;color:#f9fafb;padding:20px;border:1px solid #515566;border-radius:18px;width:min(380px,100% - 32px);max-height:82vh;overflow:auto;box-shadow:0 8px 40px #0006;font-size:15px;line-height:1.5}
+#rh-note{margin:8px 0;color:#e3e5ed}
+#rh-choices,#rh-privacy a{color:#a7dfff;text-decoration:underline;cursor:pointer}
+#rh-privacy div{display:flex;gap:12px;margin-top:14px}
+#rh-privacy button{flex:1;background:#303647;color:white;font-weight:600;padding:12px;border-radius:10px;border:1px solid #71778d;cursor:pointer}
+#rh-privacy button:hover,#rh-privacy button:focus-visible{background:#47506a}
