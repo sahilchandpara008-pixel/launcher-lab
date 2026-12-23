@@ -1,6 +1,12 @@
 package com.reelhome.app.monetization
 
 import android.content.Context
+import android.graphics.drawable.Drawable
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.request.CachePolicy
+import coil.request.SuccessResult
+import kotlinx.coroutines.withTimeoutOrNull
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -63,7 +69,7 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
             .forNativeAd { ad ->
                 if (destroyed) ad.destroy() else {
                     nativeAd = ad
-                    traceTestAd(context, "native loaded")
+                    traceTestAd(context, "native response")
                 }
             }
             .withAdListener(object : AdListener() {
@@ -79,7 +85,7 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                     }
                 }
             })
-            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+            .withNativeAdOptions(NativeAdOptions.Builder().setReturnUrlsForImageAssets(true).setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
             .build()
         traceTestAd(context, "native requested")
         loader.loadAd(AdRequest.Builder().build())
@@ -91,8 +97,30 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
     }
 
     val ad = nativeAd ?: return
+    var rendered by remember(ad) { mutableStateOf(false) }
+    var icon by remember(ad) { mutableStateOf<Drawable?>(null) }
+    LaunchedEffect(ad) {
+        val complete = withTimeoutOrNull(8500L) {
+            val media = ad.mediaContent
+            if (media != null && !media.hasVideoContent()) {
+                val image = ad.images.firstOrNull()
+                if (image != null) media.mainImage = asset(context, image, 1100) ?: return@withTimeoutOrNull false
+            }
+            val appIcon = ad.icon
+            if (appIcon != null) icon = asset(context, appIcon, 180) ?: return@withTimeoutOrNull false
+            true
+        }
+        if (complete == true) {
+            rendered = true
+            traceTestAd(context, "native loaded")
+        } else {
+            traceTestAd(context, "native failed asset")
+            retry = retryNative(attempt, 2)
+        }
+    }
+    if (!rendered) return
     AndroidView(
-        factory = { ctx -> buildNativeAdView(ctx).also { bind(it, ad) } },
+        factory = { ctx -> buildNativeAdView(ctx).also { bind(it, ad, icon) } },
         onReset = null,
         onRelease = { it.destroy() },
         modifier = modifier
@@ -186,14 +214,31 @@ private fun buildNativeAdView(context: Context): NativeAdView {
     return adView
 }
 
-private fun bind(view: NativeAdView, ad: NativeAd) {
+private suspend fun asset(context: Context, image: NativeAd.Image, pixels: Int): Drawable? {
+    image.drawable?.let { return it }
+    val uri = image.uri ?: return null
+    if (uri.scheme != "https" && uri.scheme != "http") return null
+    val request = ImageRequest.Builder(context)
+        .data(uri.buildUpon().scheme("https").build())
+        .size(pixels).allowHardware(false)
+        .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED).build()
+    val result = context.imageLoader.execute(request)
+    if (result is coil.request.ErrorResult) {
+        val cause = result.throwable
+        val type = if (cause is coil.network.HttpException) "HTTP " + cause.response.code else cause.javaClass.simpleName
+        traceTestAd(context, "native image error " + type)
+    }
+    return (result as? SuccessResult)?.drawable
+}
+
+private fun bind(view: NativeAdView, ad: NativeAd, icon: Drawable?) {
     (view.headlineView as? TextView)?.text = ad.headline
     (view.bodyView as? TextView)?.apply {
         text = ad.body
         visibility = if (ad.body.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
     }
     (view.iconView as? ImageView)?.apply {
-        val drawable = ad.icon?.drawable
+        val drawable = icon
         setImageDrawable(drawable)
         visibility = if (drawable == null) android.view.View.GONE else android.view.View.VISIBLE
     }
