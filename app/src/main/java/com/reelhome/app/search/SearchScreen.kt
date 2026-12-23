@@ -125,11 +125,20 @@ class SearchViewModel @Inject constructor(
 
     val isDemo = catalog.isDemo
 
+    data class PeopleResult(
+        val query: String = "",
+        val items: List<Person> = emptyList(),
+        val failed: Boolean = false
+    )
+    private val peopleRetry = MutableStateFlow(0)
+    fun retryPeople() { peopleRetry.value++ }
+
     private val debouncedQuery = _query.debounce(350).distinctUntilChanged()
 
     val titleResults: Flow<PagingData<Title>> = combine(debouncedQuery, _tab, _filters) { q, tab, f ->
         Triple(q, tab, f)
     }.flatMapLatest { (q, tab, f) ->
+        if (tab == SearchTab.PEOPLE) return@flatMapLatest kotlinx.coroutines.flow.flowOf(PagingData.empty<Title>())
         val type = when (tab) {
             SearchTab.MOVIES -> MediaType.MOVIE
             SearchTab.SERIES -> MediaType.TV
@@ -141,9 +150,18 @@ class SearchViewModel @Inject constructor(
         }.flow
     }.cachedIn(viewModelScope)
 
-    val people: StateFlow<List<Person>> = debouncedQuery
-        .mapLatest { q -> runCatching { catalog.searchPeople(q) }.getOrDefault(emptyList()) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val people = combine(debouncedQuery, _tab, peopleRetry) { q, tab, _ ->
+        if (tab == SearchTab.PEOPLE) q.trim() else ""
+    }.mapLatest { q ->
+        if (q.isEmpty()) return@mapLatest PeopleResult()
+        try {
+            PeopleResult(q, catalog.searchPeople(q).distinctBy { it.id })
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            PeopleResult(q, failed = true)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PeopleResult())
 
     init {
         // One collector per ViewModel, independent of paging or recomposition.
@@ -271,12 +289,23 @@ fun SearchScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text("Type a name to find actors and directors.", color = CineTextSecondary, modifier = Modifier.padding(20.dp))
                     }
-                } else if (people.isEmpty()) {
+                } else if (people.query != query.trim()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text("Searching…", color = CineTextSecondary, modifier = Modifier.padding(20.dp))
+                    }
+                } else if (people.failed) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        com.reelhome.app.designsystem.components.ErrorState(
+                            message = "Couldn’t load people. Check your connection and try again.",
+                            onRetry = viewModel::retryPeople
+                        )
+                    }
+                } else if (people.items.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text("No people match \"$query\".", color = CineTextSecondary, modifier = Modifier.padding(20.dp))
                     }
                 }
-                people.forEach { person ->
+                if (people.query == query.trim()) people.items.forEach { person ->
                     item(key = "p_${person.id}") {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,

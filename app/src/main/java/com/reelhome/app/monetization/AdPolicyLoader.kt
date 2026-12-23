@@ -9,6 +9,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -20,13 +21,18 @@ class AdPolicyLoader @Inject constructor(
     private val prefs = context.getSharedPreferences("published_ads_v1", Context.MODE_PRIVATE)
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .callTimeout(6, TimeUnit.SECONDS).build()
-    private var lastAttempt = 0L
+    // Keep an in-flight refresh alive across Activity recreation.
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main.immediate)
+    private var lastAttempt: Long? = null
 
-    suspend fun load() {
+    fun load() { scope.launch { refresh() } }
+
+    private suspend fun refresh() {
         if (BuildConfig.DEBUG || BuildConfig.APPLICATION_ID != "com.reelhome.app") return
         val now = System.currentTimeMillis()
-        if (now - lastAttempt in 0L..59999L) return
-        lastAttempt = now
+        val elapsed = android.os.SystemClock.elapsedRealtime()
+        if (lastAttempt?.let { elapsed - it < 60_000L } == true) return
+        lastAttempt = elapsed
         // Only ad limits may be reused offline. Measurement always needs a live policy.
         val cached = if (now - prefs.getLong("at", 0L) in 0L..86400000L)
             parseRules(prefs.getString("raw", null).orEmpty())?.ads else null

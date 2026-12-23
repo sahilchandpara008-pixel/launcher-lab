@@ -52,6 +52,19 @@ class AdSlotTest {
         assertNotNull(slot.begin())
     }
 
+    @Test fun stalledRequestCanBeReplacedWithoutAcceptingLateCallbacks() {
+        val stalled = slot.begin()!!
+        time = 119_999L
+        assertNull(slot.begin())
+        time++
+        val replacement = slot.begin()!!
+        slot.loaded(stalled, "late")
+        slot.failed(stalled)
+        assertNull(slot.take())
+        slot.loaded(replacement, "fresh")
+        assertEquals("fresh", slot.take())
+    }
+
     @Test fun diagnosticsDoNotLeakTheSdkMessage() {
         assertEquals("missing-form", consentReason("Publisher misconfiguration: no form(s) configured for the input app ID"))
         assertEquals("unknown", consentReason("private values"))

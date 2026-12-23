@@ -55,8 +55,8 @@ android {
         applicationId = "com.reelhome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "2.5.1"
+        versionCode = 19
+        versionName = "2.5.2"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")

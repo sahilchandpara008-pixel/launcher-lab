@@ -138,7 +138,7 @@ fun androidx.compose.foundation.lazy.grid.LazyGridScope.pagedTitles(
             }
         }
         refresh is LoadState.Error -> item(span = { GridItemSpan(maxLineSpan) }) {
-            ErrorState(message = refresh.error.message ?: "Couldn't load results.", onRetry = { items.retry() })
+            PageRetry(refresh.error) { items.retry() }
         }
         items.itemCount == 0 -> item(span = { GridItemSpan(maxLineSpan) }) {
             Text(emptyText, color = CineTextSecondary, modifier = Modifier.padding(24.dp))
@@ -162,7 +162,20 @@ fun androidx.compose.foundation.lazy.grid.LazyGridScope.pagedTitles(
     val append = items.loadState.append
     if (append is LoadState.Error) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            ErrorState(message = append.error.message ?: "Couldn't load more.", onRetry = { items.retry() })
+            PageRetry(append.error) { items.retry() }
         }
+    }
+}
+
+@Composable
+private fun PageRetry(error: Throwable, retry: () -> Unit) {
+    if (error is com.reelhome.app.search.MorePages) {
+        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.TextButton(onClick = retry) {
+                Text("Search more results", color = CineAccent)
+            }
+        }
+    } else {
+        ErrorState(message = "Couldn’t load results. Check your connection and try again.", onRetry = retry)
     }
 }

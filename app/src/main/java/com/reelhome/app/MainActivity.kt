@@ -11,7 +11,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.lifecycleScope
 import com.reelhome.app.core.DeepLinks
 import com.reelhome.app.designsystem.theme.ReelHomeTheme
 import com.reelhome.app.monetization.AdsManager
@@ -20,7 +19,6 @@ import com.reelhome.app.notifications.EXTRA_OPEN_TITLE
 import com.reelhome.app.monetization.AdPolicyLoader
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -37,7 +35,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
-        handleIntent(intent)
+        if (savedInstanceState == null) handleIntent(intent)
 
         // Consent first; the ads SDK only starts once consent allows it.
         // No ad is ever shown at startup.
@@ -52,7 +50,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        lifecycleScope.launch { adPolicyLoader.load() }
+        adPolicyLoader.load()
     }
 
     override fun onNewIntent(intent: Intent) {

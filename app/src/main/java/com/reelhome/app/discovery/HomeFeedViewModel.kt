@@ -56,6 +56,8 @@ class HomeFeedViewModel @Inject constructor(
     val adsAllowed: StateFlow<Boolean> = ads.adsAllowed
     val adPolicy: StateFlow<AdPolicy> = ads.policy
 
+    private var loadJob: kotlinx.coroutines.Job? = null
+    private var rankingJob: kotlinx.coroutines.Job? = null
     private var sections: Map<FeedSection, List<Title>> = emptyMap()
 
     init {
@@ -63,8 +65,10 @@ class HomeFeedViewModel @Inject constructor(
     }
 
     fun load() {
+        if (loadJob?.isActive == true) return
+        rankingJob?.cancel()
         _state.update { it.copy(loading = true, error = null) }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val results = catalog.supportedSections.map { section ->
                 async { section to runCatching { catalog.section(section) } }
             }.awaitAll()
@@ -73,8 +77,7 @@ class HomeFeedViewModel @Inject constructor(
             }.toMap()
             sections = loaded
             if (loaded.isEmpty()) {
-                val message = results.firstNotNullOfOrNull { it.second.exceptionOrNull()?.message }
-                _state.update { it.copy(loading = false, error = message ?: "Couldn't load movies. Check your connection.") }
+                _state.update { it.copy(loading = false, error = "Couldn’t refresh your picks. Check your connection and try again.") }
                 return@launch
             }
             val featured = (loaded[FeedSection.TRENDING_TODAY] ?: loaded.values.first())
@@ -88,7 +91,8 @@ class HomeFeedViewModel @Inject constructor(
     /** Re-ranks picks with the latest likes, watchlist and quiz answers. */
     fun refreshRecommendations() {
         if (sections.isEmpty()) return
-        viewModelScope.launch {
+        rankingJob?.cancel()
+        rankingJob = viewModelScope.launch {
             val profile = preferences.currentTasteProfile()
             val signals = library.signals()
             val shown = library.recentlyShown()

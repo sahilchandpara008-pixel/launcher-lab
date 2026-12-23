@@ -4,6 +4,7 @@ package com.reelhome.app.monetization
 internal class AdSlot<T : Any>(private val clock: () -> Long) {
     private var generation = 0L
     private var loading = false
+    private var startedAt = 0L
     private var nextLoad = 0L
     private var expires = 0L
     private var ad: T? = null
@@ -11,8 +12,14 @@ internal class AdSlot<T : Any>(private val clock: () -> Long) {
 
     fun begin(): Long? {
         val now = clock()
+        // A missing SDK callback must not leave the slot stuck for the entire session.
+        if (loading && now - startedAt >= 120_000L) {
+            loading = false
+            generation++
+        }
         if (loading || now < nextLoad || (ad != null && now < expires)) return null
         ad = null
+        startedAt = now
         loading = true
         return ++generation
     }

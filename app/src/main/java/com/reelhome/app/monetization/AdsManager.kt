@@ -93,7 +93,7 @@ class AdsManager @Inject constructor(
     private val rewarded = AdSlot<RewardedAd>(SystemClock::elapsedRealtime)
     private var consentUpdating = false
     private var detailVisits = 0
-    private var lastInterstitialAt = 0L
+    private var lastInterstitialAt: Long? = null
     private var interstitialsThisSession = 0
 
     // A pause can end without a screen change. Re-evaluate at the saved expiry.
@@ -208,18 +208,23 @@ class AdsManager @Inject constructor(
      * interstitial only when every frequency rule allows it, then continues.
      */
     fun onDetailsClosed(activity: Activity, onContinue: () -> Unit) {
+        if (activity.isFinishing || activity.isDestroyed) return onContinue()
         detailVisits++
         val p = _policy.value
         preloadInterstitial()
         val dueByCount = detailVisits % p.interstitialEveryDetails == 0
-        val dueByTime = System.currentTimeMillis() - lastInterstitialAt >= p.interstitialMinIntervalMs
+        val dueByTime = lastInterstitialAt?.let { SystemClock.elapsedRealtime() - it >= p.interstitialMinIntervalMs } ?: true
         if (!p.enabled || !p.interstitialEnabled || !adsAllowed.value || !consentInformation.canRequestAds() || !dueByCount || !dueByTime || interstitialsThisSession >= p.maxInterstitialsPerSession) {
             onContinue()
             return
         }
         val ad = interstitial.take() ?: return onContinue()
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdShowedFullScreenContent() { traceTestAd(context, "interstitial shown") }
+            override fun onAdShowedFullScreenContent() {
+                lastInterstitialAt = SystemClock.elapsedRealtime()
+                interstitialsThisSession++
+                traceTestAd(context, "interstitial shown")
+            }
             override fun onAdDismissedFullScreenContent() {
                 traceTestAd(context, "interstitial dismissed")
                 preloadInterstitial()
@@ -232,8 +237,6 @@ class AdsManager @Inject constructor(
                 onContinue()
             }
         }
-        lastInterstitialAt = System.currentTimeMillis()
-        interstitialsThisSession++
         ad.show(activity)
     }
 
@@ -259,7 +262,7 @@ class AdsManager @Inject constructor(
 
     /** Optional: the person chooses to watch an ad for a few ad-free hours. */
     fun showRewardedForAdFreeTime(activity: Activity, onResult: (earned: Boolean) -> Unit) {
-        if (!policy.value.enabled || !policy.value.rewardedEnabled || !adsAllowed.value || !consentInformation.canRequestAds()) {
+        if (activity.isFinishing || activity.isDestroyed || !policy.value.enabled || !policy.value.rewardedEnabled || !adsAllowed.value || !consentInformation.canRequestAds()) {
             onResult(false)
             return
         }
