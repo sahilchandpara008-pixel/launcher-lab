@@ -16,7 +16,7 @@ if [[ ! -f "$ANDROID_AVD_HOME/ReelTest.ini" ]]; then
 fi
 emulator -list-avds | grep -Fx ReelTest
 emulator -avd ReelTest -no-window -memory 3072 -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > checks/emulator.log 2>&1 &
-trap 'adb emu kill || true' EXIT
+trap 'adb logcat -d -s chromium:F chromium:E WebViewFactory:I | grep -E "FATAL|Check failed|Loading com.google.android.webview" | cut -c1-220 || true; adb emu kill || true' EXIT
 emulator_pid=$!
 sleep 4
 kill -0 "$emulator_pid" || { cat checks/emulator.log; exit 1; }
@@ -40,3 +40,4 @@ elif [[ "$LIVE" == "true" ]]; then
 else
   python3 scripts/android_smoke.py
 fi
+

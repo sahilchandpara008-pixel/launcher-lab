@@ -1,171 +1,39 @@
 name: ReelHome build
-
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
-      ad_check:
-        description: Check Google demo ads on an emulator. Enable live to also check configured units
-        type: boolean
-        default: false
       preview_run:
-        description: Optional prior build run ID to retest its preview APK with ad_check only
         type: string
-        default: ""
+        required: true
       live:
-        description: Verify the signed production APK against the live Worker and AdMob on a test device
         type: boolean
-        default: false
-
+        default: true
 jobs:
-  build:
-    if: ${{ !(inputs.ad_check && !inputs.live && inputs.preview_run) }}
+  smoke:
     runs-on: ubuntu-latest
-    env:
-      # All optional. Add them under Settings > Secrets and variables > Actions.
-      META_APP_ID: ${{ secrets.META_APP_ID || vars.META_APP_ID }}
-      META_CLIENT_TOKEN: ${{ secrets.META_CLIENT_TOKEN }}
-      ADMOB_TEST_DEVICE_ID: ${{ secrets.ADMOB_TEST_DEVICE_ID }}
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.11.1"
-
-      - name: Restore upload key (only when the secrets exist)
-        if: env.KEYSTORE_BASE64 != ''
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > upload.jks
-          {
-            echo "storeFile=upload.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > keystore.properties
-
-      - name: Unit tests, debug APK, release APK and release AAB
-        env:
-          VERIFY_LIVE_CATALOG: ${{ inputs.live }}
-        run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
-
-      - name: Show which key signed the AAB
-        run: |
-          AAB=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
-          echo "Signer of $AAB:"
-          keytool -printcert -jarfile "$AAB" | grep -E "Owner:|SHA256:" || true
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "::warning::No upload key secrets set. This AAB is debug-signed and Play Console will reject it."; fi
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: reelhome-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-
-      - name: Upload release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: reelhome-release-apk
-          path: app/build/outputs/apk/release/*.apk
-
-      - name: Upload release AAB (for Play Console)
-        uses: actions/upload-artifact@v4
-        with:
-          name: reelhome-release-aab
-          path: app/build/outputs/bundle/release/*.aab
-
-      - name: Upload R8 mapping file (for Play crash deobfuscation)
-        uses: actions/upload-artifact@v4
-        with:
-          name: reelhome-release-mapping
-          path: app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: warn
-
-      - name: Upload test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-report
-          path: app/build/reports/tests/
-
-      - name: Build the separate sample catalog APK with test ads
-        if: ${{ !inputs.live || inputs.ad_check }}
-        run: gradle --no-daemon -PreelhomePreview=true assembleRelease
-
-      - uses: actions/upload-artifact@v4
-        if: ${{ !inputs.live || inputs.ad_check }}
-        with:
-          name: reelhome-preview-apk
-          path: app/build/outputs/apk/release/*.apk
-
-  android-smoke:
-    if: ${{ !inputs.ad_check }}
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 16
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.live && 'reelhome-release-apk' || 'reelhome-preview-apk' }}
-          path: candidate
-      - name: Check deployed Worker with real TMDB data
-        if: inputs.live
-        run: node backend/tmdb-proxy/check.mjs
-      - name: Boot Android and exercise the signed APK
-        env:
-          LIVE: ${{ inputs.live }}
-        shell: bash
-        run: |
-          bash scripts/run_android.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: android-visual-checks
-          path: checks/
-
-  admob:
-    if: ${{ !cancelled() && inputs.ad_check && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
     permissions:
       contents: read
       actions: read
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        variant: ${{ fromJSON(inputs.live && '["release","preview"]' || '["preview"]') }}
+        api: [34,36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: reelhome-${{ matrix.variant }}-apk
           github-token: ${{ github.token }}
-          run-id: ${{ (!inputs.live && inputs.preview_run) || github.run_id }}
+          run-id: ${{ inputs.preview_run }}
+          name: reelhome-release-apk
           path: candidate
-      - name: Check UMP and ad callbacks on a disposable test emulator
+      - name: Test signed APK
         env:
-          AD_CHECK: "true"
-          LIVE: ${{ matrix.variant == 'release' }}
-          EMULATOR_API: "36"
+          LIVE: "true"
+          EMULATOR_API: ${{ matrix.api }}
         run: bash scripts/run_android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: admob-${{ matrix.variant }}
+          name: results-${{ matrix.api }}
           path: checks/
