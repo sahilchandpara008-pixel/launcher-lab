@@ -17,7 +17,7 @@ export function ApiHealth() {
   useEffect(() => { run(); }, []);
   return (
     <>
-      <PageHeader eyebrow="System" title="API Health" description="Live checks of the services this dashboard depends on. Run on demand and once a day at 03:00 UTC." actions={<Button variant="primary" icon={<Play className="h-4 w-4" />} loading={busy} onClick={run}>Run checks</Button>} />
+      <PageHeader title="Health checks" description="Live checks of the services the app and this dashboard depend on." actions={<Button variant="primary" icon={<Play className="h-4 w-4" />} loading={busy} onClick={run}>Run checks</Button>} />
       <div className="space-y-6">
         <Card padded={false} title="Checks">
           {!checks ? <div className="p-5"><LoadingBlock rows={5} /></div> : (
@@ -53,7 +53,7 @@ export function Integrations() {
   };
   return (
     <>
-      <PageHeader eyebrow="System" title="Integration Settings" description="Every stored credential, in one place. Values are write-only, encrypted with AES-256-GCM using a key held in Worker secrets." actions={can("*") && <Button icon={<KeyRound className="h-4 w-4" />} onClick={rotate}>Rotate encryption key</Button>} />
+      <PageHeader title="Integrations and credentials" description="Every stored credential, in one place. Values are write-only, encrypted with AES-256-GCM using a key held in Worker secrets." actions={can("*") && <Button icon={<KeyRound className="h-4 w-4" />} onClick={rotate}>Rotate encryption key</Button>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={5} /></Card> : data && (
         <div className="space-y-6">
           {!data.encryption_ready && <Notice tone="error" title="Encryption key missing">The CREDENTIALS_KEY Worker secret is not set, so credentials cannot be saved. The deploy workflow creates it automatically; see CLOUDFLARE_SETUP.md.</Notice>}
@@ -87,7 +87,7 @@ export function Privacy() {
   const save = async () => { try { await api.put("/settings/privacy", { value: v }); toast.ok("Privacy checklist saved."); reload(); } catch (e) { toast.error(errorText(e)); } };
   return (
     <>
-      <PageHeader eyebrow="System" title="Privacy and Consent" description="What ReelHome collects, and the checks that must pass before production marketing tracking can be considered." actions={can("*") && <Button variant="primary" icon={<Save className="h-4 w-4" />} onClick={save}>Save</Button>} />
+      <PageHeader title="Privacy and consent" description="What ReelHome collects, and the checks that must pass before production marketing tracking can be considered." actions={can("*") && <Button variant="primary" icon={<Save className="h-4 w-4" />} onClick={save}>Save</Button>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={5} /></Card> : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
@@ -127,13 +127,13 @@ export function Admins() {
   const { data, error, loading, reload } = useApi(can("*") ? "/admins" : null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ email: "", role: "VIEWER", display_name: "" });
-  if (!can("*")) return <><PageHeader eyebrow="System" title="Admin Users" /><Card><Empty icon={<Users className="h-5 w-5" />} title="Owner only">Ask an owner to manage administrators.</Empty></Card></>;
+  if (!can("*")) return <><PageHeader title="People" /><Card><Empty icon={<Users className="h-5 w-5" />} title="Owner only">Ask an owner to manage administrators.</Empty></Card></>;
   const add = async () => { try { await api.post("/admins", form); toast.ok("Administrator added. Also allow this email in the Cloudflare Access policy."); setOpen(false); setForm({ email: "", role: "VIEWER", display_name: "" }); reload(); } catch (e) { toast.error(errorText(e)); } };
   const update = async (email: string, b: any) => { try { await api.patch(`/admins/${encodeURIComponent(email)}`, b); reload(); } catch (e) { toast.error(errorText(e)); } };
   const remove = async (email: string) => { if (!(await confirm({ title: `Remove ${email}?`, body: "They lose dashboard access immediately. Also remove them from the Access policy.", danger: true, confirm: "Remove" }))) return; try { await api.del(`/admins/${encodeURIComponent(email)}`); reload(); } catch (e) { toast.error(errorText(e)); } };
   return (
     <>
-      <PageHeader eyebrow="System" title="Admin Users" description="Roles inside the dashboard. Cloudflare Access decides who can reach it at all." actions={<Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>Add administrator</Button>} />
+      <PageHeader title="People" description="Roles inside the dashboard. Cloudflare Access decides who can reach it at all." actions={<Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>Add administrator</Button>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={4} /></Card> : data && (
         <div className="space-y-6">
           <Notice>{data.access_note}</Notice>
@@ -176,10 +176,10 @@ export function AuditLogs() {
   const [action, setAction] = useState("");
   const q = `${rangeQuery(r)}${actor ? `&actor=${encodeURIComponent(actor)}` : ""}${action ? `&action=${encodeURIComponent(action)}` : ""}`;
   const { data, error, loading, reload } = useApi(can("system.view") ? `/audit?${q}` : null);
-  if (!can("system.view")) return <><PageHeader eyebrow="System" title="Audit Logs" /><Card><Empty title="Not available for your role" /></Card></>;
+  if (!can("system.view")) return <><PageHeader title="Audit log" /><Card><Empty title="Not available for your role" /></Card></>;
   return (
     <>
-      <PageHeader eyebrow="System" title="Audit Logs" description="Every change made in the dashboard. Credential values are never written here." actions={<><RangePicker value={r} onChange={setR} /><CsvButton href={`/api/admin/audit?${q}&format=csv`} /></>} />
+      <PageHeader title="Audit log" description="Every change made in the dashboard. Credential values are never written here." actions={<><RangePicker value={r} onChange={setR} /><CsvButton href={`/api/admin/audit?${q}&format=csv`} /></>} />
       <Card padded={false}>
         <div className="flex flex-wrap gap-2 border-b border-line px-5 py-3">
           <Input className="max-w-xs" placeholder="Filter by email" value={actor} onChange={(e) => setActor(e.target.value)} />
@@ -214,7 +214,7 @@ export function GeneralSettings() {
   const save = async () => { try { const value = Object.fromEntries(GENERAL.map(([k]) => [k, Number(v[k])])); await api.put("/settings/general", { value }); toast.ok("Settings saved."); reload(); } catch (e) { toast.error(errorText(e)); } };
   return (
     <>
-      <PageHeader eyebrow="System" title="General Settings" description="Retention and free-tier protection." actions={can("*") && <Button variant="primary" icon={<Save className="h-4 w-4" />} onClick={save}>Save</Button>} />
+      <PageHeader title="Limits and retention" description="How long data is kept, and the daily safety limit for counted actions." actions={can("*") && <Button variant="primary" icon={<Save className="h-4 w-4" />} onClick={save}>Save</Button>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading || !v ? <Card><LoadingBlock rows={6} /></Card> : (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2" title="Retention and limits">

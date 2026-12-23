@@ -5,19 +5,17 @@ import { useApi } from "../lib/hooks";
 import { useCan } from "../lib/session";
 import { fmtTime } from "../lib/format";
 import { Badge, Button, Card, Dialog, ErrorState, LoadingBlock, Mono, PageHeader, SourceNote, Table, Td, Tabs, useConfirm, useToast } from "../components/ui";
-import { AdsEditor } from "../components/ConfigEditor";
 
 export default function RemoteConfig() {
   const { data, error, loading, reload } = useApi("/config");
-  const [tab, setTab] = useState("edit");
+  const [tab, setTab] = useState("preview");
   return (
     <>
-      <PageHeader eyebrow="Application" title="Remote Configuration" description="Everything the Android app reads from GET /api/v1/android/config. Edit a draft, preview it, publish it, and roll back to any earlier revision." />
+      <PageHeader title="Raw configuration" description="The exact file the Android app reads, its history, and rollback. Change ads in Ads and actions in Activity." />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={6} /></Card> : data && (
         <>
-          <Tabs value={tab} onChange={setTab} tabs={[{ id: "edit", label: "Edit" }, { id: "preview", label: "Preview JSON" }, { id: "history", label: `Revisions (${data.revisions.length})` }]} />
-          {tab === "edit" && <AdsEditor cfg={data} reload={reload} />}
-          {tab === "preview" && <Preview data={data} />}
+          <Tabs value={tab} onChange={setTab} tabs={[{ id: "preview", label: "Current file" }, { id: "history", label: `History (${data.revisions.length})` }]} />
+          {tab === "preview" && <Preview data={data} reload={reload} />}
           {tab === "history" && <Revisions data={data} reload={reload} />}
         </>
       )}
@@ -25,7 +23,7 @@ export default function RemoteConfig() {
   );
 }
 
-function Preview({ data }: { data: any }) {
+function Preview({ data, reload }: { data: any; reload: () => void }) {
   const pub = JSON.stringify(data.published);
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -38,10 +36,27 @@ function Preview({ data }: { data: any }) {
         {data.draft ? <>
           <pre className="max-h-[320px] overflow-auto rounded-xl bg-bg p-4 font-mono text-xs leading-relaxed">{JSON.stringify(data.draft, null, 2)}</pre>
           <div className="mt-4 space-y-1 text-sm">{data.diff.map((d: any, i: number) => <div key={i} className="font-mono text-xs"><span className="text-muted">{d.path}</span> {d.from === null ? <span className="text-emerald-500">+ {String(d.to)}</span> : d.to === null ? <span className="text-red-500">− {String(d.from)}</span> : <><span className="text-red-500 line-through">{JSON.stringify(d.from)}</span> → <span className="text-emerald-500">{JSON.stringify(d.to)}</span></>}</div>)}</div>
-        </> : <p className="text-sm text-muted">Change something on the Edit tab, Event Manager or Feature Management to create a draft.</p>}
+          <DraftActions reload={reload} by={data.draft_updated_by} revision={data.published_revision} />
+        </> : <p className="text-sm text-muted">No unpublished changes.</p>}
       </Card>
     </div>
   );
+}
+
+function DraftActions({ reload, by, revision }: { reload: () => void; by: string | null; revision: number }) {
+  const can = useCan();
+  const toast = useToast();
+  const confirm = useConfirm();
+  if (!can("config.edit") && !can("events.edit") && !can("marketing.edit")) return null;
+  const discard = async () => {
+    if (!(await confirm({ title: "Discard these unpublished changes?", body: `Saved by ${by || "an admin"}. Phones never saw them.`, confirm: "Discard", danger: true }))) return;
+    try { await api.del("/config/draft"); toast.ok("Discarded."); reload(); } catch (e) { toast.error(errorText(e)); }
+  };
+  const publish = async () => {
+    if (!(await confirm({ title: "Publish these changes?", body: "Phones pick them up the next time the app opens.", confirm: "Publish" }))) return;
+    try { const r = await api.post("/config/publish", { expected_revision: revision }); toast.ok(`Published revision ${r.revision}.`); reload(); } catch (e) { toast.error(errorText(e)); }
+  };
+  return <div className="mt-4 flex flex-wrap gap-2"><Button variant="danger" onClick={discard}>Discard</Button>{can("config.publish") && <Button variant="primary" onClick={publish}>Publish</Button>}</div>;
 }
 
 function Revisions({ data, reload }: { data: any; reload: () => void }) {

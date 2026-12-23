@@ -108,7 +108,7 @@ export function Featured({ kind }: { kind: "featured_movies" | "featured_tv" }) 
   const cols = (data?.collections || []).filter((c: any) => c.kind === kind);
   return (
     <>
-      <PageHeader eyebrow="Content" title={KIND_LABEL[kind]} description="Hand-picked rows of titles. Stored as TMDB references in D1." actions={can("content.edit") && <NewCollection kind={kind} reload={reload} />} />
+      <PageHeader title={KIND_LABEL[kind]} description="Hand-picked rows of titles. Stored as TMDB references in D1." actions={can("content.edit") && <NewCollection kind={kind} reload={reload} />} />
       <div className="mb-6"><AppNote /></div>
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={4} /></Card> : cols.length ? (
         <div className="space-y-6">{cols.map((c: any) => <CollectionCard key={c.id} col={c} items={data.items.filter((i: any) => i.collection_id === c.id)} reload={reload} type={kind === "featured_tv" ? "tv" : "movie"} />)}</div>
@@ -123,7 +123,7 @@ export function Collections() {
   const cols = (data?.collections || []).filter((c: any) => c.kind === "collection");
   return (
     <>
-      <PageHeader eyebrow="Content" title="Collections" description="Themed lists mixing movies and series." actions={can("content.edit") && <NewCollection kind="collection" reload={reload} />} />
+      <PageHeader title="Collections" description="Themed lists mixing movies and series." actions={can("content.edit") && <NewCollection kind="collection" reload={reload} />} />
       <div className="mb-6"><AppNote /></div>
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={4} /></Card> : cols.length ? (
         <div className="space-y-6">{cols.map((c: any) => <CollectionCard key={c.id} col={c} items={data.items.filter((i: any) => i.collection_id === c.id)} reload={reload} type="multi" />)}</div>
@@ -148,7 +148,7 @@ export function Banners() {
   const del = async (b: any) => { if (!(await confirm({ title: `Delete “${b.title}”?`, body: "This cannot be undone.", danger: true, confirm: "Delete" }))) return; try { await api.del(`/content/banners/${b.id}`); reload(); } catch (e) { toast.error(errorText(e)); } };
   return (
     <>
-      <PageHeader eyebrow="Content" title="Banners" description="Promotional banners pointing at a title or a link." actions={can("content.edit") && <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ ...blank })}>New banner</Button>} />
+      <PageHeader title="Banners" description="Promotional banners pointing at a title or a link." actions={can("content.edit") && <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ ...blank })}>New banner</Button>} />
       <div className="mb-6"><AppNote /></div>
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={4} /></Card> : data.banners.length ? (
         <div className="grid gap-4 md:grid-cols-2">

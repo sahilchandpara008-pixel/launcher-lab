@@ -1,142 +1,185 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, Route, Routes, useLocation, Navigate } from "react-router-dom";
-import {
-  LayoutDashboard, Activity, BarChart3, Megaphone, Code2, Server, ListChecks, LineChart, Stethoscope, Coins, Boxes, Gauge, ShieldAlert,
-  SlidersHorizontal, ToggleRight, Info, Rocket, Film, Tv, Image, Library, HeartPulse, Plug, ShieldCheck, Users, ScrollText, Settings,
-  ChevronsLeft, Menu, Moon, Sun, LogOut, Loader2,
-} from "lucide-react";
-import { api, errorText } from "./lib/api";
-import { SessionCtx, type Me } from "./lib/session";
-import { cx, ErrorState } from "./components/ui";
-import Dashboard from "./pages/Dashboard";
-import Live from "./pages/Live";
-import Analytics from "./pages/Analytics";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Activity as ActivityIcon, Coins, Home as HomeIcon, Loader2, LogOut, Settings as SettingsIcon, UserRound, WifiOff } from "lucide-react";
+import { api, ApiError, FIXTURES, NetworkError, SESSION_EVENT, errorText } from "./lib/api";
+import { SessionCtx, ROLE_LABEL, goToSignIn, signOut, type Me } from "./lib/session";
+import { BackLink, Button, ErrorState, cx } from "./components/ui";
+import Home from "./pages/Home";
+import AdsPage from "./pages/Ads";
+import Activity, { ManageEvents } from "./pages/Activity";
+import Settings, { AdvancedSettings, AppSettings, ContentSettings, FeaturesSummary, PeopleSettings, applyTheme } from "./pages/Settings";
 import MetaPage from "./pages/Meta";
-import EventManager from "./pages/EventManager";
-import { AdmobOverview, AdUnits, AdFrequency, AdDiagnostics } from "./pages/AdMob";
+import { AdmobOverview, AdDiagnostics } from "./pages/AdMob";
 import RemoteConfig from "./pages/RemoteConfig";
-import Features from "./pages/Features";
 import { AppInfo, ReleaseInfo } from "./pages/AppInfo";
 import { Featured, Banners, Collections } from "./pages/Content";
 import { ApiHealth, Integrations, Privacy, Admins, AuditLogs, GeneralSettings } from "./pages/System";
 
-type Item = { to: string; label: string; icon: ReactNode };
-const NAV: { group: string; items: Item[] }[] = [
-  { group: "Overview", items: [
-    { to: "/", label: "Dashboard", icon: <LayoutDashboard /> }, { to: "/live", label: "Live Activity", icon: <Activity /> }, { to: "/analytics", label: "Analytics", icon: <BarChart3 /> }] },
-  { group: "Marketing", items: [
-    { to: "/marketing/meta", label: "Meta Ads Integration", icon: <Megaphone /> }, { to: "/marketing/pixel", label: "Meta Pixel", icon: <Code2 /> },
-    { to: "/marketing/capi", label: "Conversions API", icon: <Server /> }, { to: "/marketing/events", label: "Event Manager", icon: <ListChecks /> },
-    { to: "/marketing/campaigns", label: "Campaign Performance", icon: <LineChart /> }, { to: "/marketing/diagnostics", label: "Event Diagnostics", icon: <Stethoscope /> }] },
-  { group: "Monetisation", items: [
-    { to: "/monetisation/overview", label: "AdMob Overview", icon: <Coins /> }, { to: "/monetisation/units", label: "Ad Units", icon: <Boxes /> },
-    { to: "/monetisation/frequency", label: "Ad Frequency", icon: <Gauge /> }, { to: "/monetisation/diagnostics", label: "Ad Diagnostics", icon: <ShieldAlert /> }] },
-  { group: "Application", items: [
-    { to: "/app/config", label: "Remote Configuration", icon: <SlidersHorizontal /> }, { to: "/app/features", label: "Feature Management", icon: <ToggleRight /> },
-    { to: "/app/info", label: "App Information", icon: <Info /> }, { to: "/app/release", label: "Release Information", icon: <Rocket /> }] },
-  { group: "Content", items: [
-    { to: "/content/movies", label: "Featured Movies", icon: <Film /> }, { to: "/content/tv", label: "Featured TV Shows", icon: <Tv /> },
-    { to: "/content/banners", label: "Banners", icon: <Image /> }, { to: "/content/collections", label: "Collections", icon: <Library /> }] },
-  { group: "System", items: [
-    { to: "/system/health", label: "API Health", icon: <HeartPulse /> }, { to: "/system/integrations", label: "Integration Settings", icon: <Plug /> },
-    { to: "/system/privacy", label: "Privacy and Consent", icon: <ShieldCheck /> }, { to: "/system/admins", label: "Admin Users", icon: <Users /> },
-    { to: "/system/audit", label: "Audit Logs", icon: <ScrollText /> }, { to: "/system/settings", label: "General Settings", icon: <Settings /> }] },
+const NAV = [
+  { to: "/", label: "Home", icon: HomeIcon, match: (p: string) => p === "/" },
+  { to: "/ads", label: "Ads", icon: Coins, match: (p: string) => p.startsWith("/ads") },
+  { to: "/activity", label: "Activity", icon: ActivityIcon, match: (p: string) => p.startsWith("/activity") },
+  { to: "/settings", label: "Settings", icon: SettingsIcon, match: (p: string) => p.startsWith("/settings") },
 ];
 
-const ROLE_LABEL: Record<string, string> = { OWNER: "Owner", ADMINISTRATOR: "Administrator", MARKETING_MANAGER: "Marketing manager", VIEWER: "Viewer" };
+/** Old addresses keep working: each goes to the new place for the same task. */
+export const ALIASES: Record<string, string> = {
+  "/live": "/activity", "/analytics": "/activity", "/marketing/events": "/activity/manage",
+  "/marketing/meta": "/ads?tab=meta", "/marketing/pixel": "/ads?tab=meta", "/marketing/capi": "/ads/meta/advanced",
+  "/marketing/campaigns": "/ads/meta/advanced", "/marketing/diagnostics": "/ads/meta/advanced",
+  "/monetisation/overview": "/ads?tab=admob", "/monetisation/units": "/ads?tab=admob", "/monetisation/frequency": "/ads?tab=admob",
+  "/monetisation/diagnostics": "/ads?tab=admob&why=1",
+  "/app/config": "/settings/advanced/config", "/app/features": "/settings/app/features", "/app/info": "/settings/app/info", "/app/release": "/settings/app/release",
+  "/content/movies": "/settings/content/movies", "/content/tv": "/settings/content/tv", "/content/banners": "/settings/content/banners", "/content/collections": "/settings/content/collections",
+  "/system/health": "/settings/advanced/health", "/system/integrations": "/settings/advanced/integrations", "/system/privacy": "/settings/people/privacy",
+  "/system/admins": "/settings/people/admins", "/system/audit": "/settings/advanced/audit", "/system/settings": "/settings/advanced/general",
+};
+
+function Alias({ to }: { to: string }) {
+  const loc = useLocation();
+  // Keep any extra query (for example ?admob=connected after the AdMob sign-in returns).
+  const [path, q] = to.split("?");
+  const params = new URLSearchParams(q);
+  new URLSearchParams(loc.search).forEach((v, k) => params.set(k, v));
+  const s = params.toString();
+  return <Navigate to={path + (s ? `?${s}` : "")} replace />;
+}
+const Sub = ({ to, label, children }: { to: string; label: string; children: ReactNode }) => <><BackLink to={to} label={label} />{children}</>;
+
+function AccountMenu({ me }: { me: Me }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", close); document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [open]);
+  return (
+    <div className="relative" ref={ref}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="focus-ring flex min-h-[44px] items-center gap-2 rounded-xl px-2 hover:bg-raised" aria-label="Account">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-raised text-muted"><UserRound className="h-4 w-4" /></span>
+        <span className="hidden text-left text-xs sm:block"><span className="block max-w-[180px] truncate font-medium text-ink">{me.email}</span><span className="block text-muted">{ROLE_LABEL[me.role]}</span></span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-12 z-50 w-64 rounded-2xl border border-line bg-surface p-2 shadow-xl">
+          <div className="px-3 py-2"><div className="break-all text-sm font-medium">{me.email}</div><div className="text-xs text-muted">{ROLE_LABEL[me.role]}</div></div>
+          <button role="menuitem" type="button" onClick={() => signOut(me)} className="focus-ring flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-left text-sm hover:bg-raised"><LogOut className="h-4 w-4" />Sign out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type Boot = { state: "loading" } | { state: "ready"; me: Me } | { state: "offline" } | { state: "expired" } | { state: "error"; message: string };
 
 export default function App() {
-  const [me, setMe] = useState<Me | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem("rh-nav") === "1"; } catch { return false; } });
-  const [mobile, setMobile] = useState(false);
-  const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
+  const [boot, setBoot] = useState<Boot>({ state: "loading" });
+  const [online, setOnline] = useState(navigator.onLine);
+  const [expired, setExpired] = useState(false);
   const loc = useLocation();
-  useEffect(() => { api.get<Me>("/me").then(setMe).catch((e) => setErr(errorText(e))); }, []);
-  useEffect(() => setMobile(false), [loc.pathname]);
-  useEffect(() => { document.documentElement.classList.toggle("dark", dark); try { localStorage.setItem("rh-theme", dark ? "dark" : "light"); } catch { /* ignore */ } }, [dark]);
-  useEffect(() => { try { localStorage.setItem("rh-nav", collapsed ? "1" : "0"); } catch { /* ignore */ } }, [collapsed]);
 
-  if (err) return <div className="grid min-h-full place-items-center p-6"><div className="w-full max-w-md rounded-2xl border border-line bg-surface"><ErrorState message={err} onRetry={() => location.reload()} /></div></div>;
-  if (!me) return <div className="grid min-h-full place-items-center"><Loader2 className="h-6 w-6 animate-spin text-coral" /></div>;
+  const loadMe = useCallback(async (silent = false) => {
+    try {
+      const me = await api.get<Me>("/me");
+      setBoot({ state: "ready", me });
+      setExpired(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) { if (silent) setExpired(true); else setBoot({ state: "expired" }); return; }
+      // A network blip never signs anyone out. Keep the page and try again later.
+      if (e instanceof NetworkError) { if (!silent) setBoot((b) => (b.state === "ready" ? b : { state: "offline" })); return; }
+      if (!silent) setBoot({ state: "error", message: errorText(e) });
+    }
+  }, []);
 
-  const sidebar = (
-    <nav className="flex h-full flex-col">
-      <div className={cx("flex h-16 items-center gap-3 px-4", collapsed && "lg:justify-center lg:px-0")}>
-        <img src="/logo-144.webp" alt="" width="36" height="36" className="h-9 w-9 shrink-0 rounded-xl shadow-lg shadow-coral/30" />
-        <div className={cx("min-w-0", collapsed && "lg:hidden")}><div className="text-sm font-semibold leading-tight">ReelHome</div><div className="text-[11px] text-muted">Admin console</div></div>
-      </div>
-      <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 pt-2">
-        {NAV.map((g) => (
-          <div key={g.group}>
-            <div className={cx("mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-[.16em] text-muted/80", collapsed && "lg:hidden")}>{g.group}</div>
-            <ul className="space-y-0.5">
-              {g.items.map((i) => (
-                <li key={i.to}>
-                  <NavLink to={i.to} end={i.to === "/"} title={collapsed ? i.label : undefined}
-                    className={({ isActive }) => cx("focus-ring group flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0",
-                      collapsed && "lg:justify-center", isActive ? "bg-raised font-medium text-ink" : "text-muted hover:bg-raised/60 hover:text-ink")}>
-                    {({ isActive }) => <><span className={cx(isActive && "text-coral")}>{i.icon}</span><span className={cx("truncate", collapsed && "lg:hidden")}>{i.label}</span></>}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </nav>
-  );
+  useEffect(() => { try { applyTheme((localStorage.getItem("rh-theme") as any) || "system"); } catch { applyTheme("system"); } loadMe(); }, [loadMe]);
+  useEffect(() => {
+    const onExpired = () => setExpired(true);
+    const onOnline = () => { setOnline(true); loadMe(true); };
+    const onOffline = () => setOnline(false);
+    // Coming back to the tab (after backgrounding, rotating or unlocking) quietly re-checks the session.
+    const onVisible = () => { if (document.visibilityState === "visible" && navigator.onLine) loadMe(true); };
+    window.addEventListener(SESSION_EVENT, onExpired); window.addEventListener("online", onOnline); window.addEventListener("offline", onOffline);
+    document.addEventListener("visibilitychange", onVisible); window.addEventListener("pageshow", onVisible);
+    return () => { window.removeEventListener(SESSION_EVENT, onExpired); window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("pageshow", onVisible); };
+  }, [loadMe]);
+  useEffect(() => { if (boot.state === "offline" && online) loadMe(); }, [online, boot.state, loadMe]);
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
+
+  if (boot.state === "loading") return <div className="grid min-h-[100svh] place-items-center"><Loader2 className="h-6 w-6 motion-safe:animate-spin text-coral" aria-label="Loading" /></div>;
+  if (boot.state === "offline") return <Centered><WifiOff className="mx-auto mb-3 h-6 w-6 text-muted" /><h1 className="text-xl font-semibold">You’re offline</h1><p className="mt-1 text-sm text-muted">You’re still signed in. This page will load when you’re back online.</p><Button className="mt-4" onClick={() => loadMe()}>Try again</Button></Centered>;
+  if (boot.state === "expired") return <Centered><h1 className="text-xl font-semibold">Please sign in</h1><p className="mt-1 text-sm text-muted">Your session has ended.</p><Button variant="primary" className="mt-4" onClick={goToSignIn}>Sign in</Button></Centered>;
+  if (boot.state === "error") return <Centered><ErrorState message={boot.message} onRetry={() => loadMe()} /></Centered>;
+  const me = boot.me;
 
   return (
     <SessionCtx.Provider value={me}>
-      <div className="flex min-h-full">
-        <aside className={cx("fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-surface transition-[width] lg:block", collapsed ? "w-[68px]" : "w-64")}>{sidebar}</aside>
-        {mobile && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setMobile(false)} />}
-        <aside className={cx("fixed inset-y-0 left-0 z-50 w-72 border-r border-line bg-surface transition-transform lg:hidden", mobile ? "translate-x-0" : "-translate-x-full")}>{sidebar}</aside>
-        <div className={cx("flex min-w-0 flex-1 flex-col transition-[padding]", collapsed ? "lg:pl-[68px]" : "lg:pl-64")}>
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur sm:px-6">
-            <button className="focus-ring rounded-lg p-2 text-muted hover:bg-raised lg:hidden" onClick={() => setMobile(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-            <button className="focus-ring hidden rounded-lg p-2 text-muted hover:bg-raised lg:block" onClick={() => setCollapsed((c) => !c)} aria-label="Collapse sidebar"><ChevronsLeft className={cx("h-5 w-5 transition", collapsed && "rotate-180")} /></button>
-            <div className="flex-1" />
-            {me.environment !== "production" && <span className="rounded-md bg-amber-500/15 px-2 py-1 text-xs font-medium text-amber-600 dark:text-amber-300">{me.environment}</span>}
-            <button className="focus-ring rounded-lg p-2 text-muted hover:bg-raised" onClick={() => setDark((d) => !d)} aria-label="Toggle theme">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
-            <div className="hidden text-right sm:block"><div className="text-xs font-medium">{me.email}</div><div className="text-[11px] text-muted">{ROLE_LABEL[me.role]}</div></div>
-            <a href={me.logout_url} className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:text-ink" title="Sign out of ReelHome"><LogOut className="h-3.5 w-3.5" />Sign out</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-xl focus:bg-surface focus:p-3">Skip to content</a>
+      {FIXTURES && <div className="bg-amber-100 px-4 py-2 text-center text-xs text-amber-900 dark:bg-amber-500/15 dark:text-amber-200" role="note">Sample data preview. Not connected to your app or your accounts.</div>}
+      {!online && <div className="bg-raised px-4 py-2 text-center text-xs" role="status">You’re offline. You’re still signed in; changes can’t be saved until you reconnect.</div>}
+      {expired && <div className="bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:bg-red-500/15 dark:text-red-200" role="alert">Your session has ended. <button type="button" className="font-semibold underline" onClick={goToSignIn}>Sign in again</button></div>}
+      <div className="lg:flex">
+        <aside className="sticky top-0 hidden h-[100svh] w-56 shrink-0 flex-col border-r border-line bg-surface p-3 lg:flex">
+          <div className="mb-4 flex items-center gap-2 px-2 py-2"><img src="/logo-144.webp" alt="" width="32" height="32" className="h-8 w-8 rounded-lg" /><span className="font-semibold">ReelHome</span></div>
+          <nav aria-label="Main" className="space-y-1">
+            {NAV.map((n) => <NavLink key={n.to} to={n.to} aria-current={n.match(loc.pathname) ? "page" : undefined} className={cx("focus-ring flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm", n.match(loc.pathname) ? "bg-raised font-semibold text-ink" : "text-muted hover:bg-raised hover:text-ink")}><n.icon className={cx("h-5 w-5", n.match(loc.pathname) && "text-coral")} />{n.label}</NavLink>)}
+          </nav>
+        </aside>
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-bg/95 px-4 backdrop-blur pt-[env(safe-area-inset-top)] sm:px-6 lg:justify-end">
+            <div className="flex items-center gap-2 lg:hidden"><img src="/logo-144.webp" alt="" width="28" height="28" className="h-7 w-7 rounded-lg" /><span className="font-semibold">ReelHome</span></div>
+            <AccountMenu me={me} />
           </header>
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <main id="main" className="pb-nav mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:max-w-5xl">
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/live" element={<Live />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/marketing/meta" element={<MetaPage initial="overview" />} />
-              <Route path="/marketing/pixel" element={<MetaPage initial="pixel" />} />
-              <Route path="/marketing/capi" element={<MetaPage initial="capi" />} />
-              <Route path="/marketing/events" element={<EventManager />} />
-              <Route path="/marketing/campaigns" element={<MetaPage initial="campaigns" />} />
-              <Route path="/marketing/diagnostics" element={<MetaPage initial="diagnostics" />} />
-              <Route path="/monetisation/overview" element={<AdmobOverview />} />
-              <Route path="/monetisation/units" element={<AdUnits />} />
-              <Route path="/monetisation/frequency" element={<AdFrequency />} />
-              <Route path="/monetisation/diagnostics" element={<AdDiagnostics />} />
-              <Route path="/app/config" element={<RemoteConfig />} />
-              <Route path="/app/features" element={<Features />} />
-              <Route path="/app/info" element={<AppInfo />} />
-              <Route path="/app/release" element={<ReleaseInfo />} />
-              <Route path="/content/movies" element={<Featured kind="featured_movies" />} />
-              <Route path="/content/tv" element={<Featured kind="featured_tv" />} />
-              <Route path="/content/banners" element={<Banners />} />
-              <Route path="/content/collections" element={<Collections />} />
-              <Route path="/system/health" element={<ApiHealth />} />
-              <Route path="/system/integrations" element={<Integrations />} />
-              <Route path="/system/privacy" element={<Privacy />} />
-              <Route path="/system/admins" element={<Admins />} />
-              <Route path="/system/audit" element={<AuditLogs />} />
-              <Route path="/system/settings" element={<GeneralSettings />} />
+              <Route path="/" element={<Home />} />
+              <Route path="/ads" element={<AdsPage />} />
+              <Route path="/ads/admob/reports" element={<Sub to="/ads?tab=admob" label="Ads"><AdmobOverview /></Sub>} />
+              <Route path="/ads/meta/advanced" element={<Sub to="/ads?tab=meta" label="Ads"><MetaPage initial="overview" /></Sub>} />
+              <Route path="/activity" element={<Activity />} />
+              <Route path="/activity/manage" element={<ManageEvents />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/content" element={<ContentSettings />} />
+              <Route path="/settings/content/movies" element={<Sub to="/settings/content" label="Movies and banners"><Featured kind="featured_movies" /></Sub>} />
+              <Route path="/settings/content/tv" element={<Sub to="/settings/content" label="Movies and banners"><Featured kind="featured_tv" /></Sub>} />
+              <Route path="/settings/content/collections" element={<Sub to="/settings/content" label="Movies and banners"><Collections /></Sub>} />
+              <Route path="/settings/content/banners" element={<Sub to="/settings/content" label="Movies and banners"><Banners /></Sub>} />
+              <Route path="/settings/app" element={<AppSettings />} />
+              <Route path="/settings/app/features" element={<FeaturesSummary />} />
+              <Route path="/settings/app/release" element={<Sub to="/settings/app" label="App settings"><ReleaseInfo /></Sub>} />
+              <Route path="/settings/app/info" element={<Sub to="/settings/app" label="App settings"><AppInfo /></Sub>} />
+              <Route path="/settings/people" element={<PeopleSettings />} />
+              <Route path="/settings/people/admins" element={<Sub to="/settings/people" label="People and privacy"><Admins /></Sub>} />
+              <Route path="/settings/people/privacy" element={<Sub to="/settings/people" label="People and privacy"><Privacy /></Sub>} />
+              <Route path="/settings/advanced" element={<AdvancedSettings />} />
+              <Route path="/settings/advanced/health" element={<Sub to="/settings/advanced" label="Advanced"><ApiHealth /></Sub>} />
+              <Route path="/settings/advanced/integrations" element={<Sub to="/settings/advanced" label="Advanced"><Integrations /></Sub>} />
+              <Route path="/settings/advanced/audit" element={<Sub to="/settings/advanced" label="Advanced"><AuditLogs /></Sub>} />
+              <Route path="/settings/advanced/config" element={<Sub to="/settings/advanced" label="Advanced"><RemoteConfig /></Sub>} />
+              <Route path="/settings/advanced/admob-checklist" element={<Sub to="/settings/advanced" label="Advanced"><AdDiagnostics /></Sub>} />
+              <Route path="/settings/advanced/general" element={<Sub to="/settings/advanced" label="Advanced"><GeneralSettings /></Sub>} />
+              {Object.entries(ALIASES).map(([from, to]) => <Route key={from} path={from} element={<Alias to={to} />} />)}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>
       </div>
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+        <ul className="mx-auto grid max-w-md grid-cols-4">
+          {NAV.map((n) => {
+            const active = n.match(loc.pathname);
+            return (
+              <li key={n.to}>
+                <NavLink to={n.to} aria-current={active ? "page" : undefined} className={cx("focus-ring flex min-h-[60px] flex-col items-center justify-center gap-1 text-2xs", active ? "font-semibold text-coral" : "text-muted")}>
+                  <n.icon className="h-6 w-6" aria-hidden="true" />{n.label}
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </SessionCtx.Provider>
   );
 }
+
+const Centered = ({ children }: { children: ReactNode }) => <div className="grid min-h-[100svh] place-items-center p-6 text-center"><div className="w-full max-w-sm">{children}</div></div>;

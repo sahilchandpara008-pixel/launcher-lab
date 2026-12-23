@@ -9,7 +9,8 @@
     "test": "vitest run",
     "dev:public": "wrangler dev -c wrangler.public.jsonc --local --persist-to .wrangler/state --port 8787",
     "dev:admin": "wrangler dev -c wrangler.admin.jsonc --local --persist-to .wrangler/state --port 8788",
-    "migrate:local": "wrangler d1 migrations apply reelhome-admin-db -c wrangler.admin.jsonc --local --persist-to .wrangler/state"
+    "migrate:local": "wrangler d1 migrations apply reelhome-admin-db -c wrangler.admin.jsonc --local --persist-to .wrangler/state",
+    "build:preview": "VITE_FIXTURES=1 vite build --config dashboard/vite.config.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",

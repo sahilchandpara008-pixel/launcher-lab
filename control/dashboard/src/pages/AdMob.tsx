@@ -34,7 +34,7 @@ export function AdmobOverview() {
   const refreshToken = data?.credentials.find((c: Cred) => c.id === "admob.refresh_token");
   return (
     <>
-      <PageHeader eyebrow="Monetisation" title="AdMob Overview" description="Earnings and delivery come only from the official AdMob Reporting API after you connect with Google OAuth. Without it, nothing is shown — never estimates."
+      <PageHeader title="AdMob reports and connection" description="Earnings and delivery come only from the official AdMob Reporting API after you connect with Google OAuth. Without it, nothing is shown — never estimates."
         actions={<a href="https://apps.admob.com" target="_blank" rel="noreferrer noopener" className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-raised px-4 text-sm font-medium hover:bg-line/60"><ExternalLink className="h-4 w-4" />Open AdMob</a>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={6} /></Card> : data && (
         <div className="space-y-6">
@@ -97,7 +97,7 @@ export function AdUnits() {
   ] : [];
   return (
     <>
-      <PageHeader eyebrow="Monetisation" title="Ad Units" description="Release builds use these IDs. They are read-only here: changing an ad unit needs a new Android build." />
+      <PageHeader title="Ad Units" description="Release builds use these IDs. They are read-only here: changing an ad unit needs a new Android build." />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock /></Card> : data && (
         <div className="space-y-6">
           <Card title="AdMob app"><KV items={[["App ID", <Mono key="a" copy>{data.config.app_id}</Mono>], ["Publisher ID", <Mono key="p" copy>{data.config.publisher_id}</Mono>], ["app-ads.txt line", <Mono key="t" copy>google.com, pub-2912525931713146, DIRECT, f08c47fec0942fa0</Mono>]]} /></Card>
@@ -117,7 +117,7 @@ export function AdFrequency() {
   const { data, error, loading, reload } = useApi("/config");
   return (
     <>
-      <PageHeader eyebrow="Monetisation" title="Ad Frequency" description="How often ads appear. Saved to the same draft as Remote Configuration; publish to apply." />
+      <PageHeader title="Ad Frequency" description="How often ads appear. Saved to the same draft as Remote Configuration; publish to apply." />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={5} /></Card> : data && <AdsEditor cfg={data} reload={reload} fields="frequency" />}
     </>
   );
@@ -141,7 +141,7 @@ export function AdDiagnostics() {
   const save = async () => { try { await api.put("/settings/admob_checklist", { value: { ...v, last_verified: Math.floor(Date.now() / 1000) } }); toast.ok("Checklist saved."); reload(); } catch (e) { toast.error(errorText(e)); } };
   return (
     <>
-      <PageHeader eyebrow="Monetisation" title="Ad Diagnostics" description="A manual checklist. These statuses are what you have confirmed in AdMob yourself; the dashboard does not change Google account settings or publish consent messages." actions={can("admob.edit") && <Button variant="primary" icon={<Save className="h-4 w-4" />} onClick={save}>Save checklist</Button>} />
+      <PageHeader title="AdMob checklist" description="A manual checklist. These statuses are what you have confirmed in AdMob yourself; the dashboard does not change Google account settings or publish consent messages." actions={can("admob.edit") && <Button variant="primary" icon={<Save className="h-4 w-4" />} onClick={save}>Save checklist</Button>} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading || !v ? <Card><LoadingBlock rows={6} /></Card> : (
         <div className="space-y-4">
           {CHECKS.map(([key, title, help]) => (

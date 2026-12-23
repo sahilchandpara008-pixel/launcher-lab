@@ -11,7 +11,7 @@ export function AppInfo() {
   const v = data?.value;
   return (
     <>
-      <PageHeader eyebrow="Application" title="App Information" description="Facts about the ReelHome Android app and its public pages. Version details are edited on Release Information." />
+      <PageHeader title="App information" description="Facts about the ReelHome Android app and its public pages. Version details are edited on Release Information." />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading || !v ? <Card><LoadingBlock rows={6} /></Card> : (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card title="App">
@@ -36,7 +36,7 @@ export function ReleaseInfo() {
   const save = async () => { try { await api.put("/settings/app_info", { value: { current_version_name: v.current_version_name, current_version_code: Number(v.current_version_code), min_event_version_code: Number(v.min_event_version_code), store_status: v.store_status } }); toast.ok("Release information saved."); reload(); } catch (e) { toast.error(errorText(e)); } };
   return (
     <>
-      <PageHeader eyebrow="Application" title="Release Information" description="Record the version that is live and which versions may send events. Builds are made by Codex; this page never creates an Android build." />
+      <PageHeader title="Release information" description="Record the version that is live and which versions may send events. Builds are made by Codex; this page never creates an Android build." />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading || !v ? <Card><LoadingBlock rows={5} /></Card> : (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2" title="Current release">

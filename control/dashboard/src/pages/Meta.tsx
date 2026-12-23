@@ -30,7 +30,7 @@ export default function MetaPage({ initial }: { initial: string }) {
   const { data, error, loading, reload } = useApi("/meta");
   return (
     <>
-      <PageHeader eyebrow="Marketing" title="Meta Ads Integration" description="Connect your Meta Business assets, test the Conversions API safely, and read campaign results. Nothing here launches campaigns, changes budgets or spends money."
+      <PageHeader title="Meta advanced" description="Connect your Meta Business assets, test the Conversions API safely, and read campaign results. Nothing here launches campaigns, changes budgets or spends money."
         actions={<a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer noopener" className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-raised px-4 text-sm font-medium hover:bg-line/60"><ExternalLink className="h-4 w-4" />Open Events Manager</a>} />
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={6} /></Card> : data && (
