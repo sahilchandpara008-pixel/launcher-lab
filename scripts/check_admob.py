@@ -86,7 +86,7 @@ finally:
         # Keep SDK diagnostics anonymous. Do not save raw logcat or ad responses.
         warnings = ui.adb("logcat", "-d", "-s", "Ads:W", "*:S").lower()
         for pattern in ("image", "timeout", "network", "javascript", "ssl", "certificate",
-                        "webview", "internal error", "failed to load", "adapter", "video"):
+                        "webview", "internal error", "failed to load", "adapter", "video", "internal", "asset", "download", "unified", "render", "unable to", "could not", "http", "mediation", "offline", "dns"):
             if pattern.encode() in warnings:
                 print("Ads warning category", pattern, flush=True)
     (ui.OUT / "crashes.txt").write_bytes(ui.adb("logcat", "-b", "crash", "-d"))
