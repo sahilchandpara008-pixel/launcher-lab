@@ -19,7 +19,8 @@ import kotlinx.coroutines.launch
 /** Reads the saved setup state and picks the first screen. No ads at startup. */
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    preferences: UserPreferencesRepository
+    preferences: UserPreferencesRepository,
+    campaign: InstallCampaign
 ) : ViewModel() {
 
     private val _destination = MutableStateFlow<String?>(null)
@@ -33,6 +34,9 @@ class SplashViewModel @Inject constructor(
             val startedAt = SystemClock.elapsedRealtime()
             val state = preferences.appFlowState.first()
 
+            val invite = !state.onboardingCompleted && !state.launcherIntroSeen && campaign.invite()
+            if (!invite && !state.launcherIntroSeen) preferences.setLauncherIntroSeen(true)
+
             // Keep the logo animation on screen long enough to finish.
             val elapsed = SystemClock.elapsedRealtime() - startedAt
             if (elapsed < MIN_SPLASH_MS) {
@@ -44,7 +48,7 @@ class SplashViewModel @Inject constructor(
             val progress = preferences.quizProgress.first()
 
             _destination.value = when {
-                !state.launcherIntroSeen -> Routes.LAUNCHER_INTRO
+                invite -> Routes.LAUNCHER_INTRO
                 !state.onboardingCompleted && progress.stepId == StepIds.PROFILE -> Routes.tasteProfile(true)
                 !state.onboardingCompleted -> Routes.quiz(progress.mode ?: OnboardingSteps.MODE_FULL)
                 else -> Routes.MAIN

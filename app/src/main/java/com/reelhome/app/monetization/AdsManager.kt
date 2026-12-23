@@ -77,7 +77,7 @@ class AdsManager @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val started = AtomicBoolean(false)
-    private val consentInformation: ConsentInformation = UserMessagingPlatform.getConsentInformation(context)
+    private val consentInformation: ConsentInformation by lazy { UserMessagingPlatform.getConsentInformation(context) }
 
     private val _policy = MutableStateFlow(AdPolicy())
     val policy: StateFlow<AdPolicy> = _policy.asStateFlow()

@@ -25,6 +25,7 @@ import com.reelhome.app.core.model.MediaType
 import com.reelhome.app.core.model.Title
 import com.reelhome.app.discovery.MainScreen
 import com.reelhome.app.launcher.LauncherIntroScreen
+import kotlinx.coroutines.flow.first
 import com.reelhome.app.movies.DetailsScreen
 import com.reelhome.app.onboarding.OnboardingEntryScreen
 import com.reelhome.app.onboarding.OnboardingScreen
@@ -34,6 +35,7 @@ import com.reelhome.app.splash.SplashRoute
 
 @Composable
 fun ReelHomeNavHost(
+    onDiscoveryReady: () -> Unit,
     navController: NavHostController = rememberNavController()
 ) {
     val context = LocalContext.current
@@ -138,7 +140,12 @@ fun ReelHomeNavHost(
             )
         }
 
-        composable(Routes.MAIN) {
+        composable(Routes.MAIN) { entry ->
+            // Leave WebView and the consent UI out of cold start and launcher setup.
+            LaunchedEffect(entry) {
+                entry.lifecycle.currentStateFlow.first { it == androidx.lifecycle.Lifecycle.State.RESUMED }
+                onDiscoveryReady()
+            }
             MainScreen(
                 onOpenTitle = openTitle,
                 onOpenTasteProfile = { navController.navigate(Routes.tasteProfile(fromQuiz = false)) },

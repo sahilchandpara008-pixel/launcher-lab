@@ -125,7 +125,6 @@ def full_quiz():
     time.sleep(1)
     start("MainActivity")
     time.sleep(3)
-    tap("Keep my current Home")
     find("Tap the movies")
     two_picks = {1, 2, 4, 7, 9, 16, 18, 37}
     source = Path("app/src/main/java/com/reelhome/app/onboarding/OnboardingSteps.kt")
@@ -161,9 +160,6 @@ def full_quiz():
 if __name__ == "__main__":
     try:
         start("MainActivity")
-        find("Keep my current Home")
-        screen("01-intro")
-        tap("Keep my current Home")
         find("Tap the movies")
         screen("02-favourites")
         tap("Skip")
@@ -214,7 +210,8 @@ if __name__ == "__main__":
         find("Search ")
         screen("10-apps")
         full_quiz()
-        assert b"FATAL EXCEPTION" not in adb("logcat", "-b", "crash", "-d")
+        crashes = adb("logcat", "-b", "crash", "-d")
+        assert APP.encode() not in crashes, "App process crashed"
         assert_ad_loads(test_events)
     finally:
         ad_log()

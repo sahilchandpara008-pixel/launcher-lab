@@ -111,7 +111,11 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
 
   android-smoke:
-    if: ${{ !inputs.ad_check }}
+    if: ${{ !inputs.ad_check || inputs.live }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 16
@@ -129,13 +133,14 @@ jobs:
       - name: Boot Android and exercise the signed APK
         env:
           LIVE: ${{ inputs.live }}
+          EMULATOR_API: ${{ matrix.api }}
         shell: bash
         run: |
           bash scripts/run_android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-visual-checks
+          name: android-visual-checks-${{ matrix.api }}
           path: checks/
 
   admob:

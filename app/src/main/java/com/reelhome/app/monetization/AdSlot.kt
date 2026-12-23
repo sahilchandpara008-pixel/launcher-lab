@@ -76,3 +76,6 @@ internal fun adReason(message: String) = when {
     message.contains("ad unit", true) -> "unit-configuration"
     else -> "unspecified"
 }
+
+// One delayed retry for an internal or network error only, never for invalid requests or no-fill.
+internal fun retryNative(attempt: Int, code: Int) = attempt == 0 && (code == 0 || code == 2)

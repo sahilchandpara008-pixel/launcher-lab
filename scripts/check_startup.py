@@ -13,10 +13,10 @@ for i in range(1, 6):
     ui.adb("logcat", "-b", "crash", "-c")
     try:
         ui.adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
-        ui.find("Keep my current Home")
+        ui.find("Tap the movies")
         time.sleep(10)
         assert ui.adb("shell", "pidof", package).strip()
-        ui.find("Keep my current Home")
+        ui.find("Tap the movies")
         print("Startup", i, "passed", flush=True)
     except (AssertionError, subprocess.SubprocessError) as error:
         failures.append(i)

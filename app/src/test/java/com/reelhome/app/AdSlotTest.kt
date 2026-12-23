@@ -7,6 +7,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AdSlotTest {
+    @Test fun nativeRetryIsBoundedAndExcludesNoFill() {
+        for (code in 0..5) {
+            assertEquals(code == 0 || code == 2, com.reelhome.app.monetization.retryNative(0, code))
+            assertFalse(com.reelhome.app.monetization.retryNative(1, code))
+        }
+    }
+
     private var time = 0L
     private val slot = AdSlot<String> { time }
 

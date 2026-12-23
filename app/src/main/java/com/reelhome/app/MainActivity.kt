@@ -26,6 +26,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var ads: AdsManager
     @Inject lateinit var adPolicyLoader: AdPolicyLoader
 
+    private var consentRequested = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -37,13 +39,15 @@ class MainActivity : ComponentActivity() {
         )
         if (savedInstanceState == null) handleIntent(intent)
 
-        // Consent first; the ads SDK only starts once consent allows it.
-        // No ad is ever shown at startup.
-        ads.gatherConsent(this)
 
         setContent {
             ReelHomeTheme {
-                ReelHomeNavHost()
+                ReelHomeNavHost(onDiscoveryReady = {
+                    if (!consentRequested && !isFinishing && !isDestroyed) {
+                        consentRequested = true
+                        ads.gatherConsent(this@MainActivity)
+                    }
+                })
             }
         }
     }

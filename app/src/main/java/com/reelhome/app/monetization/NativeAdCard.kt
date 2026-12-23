@@ -18,6 +18,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +47,17 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var nativeAd by remember(context) { mutableStateOf<NativeAd?>(null) }
 
-    DisposableEffect(context) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var attempt by remember(context) { mutableStateOf(0) }
+    var retry by remember(context) { mutableStateOf(false) }
+    LaunchedEffect(retry) {
+        if (!retry) return@LaunchedEffect
+        kotlinx.coroutines.delay(60_000L)
+        lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
+        retry = false
+        attempt++
+    }
+    DisposableEffect(context, attempt) {
         var destroyed = false
         val loader = AdLoader.Builder(context, BuildConfig.AD_UNIT_NATIVE)
             .forNativeAd { ad ->
@@ -60,7 +74,9 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                         .take(4).mapNotNull { it.adError }
                         .joinToString { "${it.code} ${adReason(it.message)}" }
                     traceTestAd(context, "native adapter errors [$adapterErrors]")
-                    if (!destroyed) nativeAd = null
+                    if (!destroyed && nativeAd == null) {
+                        retry = retryNative(attempt, error.code)
+                    }
                 }
             })
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
@@ -77,6 +93,8 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
     val ad = nativeAd ?: return
     AndroidView(
         factory = { ctx -> buildNativeAdView(ctx).also { bind(it, ad) } },
+        onReset = null,
+        onRelease = { it.destroy() },
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -180,7 +198,8 @@ private fun bind(view: NativeAdView, ad: NativeAd) {
         visibility = if (drawable == null) android.view.View.GONE else android.view.View.VISIBLE
     }
     (view.callToActionView as? Button)?.apply {
-        text = ad.callToAction ?: "Learn more"
+        text = ad.callToAction
+        visibility = if (ad.callToAction.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
     }
     view.mediaView?.apply {
         mediaContent = ad.mediaContent

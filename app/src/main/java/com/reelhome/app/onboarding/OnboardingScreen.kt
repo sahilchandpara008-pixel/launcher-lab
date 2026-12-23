@@ -61,6 +61,7 @@ fun OnboardingScreen(
     }
     Column(Modifier.fillMaxSize().background(CineBackdrop).systemBarsPadding()) {
         if (!state.ready) return@Column
+        if (state.index == 0 && onSkipSetup != null) com.reelhome.app.analytics.MeasurementChoice()
         ChapterProgress(state.chapter, state.chapterProgress,
             if (onSkipSetup == null) null else ({ skipDialog = true }))
         Box(Modifier.weight(1f)) {

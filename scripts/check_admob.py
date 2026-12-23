@@ -59,7 +59,7 @@ def fullscreen():
 try:
     assert any(ui.adb("shell", "getprop", name).strip() == b"1" for name in ("ro.kernel.qemu", "ro.boot.qemu"))
     ui.start("MainActivity")
-    ui.tap("Keep my current Home")
+    ui.find("Tap the movies")
     ui.tap("Skip")
     ui.tap("Skip setup")
     ui.find("View details")

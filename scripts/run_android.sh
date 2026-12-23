@@ -36,6 +36,7 @@ if [[ "${COLD_START_CHECK:-}" == "true" ]]; then
 elif [[ "${AD_CHECK:-}" == "true" ]]; then
   python3 scripts/check_admob.py
 elif [[ "$LIVE" == "true" ]]; then
+  python3 scripts/check_startup.py
   python3 scripts/android_smoke.py --live
 else
   python3 scripts/android_smoke.py
