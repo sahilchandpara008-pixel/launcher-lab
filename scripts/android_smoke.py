@@ -125,6 +125,10 @@ def full_quiz():
     time.sleep(1)
     start("MainActivity")
     time.sleep(3)
+    if not LIVE:
+        find("Choose Home app")
+        screen("launcher-invitation")
+        tap("Continue to movies")
     find("Tap the movies")
     two_picks = {1, 2, 4, 7, 9, 16, 18, 37}
     source = Path("app/src/main/java/com/reelhome/app/onboarding/OnboardingSteps.kt")
@@ -160,6 +164,10 @@ def full_quiz():
 if __name__ == "__main__":
     try:
         start("MainActivity")
+        if not LIVE:
+            find("Choose Home app")
+            screen("launcher-invitation")
+            tap("Continue to movies")
         find("Tap the movies")
         screen("02-favourites")
         tap("Skip")

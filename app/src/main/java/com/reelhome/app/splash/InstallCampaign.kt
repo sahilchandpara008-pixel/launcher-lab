@@ -20,7 +20,15 @@ internal fun launcherCampaign(raw: String): Boolean {
 }
 
 class InstallCampaign @Inject constructor(@ApplicationContext private val context: Context) {
-    suspend fun invite(): Boolean = withTimeoutOrNull(1200L) {
+    suspend fun invite(): Boolean {
+        // The separate demo APK has no Play installation. Exercise the tagged path there.
+        if (com.reelhome.app.BuildConfig.APPLICATION_ID == "com.reelhome.app.preview") {
+            return launcherCampaign("utm_source=meta&utm_campaign=reelhome_launcher")
+        }
+        return readPlay()
+    }
+
+    private suspend fun readPlay(): Boolean = withTimeoutOrNull(1200L) {
         withContext(Dispatchers.IO) {
             val client = InstallReferrerClient.newBuilder(context).build()
             try {

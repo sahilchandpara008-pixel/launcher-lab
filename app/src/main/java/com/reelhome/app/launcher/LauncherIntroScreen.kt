@@ -81,7 +81,6 @@ fun LauncherIntroScreen(onContinue: () -> Unit) {
             }
             Text("Continue to movies", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                 modifier = Modifier.clickable(enabled = !requesting, onClick = onContinue).padding(10.dp))
-            com.reelhome.app.analytics.MeasurementChoice()
             Text("Your apps stay on your phone. Change Home anytime in Settings.",
                 color = Soft, fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 22.dp).padding(bottom = 10.dp))
