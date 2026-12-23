@@ -56,10 +56,22 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
+      - name: Install pinned Android native toolchain
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" "cmake;3.22.1"'
+
       - name: Unit tests, debug APK, release APK and release AAB
         env:
           VERIFY_LIVE_CATALOG: ${{ inputs.live }}
         run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
+
+      - name: Require matching native symbols before distributing any release
+        run: python3 scripts/check_symbols.py app/build/outputs/bundle/release/*.aab native-debug-symbols.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reelhome-native-debug-symbols
+          path: native-debug-symbols.zip
+          if-no-files-found: error
 
       - name: Show which key signed the AAB
         run: |

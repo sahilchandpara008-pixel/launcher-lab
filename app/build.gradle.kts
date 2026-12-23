@@ -50,12 +50,24 @@ android {
     sourceSets.getByName("release").java.srcDir(if (enableMeta) "src/measurement/java" else "src/noMeasurement/java")
     namespace = "com.reelhome.app"
     compileSdk = 36
+    ndkVersion = "25.2.9519653"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+    // App CMake outputs precede stripped transitive AAR copies. Verify each build ID in CI.
+    packaging.jniLibs.pickFirsts += setOf(
+        "**/libandroidx.graphics.path.so", "**/libdatastore_shared_counter.so"
+    )
 
     defaultConfig {
         applicationId = "com.reelhome.app"
         minSdk = 26
+        externalNativeBuild.cmake.arguments += "-DANDROID_STL=c++_static"
         targetSdk = 36
-        versionCode = 19
+        versionCode = 20
         versionName = "2.5.2"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
