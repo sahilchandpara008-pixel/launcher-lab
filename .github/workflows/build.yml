@@ -167,7 +167,7 @@ jobs:
         env:
           AD_CHECK: "true"
           LIVE: ${{ matrix.variant == 'release' }}
-          EMULATOR_API: "36"
+          EMULATOR_API: "34"
         run: bash scripts/run_android.sh
       - uses: actions/upload-artifact@v4
         if: always()

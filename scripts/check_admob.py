@@ -85,6 +85,12 @@ finally:
     if not ui.LIVE:
         # Keep SDK diagnostics anonymous. Do not save raw logcat or ad responses.
         warnings = ui.adb("logcat", "-d", "-s", "Ads:W", "*:S").lower()
+        import re
+        for line in set(warnings.splitlines()):
+            if any(word in line for word in [b"http", b"download", b"native", b"error"]):
+                codes = re.findall(rb"\b[45]\d{2}\b",line)
+                kinds = [key for key in ("timeout", "native","failed", "download", "asset", "request", "http", "googleads", "doubleclick", "cleartext", "forbidden", "ssl", "certificate", "image", "internal", "gstatic", "googlesyndication", "dns", "exception") if key.encode() in line]
+                print("Google demo diagnostics",sorted(set(codes)),kinds,flush=True)
         for pattern in ("image", "timeout", "network", "javascript", "ssl", "certificate",
                         "webview", "internal error", "failed to load", "adapter", "video", "internal", "asset", "download", "unified", "render", "unable to", "could not", "http", "mediation", "offline", "dns"):
             if pattern.encode() in warnings:
