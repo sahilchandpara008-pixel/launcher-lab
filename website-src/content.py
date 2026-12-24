@@ -3,8 +3,8 @@
 data/library, data/preferences, launcher/data, notifications/, backend/tmdb-proxy/worker.js.
 Update the matching text when the app changes."""
 from build import (APP_VERSION, DEVELOPER, EFFECTIVE, EMAIL, INSTALL_URL, LOCATION, PACKAGE, PLAY_STORE_PUBLISHED,
-                   PLAY_STORE_URL, RELEASE_STATE, SCREENSHOTS, SITE, availability_cta, doc_page, esc, icon,
-                   install_button, install_label, mail, page,
+                   PLAY_STORE_URL, RELEASE_STATE, SCREENSHOTS, SITE, doc_page, esc, icon,
+                   mail, page, play_badge,
                    updated_line)
 
 DESCRIPTION = ("Discover movies and TV shows, personalize your recommendations, build your watchlist and "
@@ -91,7 +91,7 @@ FAQ = [
      p("Email " + mail("ReelHome support") + ". The " + L_SUPPORT + " page also covers the most common problems.")),
     ("Where can I find ReelHome for Android?",
      p({"coming_soon": "Visit our <a href=\"/download/\">Android page</a> for compatibility and installation information.",
-        "open_testing": "ReelHome is in Early Access on Google Play. Join the open test from the <a href=\"/download/\">download page</a>, then install from Google Play. Early Access is available only in the countries or regions included in the test. The full public release will follow.",
+        "open_testing": "ReelHome is on Google Play in open testing. Use the Google Play button on the <a href=\"/download/\">download page</a>. It is available only in the countries or regions included in the test.",
         "production": "ReelHome is available on Google Play. Get it from the <a href=\"/download/\">download page</a>."}[RELEASE_STATE])),
 ]
 
@@ -143,10 +143,11 @@ def home():
     def tick_list(items):
         return '<ul class="ticks">' + "".join(f"<li>{icon('check')}<span>{x}</span></li>" for x in items) + "</ul>"
 
-    def showcase(slug, alt, eyebrow, title, text, ticks, flip=False):
+    def showcase(slug, alt, eyebrow, title, text, ticks, flip=False, feature="", event="FeatureView"):
         return (f'<div class="showcase{" flip" if flip else ""} reveal"><div class="showcase-media">'
                 f'<img src="/assets/img/{slug}-540.webp" width="540" height="960" loading="lazy" decoding="async" alt="{esc(alt)}"></div>'
-                f'<div><span class="eyebrow">{eyebrow}</span><h3>{title}</h3><p>{text}</p>{tick_list(ticks)}</div></div>')
+                f'<div><span class="eyebrow">{eyebrow}</span><h3>{title}</h3><p>{text}</p>{tick_list(ticks)}'
+                f'<button type="button" class="btn btn-ghost btn-sm see-screen" data-feature="{feature}" data-event="{event}" data-full="/assets/img/{slug}-1080.webp" data-alt="{esc(alt)}">See this screen</button></div></div>')
 
     body = f"""
 <section class="hero" aria-labelledby="hero-title"><div class="wrap hero-grid">
@@ -155,12 +156,13 @@ def home():
 <h1 id="hero-title" class="rise">Find your next <span class="grad-text">favourite movie.</span></h1>
 <p class="lead rise">Discover movies and series that match your taste, build your watchlist and make your Android home screen your own.</p>
 <div class="hero-actions rise">
-<a class="btn btn-primary" href="#features">Explore features</a>
+{play_badge("hero")}
 <a class="btn btn-ghost" href="#screenshots">View screenshots</a>
 </div>
+<p class="small muted rise">Free on Google Play, currently in open testing. <a href="#features">Explore features</a></p>
 <div class="rise">
 <ul class="chips" aria-label="At a glance">
-<li>{icon("gift")}Free to use</li><li>{icon("lock")}No account required</li><li>{'<span class="status-dot" aria-hidden="true"></span>Explore ReelHome' if RELEASE_STATE == "coming_soon" else '<a href="/download/">' + install_label() + '</a>'}</li>
+<li>{icon("gift")}Free to use</li><li>{icon("lock")}No account required</li><li>{icon("home")}Optional home screen</li>
 </ul></div>
 </div>
 <div class="hero-art" aria-hidden="false">
@@ -176,14 +178,15 @@ def home():
 <p class="lead">ReelHome brings trending titles, personal picks, details and availability into one place, and can also be your phone's home screen.</p></div>
 {showcase("01-discovery", "ReelHome discovery feed", "Personal picks", "Recommendations shaped by your taste.",
           "Tell ReelHome what you love once. Every like, dislike and saved title then sharpens what it suggests, with a short reason for each pick.",
-          ["Quick setup in a few taps, or a detailed quiz", "Learns from likes, dislikes and your watchlist", "Avoids repeating titles you have already seen in your picks"])}
+          ["Quick setup in a few taps, or a detailed quiz", "Learns from likes, dislikes and your watchlist", "Avoids repeating titles you have already seen in your picks"], feature="personal_picks")}
 {showcase("02-details", "A ReelHome title details page", "Details", "Cast, trailers and where to watch.",
           "Every title page brings together the story, cast, director, ratings and seasons, with the platforms where it is available in India.",
-          ["Watch the trailer on YouTube", "Save, like, dislike, mark watched or share", "Similar and recommended titles"], flip=True)}
+          ["Watch the trailer on YouTube", "Save, like, dislike, mark watched or share", "Similar and recommended titles"], flip=True, feature="title_details")}
 {showcase("08-launcher", "The optional ReelHome home screen", "Optional home screen", "Make your home screen your own, if you want.",
           "ReelHome can replace your Android home screen with your apps, a dock, an app drawer and movie night one tap away. Keeping your current home screen is just as fine.",
-          ["You choose it in Android's own dialog", "Your app list never leaves your phone", "No ads on the home screen, ever"])}
+          ["You choose it in Android's own dialog", "Your app list never leaves your phone", "No ads on the home screen, ever"], feature="launcher", event="LauncherInfoView")}
 <div class="grid grid-4 u-mt72" aria-label="All features">{feature_cards}</div>
+<div class="section-cta">{play_badge("features")}</div>
 </div></section>
 
 <section class="block band" id="screenshots" aria-labelledby="screens-title"><div class="wrap">
@@ -223,6 +226,12 @@ def home():
 {faq_html(FAQ, center=True)}
 </div></section>
 
+<section class="block tight" aria-labelledby="get-title"><div class="wrap">
+<div class="cta reveal"><h2 id="get-title">Get ReelHome for Android.</h2>
+<p class="lead u-mxauto">Free and ad-supported, with no account needed. Now in open testing on Google Play.</p>
+<div class="btns">{play_badge("bottom_cta")}<a class="btn btn-ghost" href="#screenshots">View screenshots</a></div>
+</div></div></section>
+
 <section class="block tight" id="support" aria-labelledby="support-title"><div class="wrap">
 <div class="cta reveal"><h2 id="support-title">Need help or have feedback?</h2>
 <p class="lead u-mxauto">Write to the developer at {mail("ReelHome support")}. Troubleshooting tips are on the support page.</p>
@@ -255,7 +264,7 @@ def privacy():
         "To show movies, the app sends requests, including your <strong>search words</strong> and the titles you open, to our Cloudflare Worker, which forwards them to <strong>TMDB</strong>.",
         "The app shows ads through <strong>Google AdMob</strong>, which collects device identifiers, IP address, ad interactions and diagnostics, subject to your consent choices.",
         "In versions with the optional Meta ad measurement control, you can choose to share app events and device identifiers with Meta. The default is off. See section 13.",
-        "Our website uses Meta Pixel only if you allow it. Visit Cookie choices in the footer to change your decision.",
+        "Our website uses the Meta Pixel only if you allow it. Visit Cookie choices in the footer to change your decision. Website measurement and in-app measurement are separate choices.",
         "We do not sell your personal information.")))
     s.append(("scope", "1. Introduction and scope", p(
         f"This policy explains how the ReelHome Android app (package <code>{PACKAGE}</code>) and the website at {SITE} handle information. It describes ReelHome {APP_VERSION} and later versions until this page is updated.",
@@ -331,7 +340,9 @@ def privacy():
         "ReelHome is developed in India. Google, Cloudflare, TMDB, Vercel and Meta operate internationally and may process information in other countries, including the United States, under their own safeguards and policies.")))
     s.append(("website", "13. Information processed when you visit this website", p(
         "This website is a static site hosted by Vercel. When you open a page, your browser sends an ordinary web request containing your IP address, your browser and device type, your language settings, the address of the page, including any parameters in the link you followed (such as <code>utm_source</code> or <code>fbclid</code> when you arrive from an ad), and, if your browser shares it, the site that referred you. Vercel receives this information to deliver the pages and to keep the service secure. See the " + VERCEL_PRIVACY + ". We have not enabled Vercel Web Analytics or Speed Insights for this website.",
-        "If you choose Allow, our homepage and Android page use Meta Pixel for advertising measurement. Meta may receive your page URL including campaign parameters, referrer, IP address, browser and device information, cookie identifiers, page views and Google Play link clicks. The dataset is managed by Radha Shringar and also used for Shopdeck. Meta may associate events with your account. Declining has no effect on access. Review the <a href='/cookies/'>Cookie Policy</a> or change Cookie choices in the footer.",
+        "<strong>Website advertising measurement.</strong> Only if you choose Allow, this website loads the Meta Pixel. It sends page views on our home, download, about, FAQ, support and contact pages, a view of our download page, clicks on our Google Play buttons (with where the button was), and which screenshot, feature or home-screen information you open. Meta may also receive the page address including campaign parameters, referrer, IP address, browser and device information and cookie identifiers, and may associate these events with your account. The dataset is managed by Radha Shringar and also used for Shopdeck. A Google Play click is not an installation. Declining has no effect on access. See the <a href='/cookies/'>Cookie Policy</a>.",
+        "<strong>Google Play badge and links.</strong> The Google Play badge image is loaded from Google's servers when a page opens, so Google receives your IP address and ordinary browser information, whatever your measurement choice. We ask your browser not to send the page address with that request. When you open Google Play, Google handles your visit under its own policy.",
+        "<strong>Campaign tag.</strong> If you arrive from our launcher campaign link (<code>utm_source=meta</code> and <code>utm_campaign=reelhome_launcher</code>), we keep those two values in the addresses of pages you move to and add them to the Google Play link as its referrer. They name a campaign, not a person, and we do this without cookies or browser storage. Google Play may pass the referrer to the installed app, which reads it on your phone through the Google Play Install Referrer service only to decide whether to introduce the optional home screen. Google Play does not guarantee that the referrer is kept. The app reads the install referrer on your phone during first setup, however you installed, and does not send it anywhere.",
         "<strong>Ads for ReelHome on Facebook and Instagram.</strong> We may promote ReelHome with paid ads on Facebook and Instagram. When you see or tap one of these ads, Meta processes that activity on its own platforms under the <a href=\"https://www.facebook.com/privacy/policy/\" rel=\"noopener\">Meta Privacy Policy</a>. In app versions without a Meta ad measurement control, ReelHome does not send app events to Meta. This paid promotion is separate from the Google AdMob ads shown inside the ReelHome app, described in section 7.",
         "<strong>Optional usage statistics.</strong> Where offered, use Profile &gt; Privacy to choose whether to send ReelHome action names, app version, event time, a random ID for each event, package, schema version and consent flag to our Cloudflare service. This helps us improve features. These counters are separate from Meta and omit search text, titles and persistent user IDs. You can turn them off at any time. Cloudflare handles the network request including your IP address.",
         "<strong>Optional in-app measurement.</strong> Where available, you can allow the Meta SDK to report installs, app opens and actions to measure and improve our campaigns. Examples include completing setup, opening a tab, performing a search, viewing a title, tapping a trailer or provider link, changing a watchlist, opening an alert or earning a reward. We send event names without the search text, title names, movie IDs, installed app list or quiz answers. Meta may receive the advertising ID, app and device identifiers, IP address, timestamps and technical information and associate activity with your Meta account.",
@@ -349,7 +360,7 @@ def privacy():
     s.append(("deletion", "16. Deleting your information and withdrawing consent", p(
         "In the app, go to <strong>Profile &gt; Privacy &gt; Clear discovery data</strong> to remove your taste profile, watchlist, reactions, viewing and search history and turn off alerts. To remove everything, including the home screen layout and consent status, clear ReelHome's storage in Android settings or uninstall the app. To withdraw ad consent, use <strong>Ad privacy choices</strong> in <strong>Profile</strong>. Full steps: " + L_DELETE + ".")))
     s.append(("changes", "17. Changes to this policy", p(
-        "We will update this page when the app or our practices change, and change the date at the top. For significant changes, we will also note them in the app's release notes on Google Play once the app is published there.")))
+        "We will update this page when the app or our practices change, and change the date at the top. For significant changes, we will also note them in the app's release notes on Google Play.")))
     s.append(("contact", "18. Contact", p(f"{DEVELOPER}, {LOCATION}") + contact_card("ReelHome privacy request", "Privacy questions and requests")))
     doc_page("/privacy/", "Privacy Policy – ReelHome",
              "How the ReelHome Android app and website handle information: local storage, TMDB and Cloudflare requests, Google AdMob ads and consent.",
@@ -483,7 +494,7 @@ def advertising():
             "<strong>United States:</strong> in states with applicable privacy laws, Google's message can let you opt out of the sale or sharing of personal information for targeted advertising.",
             "<strong>Elsewhere:</strong> a message is shown only if Google determines one is required.") + p(
             "The app requests ads only when Google's consent check allows it. The wording and choices in the message are Google's and are configured in the developer's AdMob account.") + note(
-            p("The consent message runs inside the Android app. This website does not collect or replace your in-app consent, and it has no ads or tracking of its own."))),
+            p("The consent message runs inside the Android app. This website shows no ads and does not replace your in-app consent. Its optional Meta Pixel has a separate choice, described in the <a href=\"/cookies/\">Cookie Policy</a>."))),
         ("change", "Changing your consent decisions", ol(
             "Open ReelHome and tap <strong>Profile</strong>.",
             "Tap <strong>Ad privacy choices</strong>. This link appears only where privacy choices apply to you.",
@@ -524,10 +535,11 @@ def permissions():
             "To work as an optional home screen, ReelHome declares a home screen entry so it appears in Android's list of home apps. Android shows ReelHome as your home screen only if you pick it. You can keep your existing home screen, and switch back at any time in <strong>Settings &gt; Apps &gt; Default apps &gt; Home app</strong>.",
             "To show your apps, ReelHome uses Android's package visibility rules and the standard LauncherApps interface to list apps that have a launcher icon, and to find your phone, messages, browser and camera apps for the dock. It uses this only to display and open apps. The app list and your layout stay on your phone and are never uploaded. ReelHome does not read call logs, messages, photos or anything inside other apps.")),
         ("library", "Permissions added by Google libraries", p(
-            "Android combines the permissions of the libraries an app uses with its own. Two matter here:") + ul(
+            "Android combines the permissions of the libraries an app uses with its own. Three matter here:") + ul(
             "<strong>Advertising ID</strong> (<code>com.google.android.gms.permission.AD_ID</code>): the Google Mobile Ads SDK declares this so ads can use your advertising ID. In versions with optional Meta ad measurement, the Meta SDK may also use it after you opt in. You can reset or delete the ID in Android settings.",
+            "<strong>Play Install Referrer</strong>: Google's referrer library lets the app read, on your phone, which link led to the install, so it can decide whether to introduce the optional home screen.",
             "<strong>Background work</strong>: Android's WorkManager, which runs the optional once-a-day alert check, uses permissions such as <code>RECEIVE_BOOT_COMPLETED</code> and <code>WAKE_LOCK</code> to reschedule the check after a restart and finish it reliably. The check runs only if you turn alerts on, and only with a network connection.") + p(
-            "The complete merged list appears on the app's Google Play page under <strong>App permissions</strong> once it is published.")),
+            "The complete merged list appears on the app's Google Play page under <strong>App permissions</strong>.")),
         ("not-used", "What ReelHome does not request", p(
             "ReelHome does not request permission to access your location (precise or approximate), camera, microphone, contacts, call log, SMS, photos and media, files, or body sensors. Approximate location for ads is estimated by Google from your IP address, not from your phone's location services.")),
         ("contact", "Questions", contact_card("ReelHome permissions question", "Questions about permissions")),
@@ -569,8 +581,10 @@ def cookies():
             "You can browse ReelHome without accepting advertising cookies. We load Meta Pixel only after you select Allow. Use Cookie choices in the footer to decline or change your mind. A Global Privacy Control signal keeps the Pixel off.",
             "We remember your choice in your browser for up to 180 days using local storage named reelhome_pixel_v1. Clearing site data removes this preference. If storage is blocked, the choice may last only for the page.")),
         ("pixel", "What Meta receives", p(
-            "If you allow measurement, the homepage and Android download page send page views and clicks on the official ReelHome Google Play link to the Meta Pixel managed by Radha Shringar. This dataset is shared with Shopdeck. We label our events as ReelHome. A click does not tell us that you installed the app.",
-            "Meta may receive the page address, campaign or click parameters, referrer, IP address, device and browser information and identifiers. Cookies such as _fbp and _fbc can help match activity to ads. Meta may link activity to your account and process data outside your country. See the <a href='https://www.facebook.com/privacy/policy/' rel='noopener'>Meta Privacy Policy</a> for retention and controls.")),
+            "If you allow measurement, the site sends these to the Meta Pixel (ID 2041004783112823): page views on the home, download, about, FAQ, support and contact pages; a view of the download page; clicks on our Google Play buttons; and screenshots, features or home-screen information you open. The dataset is managed by Radha Shringar and also used for Shopdeck. We label our events as ReelHome. A click does not tell us that you installed the app.",
+            "Meta may receive the page address, campaign or click parameters, referrer, IP address, device and browser information and identifiers. Cookies such as _fbp and _fbc can help match activity to ads. We do not send your name, email address or phone number, and we have not turned on advanced matching. Meta may link activity to your account and process data outside your country. See the <a href='https://www.facebook.com/privacy/policy/' rel='noopener'>Meta Privacy Policy</a> for retention and controls.")),
+        ("other", "Other things your browser does", p(
+            "The Google Play badge image comes from Google's servers. Pages do not set Google cookies for it, and we ask your browser not to send the page address. A launcher campaign tag, if you arrived with one, is carried in page addresses and the Google Play link, not stored.")),
         ("withdraw", "Changing your choice", p(
             "Decline stops new website measurement, clears accessible first-party Meta cookies on this site and reloads an active measurement page. It cannot remove data already sent or cookies on other domains. Your browser settings can remove stored site data.")),
         ("hosting", "Hosting and the Android app", p(
@@ -635,7 +649,7 @@ def contact():
     ]
     cards = "".join(
         f'<div class="card"><div class="icon">{icon("mail")}</div><h3>{t}</h3><p>{d}</p>'
-        f'<p> class="u-mt12"<a href="mailto:{EMAIL}?subject={sub.replace(" ", "%20")}">Email: {sub}</a></p></div>'
+        f'<p class="u-mt12"><a href="mailto:{EMAIL}?subject={sub.replace(" ", "%20")}">Email: {sub}</a></p></div>'
         for t, sub, d in rows)
     body = f"""<div class="page-hero"><div class="wrap"><span class="eyebrow">Contact</span><h1>Contact ReelHome</h1>
 <p class="lead">ReelHome is developed by {DEVELOPER}, {LOCATION}. The best way to reach us is by email.</p>
@@ -678,7 +692,7 @@ def support():
             "Use <strong>Profile &gt; Privacy &gt; Clear discovery data</strong>, or clear the app's storage in Android settings. Step-by-step instructions are on the " + L_DELETE + " page.")),
         ("update", "Updating ReelHome", p(
             {"production": "Update ReelHome from its <a href=\"" + PLAY_STORE_URL + "\" rel=\"noopener\">Google Play page</a>.",
-             "open_testing": "Early Access testers receive updates through Google Play, like any other app.",
+             "open_testing": "Open-testing users receive updates through Google Play, like any other app.",
              "coming_soon": "Google Play manages updates for apps installed from its store."}[RELEASE_STATE] +
             " Your version number is in <strong>Profile &gt; About</strong>.")),
         ("bugs", "Reporting a bug", p(
@@ -709,26 +723,6 @@ LANDING_DESC = ("ReelHome is a free Android app for discovering movies and TV se
 
 def download():
     """/download/: the campaign landing page. Plain HTML that works without JavaScript and in in-app browsers."""
-    state = RELEASE_STATE
-    status = {
-        "coming_soon": ("Explore ReelHome for Android",
-                        "Browse real app screens and check whether your phone meets the Android requirements."),
-        "open_testing": ("Google Play Early Access is open",
-                         "Join the test on Google Play first, then install ReelHome from Google Play. "
-                         "Early Access is available only in the countries or regions included in the test."),
-        "production": ("Available on Google Play", "Free on Google Play for Android phones."),
-    }[state]
-    if state == "open_testing":
-        how = ('<ol class="join-steps">'
-               '<li>Tap <strong>Join the Google Play Early Access test</strong>. Google Play opens the ReelHome test page.</li>'
-               '<li>Sign in with your Google account if asked, and tap <strong>Become a tester</strong>.</li>'
-               '<li>Tap the link to download ReelHome on Google Play, then tap <strong>Install</strong>.</li></ol>'
-               '<p class="small muted">If Google Play says the app isn\'t available, the test hasn\'t opened in your country or region yet.</p>')
-    elif state == "coming_soon":
-        how = '<p class="small muted">For your safety, install ReelHome only from Google Play.</p>'
-    else:
-        how = '<p class="small muted">Install from Google Play. Updates arrive through Google Play.</p>'
-
     features = [
         ("spark", "Picks that fit your taste", "A quick setup quiz and your likes and dislikes shape recommendations for movies and series."),
         ("film", "Movies and TV series", "Trending, popular and upcoming titles with cast, ratings, trailers and where to watch them."),
@@ -746,10 +740,10 @@ def download():
 <p class="lead">Discover movies and TV shows, get recommendations that fit your taste, keep a watchlist, and make ReelHome your Android home screen if you like.</p>
 <ul class="chips" aria-label="At a glance"><li>{icon("gift")}Free</li><li>{icon("lock")}No account needed</li><li>{icon("home")}Android 8.0 and later</li></ul>
 <div class="install-box" id="install">
-<p class="install-status"><span class="status-dot" aria-hidden="true"></span><strong>{status[0]}</strong></p>
-<p class="muted">{status[1]}</p>
-{install_button()}
-{how}
+<p class="install-status"><span class="status-dot" aria-hidden="true"></span><strong>Download ReelHome: open testing on Google Play</strong></p>
+<p class="muted">Free for Android phones. Tap the button, then tap Install in Google Play.</p>
+<div class="install-actions">{play_badge("download_page")}<a class="btn btn-ghost" href="/#screenshots">View screenshots</a></div>
+<p class="small muted">If Google Play says the app isn\'t available, the test isn\'t open for your country or device. Install ReelHome only from Google Play.</p>
 <p class="install-links"><a href="/support/">Support</a><span aria-hidden="true">&middot;</span><a href="/privacy/">Privacy Policy</a><span aria-hidden="true">&middot;</span><a href="/cookies/">Cookie Policy</a></p>
 </div>
 </div>
@@ -778,7 +772,7 @@ def download():
 <section class="block tight" aria-labelledby="dl-launcher"><div class="wrap">
 <div class="cta"><h2 id="dl-launcher">Your home screen, only if you want it.</h2>
 <p class="lead u-mxauto">ReelHome works with your current Android home screen. You can switch to ReelHome's launcher in Android's own settings, and switch back any time. Your app list never leaves your phone.</p>
-<div class="btns"><a class="btn btn-ghost" href="#install">{"Back to install" if state != "coming_soon" else "Back to availability"}</a><a class="btn btn-ghost" href="/faq/">Read the FAQ</a></div></div>
+<div class="btns">{play_badge("bottom_cta")}<a class="btn btn-ghost" href="/faq/">Read the FAQ</a></div></div>
 </div></section>
 
 <nav class="wrap landing-legal" aria-label="Help and policies"><a href="/support/">Support</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="/privacy/">Privacy Policy</a><a href="/cookies/">Cookie Policy</a><a href="/delete-account/">Delete your data</a><a href="/terms/">Terms</a></nav>

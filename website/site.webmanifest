@@ -22,5 +22,11 @@
       "purpose": "any"
     }
   ],
-  "related_applications": []
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.reelhome.app",
+      "id": "com.reelhome.app"
+    }
+  ]
 }

@@ -11,33 +11,21 @@ Vercel deploys automatically on every push to `main`.
 
 Don't edit files in `website/` by hand: the next build replaces them.
 
-## Release state (install buttons on every page)
-All install links come from three settings near the top of `build.py`:
+## Google Play buttons and release state
 
-| Setting | Values |
-|---|---|
-| `RELEASE_STATE` | `"coming_soon"` (default, button inactive), `"open_testing"`, or `"production"` |
-| `OPEN_TESTING_URL` | The exact opt-in link from Play Console > Test and release > Testing > Open testing. Only used in `open_testing`. Leave `""` until the track is live. |
-| `PLAY_STORE_URL` | `https://play.google.com/store/apps/details?id=com.reelhome.app` (production) |
+The app is in open testing and every button points to
+`https://play.google.com/store/apps/details?id=com.reelhome.app` (`RELEASE_STATE = "open_testing"` in `build.py`).
+Set `"production"` after the full release. The official badge is embedded from Google's badge address (`BADGE_SRC`).
+Each button carries `data-play="<location>"`, which becomes the `button_location` event parameter.
 
-**Activate Early Access (one time, once the open test is live):**
-1. In `build.py` set `RELEASE_STATE = "open_testing"` and paste the link into `OPEN_TESTING_URL = "..."`.
-2. Run `python3 website-src/build.py`, commit `website-src/` and `website/`, push to `main`.
+## Campaign links and measurement
 
-The build stops with an error if `open_testing` is chosen without a `https://play.google.com/` link.
-Links are used exactly as written: the site never adds campaign parameters to them.
+Only the exact pair `utm_source=meta&utm_campaign=reelhome_launcher` changes the Play link: `static/site.js`
+adds it as the encoded `referrer` and keeps it on internal links. No other parameter is forwarded.
+Example: `https://reelhome-delta.vercel.app/?utm_source=meta&utm_campaign=reelhome_launcher`.
 
-**After the public listing is live:** set `RELEASE_STATE = "production"`, rebuild, commit, push.
-Optional: save Google's official "Get it on Google Play" badge as `website-src/static/google-play-badge.png`
-(from Google's Partner Marketing Hub) to use it in the header instead of a text button.
-
-**Preview a state locally without changing the file:**
-`REELHOME_OUT=/tmp/preview REELHOME_RELEASE_STATE=production python3 website-src/build.py`
-
-## Campaign links
-Paid traffic should land on `/download/` with ordinary UTM parameters, for example
-`https://reelhome-delta.vercel.app/download/?utm_source=meta&utm_medium=paid_social&utm_campaign=reelhome_early_access`.
-Production loads the shared Meta Pixel on / and /download/ only after consent. Cookie choices lets visitors withdraw. PageView and GooglePlayRedirect have site=reelhome. Keep disclosures in sync with any changes.
+The Meta Pixel loads only after Allow, only on the production host, and never with Global Privacy Control.
+Events: PageView, ViewContent (download page), GooglePlayRedirect, ScreenshotView, FeatureView, LauncherInfoView.
 
 ## Facts to keep in sync with the app
 The policies describe ReelHome 2.5.1. Update `content.py` when the app changes permissions, SDKs,

@@ -18,11 +18,11 @@ from PIL import Image, ImageDraw
 SITE = "https://reelhome-delta.vercel.app"
 APP_NAME = "ReelHome"
 PACKAGE = "com.reelhome.app"
-APP_VERSION = "2.5.1"
+APP_VERSION = "2.5.2"
 EMAIL = "help.reelhome@gmail.com"
 DEVELOPER = "Sahil Bharatbhai Chandpara"
 LOCATION = "Surat, Gujarat, India"
-EFFECTIVE = "22 December 2026"          # policies' effective and last-updated date
+EFFECTIVE = "24 December 2026"          # policies' effective and last-updated date
 ADMOB_PUBLISHER = "pub-2912525931713146"
 
 # --------------------------------------------------------------------------------------
@@ -37,9 +37,12 @@ ADMOB_PUBLISHER = "pub-2912525931713146"
 #
 # Links are used exactly as written here. The site never adds campaign parameters to them.
 # --------------------------------------------------------------------------------------
-RELEASE_STATE = "coming_soon"
-OPEN_TESTING_URL = ""
 PLAY_STORE_URL = f"https://play.google.com/store/apps/details?id={PACKAGE}"
+# The app is in open testing and its listing is reachable at the normal store address.
+RELEASE_STATE = "open_testing"
+OPEN_TESTING_URL = PLAY_STORE_URL
+# Official badge, embedded from Google's own address as the Google Play badge generator does.
+BADGE_SRC = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
 
 # Local previews only: REELHOME_RELEASE_STATE / REELHOME_OPEN_TESTING_URL / REELHOME_OUT override
 # the values above without editing this file. Never set them in Vercel.
@@ -54,7 +57,7 @@ if RELEASE_STATE == "open_testing" and not OPEN_TESTING_URL.startswith("https://
 
 # Destination of every install button in the current state ("" while coming soon)
 INSTALL_URL = {"coming_soon": "", "open_testing": OPEN_TESTING_URL, "production": PLAY_STORE_URL}[RELEASE_STATE]
-PLAY_STORE_PUBLISHED = RELEASE_STATE == "production"   # public listing is live
+PLAY_STORE_PUBLISHED = RELEASE_STATE != "coming_soon"   # the store listing can be opened
 
 ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
@@ -136,9 +139,6 @@ def build_assets():
         shutil.copy2(f, ASSETS / "fonts" / f.name)
     shutil.copy2(ROOT / "static" / "style.css", ASSETS / "style.css")
     shutil.copy2(ROOT / "static" / "site.js", ASSETS / "site.js")
-    for name in ("google-play-badge.png",):  # optional, see README
-        if (ROOT / "static" / name).exists():
-            shutil.copy2(ROOT / "static" / name, ASSETS / "img" / name)
 
     icon_src = Image.open(PLAY / "icon-512.png").convert("RGBA")
     def save_icon(size, path, mode="RGBA"):
@@ -194,7 +194,7 @@ NAV = [("Home", "/"), ("Features", "/#features"), ("Screenshots", "/#screenshots
 
 FOOTER = [
     ("Product", [("Home", "/"), ("Features", "/#features"), ("Screenshots", "/#screenshots"),
-                 ("About", "/about/"), ("FAQ", "/faq/"), ("Availability", "/download/")]),
+                 ("About", "/about/"), ("FAQ", "/faq/"), ("Download ReelHome", "/download/")]),
     ("Help", [("Contact", "/contact/"), ("Support", "/support/"), ("Data deletion", "/delete-account/"),
               ("Advertising and consent", "/advertising/"), ("Permissions", "/permissions/")]),
     ("Legal", [("Privacy Policy", "/privacy/"), ("Terms and Conditions", "/terms/"), ("Cookie Policy", "/cookies/"),
@@ -204,32 +204,17 @@ FOOTER = [
 PAGES = []  # (path, priority) for the sitemap
 
 
+def play_badge(location, cls=""):
+    """The official Google Play badge. location becomes the button_location event parameter."""
+    extra = f" {cls}" if cls else ""
+    return (f'<a class="play-badge{extra}" href="{PLAY_STORE_URL}" rel="noopener" data-play="{location}" '
+            f'aria-label="Get ReelHome on Google Play">'
+            f'<img src="{BADGE_SRC}" alt="Get it on Google Play" width="646" height="250" '
+            f'referrerpolicy="no-referrer" decoding="async"></a>')
+
+
 def install_label():
-    return {"coming_soon": "Explore ReelHome",
-            "open_testing": "Join the Google Play Early Access test",
-            "production": "Get it on Google Play"}[RELEASE_STATE]
-
-
-def availability_cta(size=""):
-    """The install control used in the header and anywhere a compact link is needed."""
-    cls = f" {size}" if size else ""
-    if RELEASE_STATE == "production":
-        badge = ASSETS / "img" / "google-play-badge.png"
-        if badge.exists():
-            return (f'<a class="play-badge" href="{PLAY_STORE_URL}" rel="noopener">'
-                    f'<img src="/assets/img/google-play-badge.png" alt="Get it on Google Play" width="161" height="48"></a>')
-        return f'<a class="btn btn-primary{cls}" href="{PLAY_STORE_URL}" rel="noopener">{icon("download")}Get it on Google Play</a>'
-    if RELEASE_STATE == "open_testing":
-        return f'<a class="btn btn-primary{cls}" href="/download/">{icon("download")}Join Early Access</a>'
-    return f'<a class="status-pill" href="/download/"><span class="status-dot" aria-hidden="true"></span>Explore ReelHome</a>'
-
-
-def install_button():
-    """The large install button on /download/. Inactive while coming soon."""
-    if RELEASE_STATE == "coming_soon":
-        return '<a class="btn btn-primary btn-lg" href="/#screenshots">View screenshots</a>'
-    return (f'<a class="btn btn-primary btn-lg" href="{esc(INSTALL_URL)}" rel="noopener" '
-            f'data-release="{RELEASE_STATE}">{icon("download")}{install_label()}</a>')
+    return "Get it on Google Play"
 
 
 def header(current):
@@ -240,7 +225,7 @@ def header(current):
     return f"""<header class="site-header"><div class="wrap">
 <a class="brand" href="/" aria-label="ReelHome home"><img src="/assets/img/reelhome-icon-72.webp" alt="" width="36" height="36">ReelHome</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">{icon("menu")}</button>
-<nav class="nav" id="site-nav" aria-label="Main">{''.join(links)}<span class="header-cta">{availability_cta("btn-sm")}</span></nav>
+<nav class="nav" id="site-nav" aria-label="Main">{''.join(links)}<span class="header-cta">{play_badge("header", "on-desktop")}{play_badge("mobile_menu", "on-mobile")}</span></nav>
 </div></header>"""
 
 
@@ -252,6 +237,7 @@ def footer():
 <div class="footer-grid">
 <div class="footer-brand"><a class="brand" href="/"><img src="/assets/img/reelhome-icon-72.webp" alt="" width="36" height="36" loading="lazy">ReelHome</a>
 <p>Movie and series discovery for Android, with personal picks, a watchlist and an optional home screen. Free and supported by ads.</p>
+<p>{play_badge("footer")}</p>
 <p>Support: {mail()}</p>
 <button type="button" id="rh-choices" hidden>Cookie choices</button></div>
 {cols}
@@ -269,6 +255,8 @@ def page(path, title, description, body, *, current=None, priority="0.6", canoni
     ld = ""
     if jsonld:
         ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    sticky = (f'<div class="play-sticky"><span><strong>ReelHome</strong>Free for Android</span>{play_badge("sticky_mobile")}</div>'
+              if path in ("/", "/download/") else "")
     doc = f"""<!doctype html>
 <html lang="en-IN" class="no-js">
 <head>
@@ -312,9 +300,10 @@ def page(path, title, description, body, *, current=None, priority="0.6", canoni
 {body}
 </main>
 {footer()}
+{sticky}
 <section id="rh-privacy" role="region" aria-labelledby="rh-label" hidden>
 <strong id="rh-label">Allow ad measurement?</strong>
-<p id="rh-note">With your permission, the Meta Pixel uses cookies and shares page views and Google Play link clicks with Meta to measure our ads. You can change this anytime in Cookie choices.</p>
+<p id="rh-note">With your permission, the Meta Pixel uses cookies and shares page views, Google Play button clicks and the screenshots or features you open with Meta, to measure our ads. You can change this anytime in Cookie choices.</p>
 <a href="/cookies/">Cookie policy</a>
 <div><button id="rh-no" type="button">Decline</button><button id="rh-yes" type="button">Allow</button></div>
 </section>
