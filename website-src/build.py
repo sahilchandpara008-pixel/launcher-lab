@@ -14,7 +14,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 # --------------------------------------------------------------------------------------
-# Site configuration. DEVELOPER and LOCATION appear only in the privacy policy's operator identification.
+# Site configuration. DEVELOPER appears only in the privacy policy's operator identification.
 # --------------------------------------------------------------------------------------
 SITE = "https://reelhome-delta.vercel.app"
 APP_NAME = "ReelHome"
@@ -22,7 +22,6 @@ PACKAGE = "com.reelhome.app"
 APP_VERSION = "2.5.2"
 EMAIL = "help.reelhome@gmail.com"
 DEVELOPER = "Sahil Bharatbhai Chandpara"
-LOCATION = "Surat, Gujarat, India"
 EFFECTIVE = "24 December 2026"          # policies' effective and last-updated date
 ADMOB_PUBLISHER = "pub-2912525931713146"
 

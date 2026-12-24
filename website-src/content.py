@@ -2,7 +2,7 @@
 (ReelHome 2.4.3): AndroidManifest.xml, monetization/AdsManager.kt, profile/ProfileScreen.kt,
 data/library, data/preferences, launcher/data, notifications/, backend/tmdb-proxy/worker.js.
 Update the matching text when the app changes."""
-from build import (APP_VERSION, DEVELOPER, EFFECTIVE, EMAIL, INSTALL_URL, LOCATION, PACKAGE, PLAY_STORE_PUBLISHED,
+from build import (APP_VERSION, DEVELOPER, EFFECTIVE, EMAIL, INSTALL_URL, PACKAGE, PLAY_STORE_PUBLISHED,
                    PLAY_STORE_URL, RELEASE_STATE, SCREENSHOTS, SITE, doc_page, esc, icon,
                    mail, page, play_badge,
                    updated_line)
@@ -271,8 +271,8 @@ def privacy():
         f"This policy explains how the ReelHome Android app (package <code>{PACKAGE}</code>) and the website at {SITE} handle information. It describes ReelHome {APP_VERSION} and later versions until this page is updated.",
         "Section 13 covers the website. Everything else covers the Android app. The services we rely on, such as Google, TMDB and Cloudflare, also handle data under their own policies, which we link below.")))
     s.append(("developer", "2. Who we are", p(
-        f"ReelHome is operated by <strong>{DEVELOPER}</strong>, {LOCATION}, who is responsible for your information under this policy. In this policy, \"we\", \"us\" and \"ReelHome\" mean ReelHome and its operator.",
-        f"Contact for privacy questions and requests: {mail('ReelHome privacy request')}.")))
+        f"ReelHome is responsible for handling your information as described in this Privacy Policy. For privacy-related questions or requests, contact {mail('ReelHome privacy request')}.",
+        f"Data controller (the person legally responsible): {DEVELOPER}, India.")))
     s.append(("you-provide", "3. Information you provide in the app", p(
         "ReelHome does not have sign-in or registration. Inside the app you can choose to provide:") + ul(
         "<strong>Movie preference questionnaire:</strong> your answers in the quick or detailed setup, such as favourite titles, genres, languages, regions, eras, moods, actors, directors and notification topics.",
