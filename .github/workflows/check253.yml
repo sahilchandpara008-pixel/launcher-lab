@@ -1,4 +1,4 @@
-name: Verify launcher activation
+name: Check launcher cancellation and movie mode
 on:
   push:
     branches: [reelhome-253-checks]
@@ -27,9 +27,9 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.source_run || '51523446756' }}
           path: candidate
-      - name: Test Home role selection on an isolated emulator
+      - name: Test launcher cancellation and movie flow on an isolated emulator
         env:
-          LAUNCHER_CHECK: "true"
+          LIVE: "false"
           EMULATOR_API: ${{ matrix.api }}
         run: |
           sha256sum candidate/*.apk
