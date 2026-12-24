@@ -211,6 +211,12 @@ function MetaTab() {
           <div><dt className="text-xs text-muted">Set up</dt><dd className="mt-0.5"><StatusPill status={meta.data.website_pixel?.installed ? "ok" : "not_configured"} label={meta.data.website_pixel?.installed ? "Configured" : "Not set up"} /></dd></div>
           <div><dt className="text-xs text-muted">Receiving data</dt><dd className="mt-0.5"><StatusPill status="unknown" label="Unknown" /></dd></div>
         </dl>
+        <dl className="mt-3 space-y-2 text-sm">
+          <div><dt className="text-xs text-muted">Consent</dt><dd>Off until the visitor taps Allow. Can be withdrawn in Cookie choices.</dd></div>
+          <div><dt className="text-xs text-muted">Events sent after Allow</dt><dd>PageView, ViewContent, GooglePlayRedirect, ScreenshotView, FeatureView, LauncherInfoView</dd></div>
+          <div><dt className="text-xs text-muted">Download buttons open</dt><dd><a className="break-all text-coral" href={PLAY_URL} target="_blank" rel="noopener noreferrer">{PLAY_URL}</a></dd></div>
+        </dl>
+        <a className={ext} href="https://reelhome-delta.vercel.app/download/" target="_blank" rel="noopener noreferrer">Open the download page to test</a>
         <p className="mt-3 rounded-xl bg-raised p-3 text-sm"><b>This Pixel is shared.</b> It also receives Shopdeck traffic, so its numbers in Meta are not all ReelHome visits.</p>
       </Card>
 
