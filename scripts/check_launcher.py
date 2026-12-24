@@ -51,4 +51,3 @@ finally:
         else:
             ui.adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", original)
         assert default_home() != ui.APP
-
