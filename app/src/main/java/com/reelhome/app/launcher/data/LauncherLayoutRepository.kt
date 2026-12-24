@@ -45,6 +45,9 @@ object LayoutOps {
     val COLUMN_CHOICES = listOf(4, 5)
     val ROW_CHOICES = listOf(5, 6)
 
+    fun campaignLayout(layout: HomeLayout): HomeLayout =
+        if (layout.initialized) layout else layout.copy(showMovieWidget = true)
+
     fun withDefaults(layout: HomeLayout, apps: List<AppEntry>, dockPackages: List<String>): HomeLayout {
         val byPackage = apps.filterNot { it.isWorkProfile }.groupBy { it.packageName }
         val dock = dockPackages.mapNotNull { byPackage[it]?.firstOrNull()?.key }

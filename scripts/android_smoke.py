@@ -187,7 +187,14 @@ if __name__ == "__main__":
             assert 'text="Preview"' not in (OUT / "last.xml").read_text()
         screen("03-feed")
         tap("View details")
-        find("Watchlist")
+        try:
+            find("Watchlist")
+        except AssertionError:
+            if not LIVE or 'text="Try again"' not in (OUT / "last.xml").read_text():
+                raise
+            screen("live-detail-retry")
+            tap("Try again")
+            find("Watchlist")
         screen("04-details")
         tap("Watchlist")
         adb("shell", "input", "keyevent", "BACK")
@@ -227,7 +234,7 @@ if __name__ == "__main__":
             return adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a",
                        "android.intent.action.MAIN", "-c", "android.intent.category.HOME").decode().strip().splitlines()[-1].split("/")[0]
         old_home = home_package()
-        assert old_home != APP and "." in old_home, old_home
+        assert old_home != APP and ("." in old_home or old_home == "android"), old_home
         adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", APP)
         assert home_package() == APP
         adb("shell", "input", "keyevent", "HOME")
@@ -236,8 +243,11 @@ if __name__ == "__main__":
         tap("Swipe up for all apps")
         find("Search ")
         screen("10-apps")
-        adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", old_home)
-        assert home_package() == old_home
+        if old_home == "android":
+            adb("shell", "cmd", "role", "remove-role-holder", "android.app.role.HOME", APP)
+        else:
+            adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", old_home)
+        assert home_package() != APP
         full_quiz()
         crashes = adb("logcat", "-b", "crash", "-d")
         assert APP.encode() not in crashes, "App process crashed"

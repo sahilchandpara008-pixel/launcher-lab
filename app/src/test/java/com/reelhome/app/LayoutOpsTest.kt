@@ -7,6 +7,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LayoutOpsTest {
+    @Test fun movieShortcutOnlySeedsFreshCampaignLayouts() {
+        val regular = HomeLayout()
+        val campaign = LayoutOps.campaignLayout(regular)
+        assertEquals(true, LayoutOps.populate(campaign, listOf("app"), emptyList()).showMovieWidget)
+        assertEquals(false, regular.showMovieWidget)
+        val custom = regular.copy(initialized = true, slots = mapOf(1 to "custom"))
+        assertEquals(custom, LayoutOps.campaignLayout(custom))
+    }
     @Test
     fun shrinkingGridPreservesEveryShortcut() {
         val capacity = LayoutOps.MAX_PAGES * 20

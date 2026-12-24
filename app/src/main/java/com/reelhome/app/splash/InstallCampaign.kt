@@ -21,6 +21,7 @@ internal fun launcherCampaign(raw: String): Boolean {
 
 class InstallCampaign @Inject constructor(@ApplicationContext private val context: Context) {
     suspend fun invite(): Boolean {
+        if (com.reelhome.app.launcher.HomeRole.isDefaultHome(context)) return false
         // The separate demo APK has no Play installation. Exercise the tagged path there.
         if (com.reelhome.app.BuildConfig.APPLICATION_ID == "com.reelhome.app.preview") {
             return launcherCampaign("utm_source=meta&utm_campaign=reelhome_launcher")

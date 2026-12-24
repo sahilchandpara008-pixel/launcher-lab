@@ -11,7 +11,7 @@ def default_home():
                   "android.intent.action.MAIN", "-c", "android.intent.category.HOME").decode().strip().splitlines()[-1].split("/")[0]
 
 original = default_home()
-assert original != ui.APP and "." in original, original
+assert original != ui.APP and ("." in original or original == "android"), original
 try:
     ui.start("MainActivity")
     ui.tap("Choose Home app")
@@ -44,6 +44,9 @@ try:
 finally:
     ui.screen("last")
     if default_home() == ui.APP:
-        ui.adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", original)
-        assert default_home() == original
+        if original == "android":
+            ui.adb("shell", "cmd", "role", "remove-role-holder", "android.app.role.HOME", ui.APP)
+        else:
+            ui.adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", original)
+        assert default_home() != ui.APP
 

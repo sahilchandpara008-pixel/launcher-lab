@@ -2,6 +2,9 @@ package com.reelhome.app.splash
 
 import com.reelhome.app.data.preferences.StepIds
 import android.os.SystemClock
+import com.reelhome.app.launcher.data.LauncherLayoutRepository
+import com.reelhome.app.launcher.data.LayoutOps
+import java.io.IOException
 import com.reelhome.app.onboarding.OnboardingSteps
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,7 +23,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     preferences: UserPreferencesRepository,
-    campaign: InstallCampaign
+    campaign: InstallCampaign,
+    layout: LauncherLayoutRepository
 ) : ViewModel() {
 
     private val _destination = MutableStateFlow<String?>(null)
@@ -35,6 +39,14 @@ class SplashViewModel @Inject constructor(
             val state = preferences.appFlowState.first()
 
             val invite = !state.onboardingCompleted && !state.launcherIntroSeen && campaign.invite()
+            if (invite) {
+                // Seed only the optional launcher's local layout. Never change the Android role.
+                try {
+                    layout.update(LayoutOps::campaignLayout)
+                } catch (_: IOException) {
+                    // A storage error must not block the movie app.
+                }
+            }
             if (!invite && !state.launcherIntroSeen) preferences.setLauncherIntroSeen(true)
 
             // Keep the logo animation on screen long enough to finish.
