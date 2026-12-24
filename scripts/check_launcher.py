@@ -26,7 +26,9 @@ try:
                        ("set as default", "always", "use as default", "set as default home app")
                        and n.get("enabled") == "true")
         ui.press(confirm)
-    time.sleep(2)
+    deadline = time.monotonic() + 25
+    while default_home() != ui.APP and time.monotonic() < deadline:
+        time.sleep(.5)
     assert default_home() == ui.APP
     print("Confirmed Android Home selection", flush=True)
     ui.adb("shell", "input", "keyevent", "HOME")
