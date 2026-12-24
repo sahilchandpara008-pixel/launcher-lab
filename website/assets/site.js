@@ -136,6 +136,9 @@
     if (e.persisted && active && readChoice() !== 'allow') stop();
   });
 })();
+// Keep the copyright year current between builds.
+document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
+
 (function () {
   document.documentElement.classList.remove("no-js");
 

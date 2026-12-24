@@ -50,7 +50,7 @@ def note(text):
     return f'<div class="note">{text}</div>'
 
 
-def contact_card(subject, text="Email the developer"):
+def contact_card(subject, text="Email ReelHome Support"):
     return (f'<div class="contact-card"><p><strong>{text}</strong><br>{mail(subject)}</p>'
             f'<a class="btn btn-ghost btn-sm" href="mailto:{EMAIL}?subject={subject.replace(" ", "%20")}">{icon("mail")}Write an email</a></div>')
 
@@ -234,7 +234,7 @@ def home():
 
 <section class="block tight" id="support" aria-labelledby="support-title"><div class="wrap">
 <div class="cta reveal"><h2 id="support-title">Need help or have feedback?</h2>
-<p class="lead u-mxauto">Write to the developer at {mail("ReelHome support")}. Troubleshooting tips are on the support page.</p>
+<p class="lead u-mxauto">Write to ReelHome Support at {mail("ReelHome support")}. Troubleshooting tips are on the support page.</p>
 <div class="btns"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=ReelHome%20support">{icon("mail")}Email support</a><a class="btn btn-ghost" href="/support/">Visit support</a></div>
 </div></div></section>
 """
@@ -245,7 +245,8 @@ def home():
          "screenshot": [SITE + f"/assets/img/{s}-1080.webp" for s, _, _ in SCREENSHOTS],
          "softwareVersion": APP_VERSION,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
-         "author": {"@type": "Person", "name": DEVELOPER, "email": EMAIL},
+         "author": {"@type": "Organization", "name": "ReelHome", "email": EMAIL},
+         "publisher": {"@type": "Organization", "name": "ReelHome", "url": SITE},
          **({"installUrl": PLAY_STORE_URL} if PLAY_STORE_PUBLISHED else {})},
         {"@context": "https://schema.org", "@type": "WebSite", "name": "ReelHome", "url": SITE + "/"},
     ]
@@ -270,7 +271,7 @@ def privacy():
         f"This policy explains how the ReelHome Android app (package <code>{PACKAGE}</code>) and the website at {SITE} handle information. It describes ReelHome {APP_VERSION} and later versions until this page is updated.",
         "Section 13 covers the website. Everything else covers the Android app. The services we rely on, such as Google, TMDB and Cloudflare, also handle data under their own policies, which we link below.")))
     s.append(("developer", "2. Who we are", p(
-        f"ReelHome is developed and published by <strong>{DEVELOPER}</strong>, {LOCATION}. In this policy, \"we\", \"us\" and \"ReelHome\" refer to the developer.",
+        f"ReelHome is operated by <strong>{DEVELOPER}</strong>, {LOCATION}, who is responsible for your information under this policy. In this policy, \"we\", \"us\" and \"ReelHome\" mean ReelHome and its operator.",
         f"Contact for privacy questions and requests: {mail('ReelHome privacy request')}.")))
     s.append(("you-provide", "3. Information you provide in the app", p(
         "ReelHome does not have sign-in or registration. Inside the app you can choose to provide:") + ul(
@@ -361,7 +362,7 @@ def privacy():
         "In the app, go to <strong>Profile &gt; Privacy &gt; Clear discovery data</strong> to remove your taste profile, watchlist, reactions, viewing and search history and turn off alerts. To remove everything, including the home screen layout and consent status, clear ReelHome's storage in Android settings or uninstall the app. To withdraw ad consent, use <strong>Ad privacy choices</strong> in <strong>Profile</strong>. Full steps: " + L_DELETE + ".")))
     s.append(("changes", "17. Changes to this policy", p(
         "We will update this page when the app or our practices change, and change the date at the top. For significant changes, we will also note them in the app's release notes on Google Play.")))
-    s.append(("contact", "18. Contact", p(f"{DEVELOPER}, {LOCATION}") + contact_card("ReelHome privacy request", "Privacy questions and requests")))
+    s.append(("contact", "18. Contact", p("ReelHome Team") + contact_card("ReelHome privacy request", "Privacy questions and requests")))
     doc_page("/privacy/", "Privacy Policy – ReelHome",
              "How the ReelHome Android app and website handle information: local storage, TMDB and Cloudflare requests, Google AdMob ads and consent.",
              "Privacy Policy", updated_line(), s, priority="0.8", eyebrow="Legal")
@@ -373,7 +374,7 @@ def privacy():
 def terms():
     s = [
         ("acceptance", "1. Acceptance of these terms", p(
-            f"These terms apply to the ReelHome Android app and this website, provided by {DEVELOPER}, {LOCATION} (\"we\"). By installing or using ReelHome you agree to them. If you do not agree, please do not use the app.")),
+            f"These terms apply to the ReelHome Android app and this website, provided by the operator of ReelHome named in our <a href=\"/privacy/#developer\">Privacy Policy</a> (\"we\"). By installing or using ReelHome you agree to them. If you do not agree, please do not use the app.")),
         ("scope", "2. What ReelHome is", p(
             "ReelHome helps you discover movies and TV series, get personal recommendations, keep a watchlist and, if you choose, use a movie-themed Android home screen. ReelHome is a discovery app. It does not host, stream, sell or distribute movies or episodes.")),
         ("eligibility", "3. Eligibility", p(
@@ -399,7 +400,7 @@ def terms():
         ("providers", "10. External streaming providers and third-party subscriptions", p(
             "ReelHome may show and link to streaming, rental or purchase services. We are not affiliated with them unless we say so. Any account, subscription, rental or purchase you make there is between you and that provider, under its own terms, prices and policies.")),
         ("ip", "11. Intellectual property and trademarks", p(
-            "The ReelHome name, icon, design and code belong to the developer. Movie titles, posters, images and trailers belong to their respective rights holders. Third-party names, logos and trademarks, including those of streaming services, Google, YouTube, TMDB and JustWatch, belong to their owners and are used only to identify them. See " + L_ATTR + ".")),
+            "The ReelHome name, icon, design and code belong to ReelHome. Movie titles, posters, images and trailers belong to their respective rights holders. Third-party names, logos and trademarks, including those of streaming services, Google, YouTube, TMDB and JustWatch, belong to their owners and are used only to identify them. See " + L_ATTR + ".")),
         ("third-party", "12. Third-party services and external links", p(
             "ReelHome relies on services we do not control, including Google AdMob, Google Play services, TMDB, Cloudflare and YouTube. Their terms and privacy policies apply when you use them. Links to external websites are provided for convenience, and we are not responsible for their content.")),
         ("availability", "13. Service availability, updates and changes", p(
@@ -410,7 +411,7 @@ def terms():
             "To the extent permitted by applicable law, we are not liable for any indirect, incidental, special or consequential loss, or for loss of data, arising from your use of ReelHome, third-party content or services, or decisions you make based on the information shown. Nothing in these terms limits liability that cannot be limited under applicable law, or your rights as a consumer.")),
         ("changes", "16. Changes to these terms", p(
             "We may update these terms. The date at the top shows the latest version. Continuing to use ReelHome after a change means you accept the updated terms.")),
-        ("contact", "17. Contact", p(f"{DEVELOPER}, {LOCATION}") + contact_card("ReelHome terms question", "Questions about these terms")),
+        ("contact", "17. Contact", p("ReelHome Team") + contact_card("ReelHome terms question", "Questions about these terms")),
     ]
     doc_page("/terms/", "Terms and Conditions – ReelHome",
              "Terms for using ReelHome, the free, ad-supported movie discovery app for Android with an optional home screen.",
@@ -448,7 +449,7 @@ def deletion_sections():
         ("third-parties", "Data held by other services", p(
             "Deleting ReelHome data on your phone does not delete information that Google, Cloudflare or TMDB hold independently, such as advertising data or network logs. Those services keep it under their own policies: " + GOOGLE_PRIVACY + ", " + CLOUDFLARE_PRIVACY + ", " + TMDB_PRIVACY + ".")),
         ("contact", "Privacy requests", p(
-            "If you have a question or request about your information, email us. We will reply and explain what we can do. Because we do not hold your app data, we cannot delete data on your phone for you.") + contact_card("ReelHome data deletion request", "Contact the developer")),
+            "If you have a question or request about your information, email us. We will reply and explain what we can do. Because we do not hold your app data, we cannot delete data on your phone for you.") + contact_card("ReelHome data deletion request", "Contact ReelHome Support")),
     ]
 
 
@@ -493,7 +494,7 @@ def advertising():
             "<strong>Europe:</strong> in the EEA, the UK and Switzerland, Google's consent message asks for your choices under the GDPR and related rules before personalised ads are used.",
             "<strong>United States:</strong> in states with applicable privacy laws, Google's message can let you opt out of the sale or sharing of personal information for targeted advertising.",
             "<strong>Elsewhere:</strong> a message is shown only if Google determines one is required.") + p(
-            "The app requests ads only when Google's consent check allows it. The wording and choices in the message are Google's and are configured in the developer's AdMob account.") + note(
+            "The app requests ads only when Google's consent check allows it. The wording and choices in the message are Google's and are configured in our AdMob account.") + note(
             p("The consent message runs inside the Android app. This website shows no ads and does not replace your in-app consent. Its optional Meta Pixel has a separate choice, described in the <a href=\"/cookies/\">Cookie Policy</a>."))),
         ("change", "Changing your consent decisions", ol(
             "Open ReelHome and tap <strong>Profile</strong>.",
@@ -566,7 +567,7 @@ def attribution():
             "ReelHome is an independent discovery app. It is not affiliated with, sponsored by or endorsed by any studio or streaming service, and it has no partnerships with them.") + p(
             "ReelHome does not host, stream or distribute copyrighted movies or episodes.")),
         ("reelhome", "ReelHome's own materials", p(
-            f"The ReelHome name, icon, illustrations and app design are &copy; {__import__('datetime').date.today().year} {DEVELOPER}. The website uses the Plus Jakarta Sans typeface under the SIL Open Font License 1.1.")),
+            f"The ReelHome name, icon, illustrations and app design are &copy; <span data-year>{__import__('datetime').date.today().year}</span> ReelHome. The website uses the Plus Jakarta Sans typeface under the SIL Open Font License 1.1.")),
         ("concerns", "Copyright concerns", p(
             "If you believe content in ReelHome or on this website infringes your rights, email us with the title or page concerned, what you own, and how to reach you. We will review it promptly. Because movie data and images come from TMDB, we may also refer you to TMDB, who can correct or remove material at its source.") + contact_card("ReelHome copyright concern", "Report a copyright concern")),
     ]
@@ -630,8 +631,8 @@ def about():
             "ReelHome is free, with no subscription, purchases or account. Google AdMob ads inside the discovery experience keep it that way, and an optional rewarded video lets you pause ads for a while. More on the " + L_ADS + " page.")),
         ("privacy", "Privacy by default", p(
             "ReelHome does not ask who you are. Your preferences, watchlist and home screen layout are stored on your phone, and the list of apps on your phone never leaves it. Movie requests go through our own server so that our API key stays off your device. Read the " + L_PRIVACY + ".")),
-        ("developer", "The developer", p(
-            f"ReelHome is built and published by <strong>{DEVELOPER}</strong> in {LOCATION}. Movie information is provided by TMDB, and streaming availability by JustWatch.") + contact_card("Hello from the ReelHome website", "Get in touch")),
+        ("team", "Who we are", p(
+            "ReelHome is built and published by the ReelHome Team. Movie information is provided by TMDB, and streaming availability by JustWatch.") + contact_card("Hello from the ReelHome website", "Get in touch")),
     ]
     doc_page("/about/", "About ReelHome – Movie Discovery for Android",
              "What ReelHome is, why it exists, how it stays free and who builds it.",
@@ -652,12 +653,12 @@ def contact():
         f'<p class="u-mt12"><a href="mailto:{EMAIL}?subject={sub.replace(" ", "%20")}">Email: {sub}</a></p></div>'
         for t, sub, d in rows)
     body = f"""<div class="page-hero"><div class="wrap"><span class="eyebrow">Contact</span><h1>Contact ReelHome</h1>
-<p class="lead">ReelHome is developed by {DEVELOPER}, {LOCATION}. The best way to reach us is by email.</p>
+<p class="lead">The ReelHome Team is here to help. The best way to reach us is by email.</p>
 <div class="contact-card u-mw720"><p><strong>Official support email</strong><br>{mail("ReelHome inquiry")}</p>
 <a class="btn btn-primary btn-sm" href="mailto:{EMAIL}">{icon("mail")}Write an email</a></div></div></div>
 <div class="wrap u-pb96"><div class="grid grid-3">{cards}</div>
 <p class="muted u-mt28">We read every message. Replies are sent by email. For quick fixes to common problems, see <a href="/support/">Support</a>.</p></div>"""
-    page("/contact/", "Contact – ReelHome", f"Contact the ReelHome developer at {EMAIL} for support, privacy requests, copyright concerns and feedback.",
+    page("/contact/", "Contact – ReelHome", f"Contact ReelHome Support at {EMAIL} for support, privacy requests, copyright concerns and feedback.",
          body, priority="0.6")
 
 

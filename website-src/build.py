@@ -5,6 +5,7 @@ Requires Pillow (pip install pillow). Vercel serves the generated ../website fol
 so always rebuild and commit ../website after editing anything in website-src/.
 """
 import datetime
+import hashlib
 import html
 import json
 import pathlib
@@ -13,7 +14,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 # --------------------------------------------------------------------------------------
-# Site configuration. This block is the only place facts about the developer live.
+# Site configuration. DEVELOPER and LOCATION appear only in the privacy policy's operator identification.
 # --------------------------------------------------------------------------------------
 SITE = "https://reelhome-delta.vercel.app"
 APP_NAME = "ReelHome"
@@ -242,9 +243,15 @@ def footer():
 <button type="button" id="rh-choices" hidden>Cookie choices</button></div>
 {cols}
 </div>
-<div class="footer-bottom"><span>&copy; {YEAR} ReelHome. Developed by {DEVELOPER}, {LOCATION}.</span>
+<div class="footer-bottom"><span>&copy; <span data-year>{YEAR}</span> ReelHome. All rights reserved.</span>
 <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div>
 </div></footer>"""
+
+
+def asset(name):
+    """/assets/<name> with a content hash, so a changed file is fetched at once by returning visitors."""
+    digest = hashlib.sha256((ROOT / "static" / name).read_bytes()).hexdigest()[:10]
+    return f"/assets/{name}?v={digest}"
 
 
 def page(path, title, description, body, *, current=None, priority="0.6", canonical=None,
@@ -274,6 +281,7 @@ def page(path, title, description, body, *, current=None, priority="0.6", canoni
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="website">
+<meta name="author" content="ReelHome">
 <meta property="og:site_name" content="ReelHome">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
@@ -289,8 +297,8 @@ def page(path, title, description, body, *, current=None, priority="0.6", canoni
 <meta name="twitter:image" content="{SITE}/og-image.png">
 <meta name="twitter:image:alt" content="ReelHome: movie and series discovery for Android">
 <link rel="preload" href="/assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css">
-<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="{asset("style.css")}">
+<script src="{asset("site.js")}" defer></script>
 {ld}
 </head>
 <body>
