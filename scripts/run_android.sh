@@ -31,7 +31,9 @@ if [[ "${LOCAL_WORKER:-}" == "true" ]]; then
 fi
 adb install candidate/*.apk
 adb logcat -c
-if [[ "${COLD_START_CHECK:-}" == "true" ]]; then
+if [[ "${LAUNCHER_CHECK:-}" == "true" ]]; then
+  python3 scripts/check_launcher.py
+elif [[ "${COLD_START_CHECK:-}" == "true" ]]; then
   python3 scripts/check_startup.py
 elif [[ "${AD_CHECK:-}" == "true" ]]; then
   python3 scripts/check_admob.py

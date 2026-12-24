@@ -1,133 +1,42 @@
-name: ReelHome APK preflight
+name: Verify launcher activation
 on:
   push:
     branches: [reelhome-253-checks]
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: ReelHome build run ID with the preview APK
+        type: string
+        required: true
 permissions:
   contents: read
   actions: read
 jobs:
-  build:
+  launcher:
     runs-on: ubuntu-latest
-    env:
-      # All optional. Add them under Settings > Secrets and variables > Actions.
-      META_APP_ID: ${{ secrets.META_APP_ID || vars.META_APP_ID }}
-      META_CLIENT_TOKEN: ${{ secrets.META_CLIENT_TOKEN }}
-      ADMOB_TEST_DEVICE_ID: ${{ secrets.ADMOB_TEST_DEVICE_ID }}
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.11.1"
-
-      - name: Restore upload key (only when the secrets exist)
-        if: env.KEYSTORE_BASE64 != ''
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > upload.jks
-          {
-            echo "storeFile=upload.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > keystore.properties
-
-      - name: Install pinned Android native toolchain
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" "cmake;3.22.1"'
-
-      - name: Unit tests and signed APK
-        env:
-          VERIFY_LIVE_CATALOG: true
-        run: gradle --no-daemon testDebugUnitTest assembleRelease
-
-      - name: Upload release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: reelhome-release-apk
-          path: app/build/outputs/apk/release/*.apk
-
-      - name: Upload test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-report
-          path: app/build/reports/tests/
-
-      - name: Build the separate sample catalog APK with test ads
-        run: gradle --no-daemon -PreelhomePreview=true assembleRelease
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: reelhome-preview-apk
-          path: app/build/outputs/apk/release/*.apk
-
-  android-smoke:
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         api: [34, 36]
-        live: [true, false]
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 16
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ matrix.live && 'reelhome-release-apk' || 'reelhome-preview-apk' }}
+          name: reelhome-preview-apk
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run || '51523446756' }}
           path: candidate
-      - name: Boot Android and exercise the signed APK
+      - name: Test Home role selection on an isolated emulator
         env:
-          LIVE: ${{ matrix.live }}
+          LAUNCHER_CHECK: "true"
           EMULATOR_API: ${{ matrix.api }}
-        shell: bash
         run: |
+          sha256sum candidate/*.apk
           bash scripts/run_android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-visual-checks-${{ matrix.live }}-${{ matrix.api }}
+          name: launcher-${{ matrix.api }}
           path: checks/
 
-  admob:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: ${{ fromJSON('["preview","release"]') }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: reelhome-${{ matrix.variant }}-apk
-          github-token: ${{ github.token }}
-
-          path: candidate
-      - name: Check UMP and ad callbacks on a disposable test emulator
-        env:
-          AD_CHECK: "true"
-          LIVE: ${{ matrix.variant == 'release' }}
-          EMULATOR_API: "36"
-        run: bash scripts/run_android.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: admob-${{ matrix.variant }}
-          path: checks/
