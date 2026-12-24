@@ -41,6 +41,11 @@ internal fun parseRules(raw: String): RemoteRules? = runCatching {
             interstitialMinIntervalMs = number("interstitial_min_interval_seconds", 120..86400) * 1000L,
             maxInterstitialsPerSession = number("max_interstitials_per_session", 0..5),
             rewardedAdFreeMs = number("rewarded_ad_free_minutes", 15..1440) * 60000L
-        ), events("analytics_events"), events("meta_events")
+        ), events("analytics_events") - Action.LAUNCHER_ACTIVATED,
+        // Both Meta launcher events follow the dashboard's Home intro switch.
+        events("meta_events").let { enabled ->
+            if (Action.INTRO_DONE in enabled) enabled + Action.LAUNCHER_ACTIVATED
+            else enabled - Action.LAUNCHER_ACTIVATED
+        }
     )
 }.getOrNull()

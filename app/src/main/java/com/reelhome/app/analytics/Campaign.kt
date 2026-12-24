@@ -18,7 +18,8 @@ internal enum class Action(val event: String) {
     SAVE("fb_mobile_add_to_wishlist"), REMOVE("watchlist_remove"),
     LIKE("title_like"), DISLIKE("title_dislike"), CLEAR("reaction_removed"),
     WATCHED("marked_watched"), UNWATCHED("unmarked_watched"),
-    SHARE("share_tap"), ALERT("notification_open"), REWARD("ad_break_earned")
+    SHARE("share_tap"), ALERT("notification_open"), REWARD("ad_break_earned"),
+    LAUNCHER_ACTIVATED("launcher_activated")
 }
 
 internal class Gate(private val configured: Boolean, private val send: (Action) -> Unit) {
@@ -38,7 +39,29 @@ internal class Gate(private val configured: Boolean, private val send: (Action) 
     }
 }
 
+// Require a confirmed change with permission already granted, not a tap or existing default.
+internal class HomeActivation {
+    private var armed = false
+    fun observe(held: Boolean, optedIn: Boolean): Boolean {
+        val converted = armed && held && optedIn
+        armed = !held && optedIn
+        return converted
+    }
+}
+
 internal object Campaign {
+    private val home = HomeActivation()
+    private var pendingHome = false
+    private var rulesLoaded = false
+
+    fun observeHome(held: Boolean) {
+        if (!available || !::app.isInitialized) return
+        if (home.observe(held, choice.value == true) && !prefs.getBoolean("home_counted", false)) {
+            prefs.edit().putBoolean("home_counted", true).apply()
+            if (rulesLoaded) gate.record(Action.LAUNCHER_ACTIVATED) else pendingHome = true
+        }
+    }
+
     val available = !BuildConfig.DEBUG && BuildConfig.META_APP_ID.isNotBlank() &&
         BuildConfig.META_CLIENT_TOKEN.isNotBlank()
     val choice = MutableStateFlow<Boolean?>(null)
@@ -55,6 +78,9 @@ internal object Campaign {
         permitted = rules?.meta.orEmpty()
         val active = choice.value == true && Action.OPEN in permitted
         gate.consent(active, permitted)
+        rulesLoaded = true
+        if (pendingHome && active) gate.record(Action.LAUNCHER_ACTIVATED)
+        pendingHome = false
         if (!active) MetaSink.stop()
     }
 
@@ -71,7 +97,11 @@ internal object Campaign {
         prefs.edit().putBoolean("allowed", allowed).apply()
         choice.value = allowed
         gate.consent(allowed, permitted)
-        if (!allowed) MetaSink.stop()
+        if (!allowed) {
+            home.observe(false, false)
+            pendingHome = false
+            MetaSink.stop()
+        }
     }
 
     fun record(action: Action) {

@@ -52,6 +52,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        Campaign.observeHome(com.reelhome.app.launcher.HomeRole.isDefaultHome(this))
+    }
+
     override fun onStart() {
         super.onStart()
         adPolicyLoader.load()

@@ -167,6 +167,15 @@ if __name__ == "__main__":
         if not LIVE:
             find("Choose Home app")
             screen("launcher-invitation")
+            tap("Preview app drawer")
+            find("All apps")
+            screen("launcher-preview-drawer")
+            tap("Preview Home")
+            tap("Choose Home app")
+            time.sleep(1)
+            screen("launcher-system-picker")
+            adb("shell", "input", "keyevent", "BACK")
+            find("Try again")
             tap("Continue to movies")
         find("Tap the movies")
         screen("02-favourites")
@@ -211,12 +220,23 @@ if __name__ == "__main__":
             find("2014")
             find("Watch trailer")
             screen("live-interstellar")
-        start("launcher.HomeActivity")
+        # Exercise the actual Home role on a disposable emulator only.
+        assert any(adb("shell", "getprop", p).strip() == b"1" for p in ("ro.kernel.qemu", "ro.boot.qemu"))
+        def home_package():
+            return adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a",
+                       "android.intent.action.MAIN", "-c", "android.intent.category.HOME").decode().strip().splitlines()[-1].split("/")[0]
+        old_home = home_package()
+        assert old_home != APP and "." in old_home, old_home
+        adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", APP)
+        assert home_package() == APP
+        adb("shell", "input", "keyevent", "HOME")
         find("Swipe up for all apps")
         screen("09-home")
         tap("Swipe up for all apps")
         find("Search ")
         screen("10-apps")
+        adb("shell", "cmd", "role", "add-role-holder", "android.app.role.HOME", old_home)
+        assert home_package() == old_home
         full_quiz()
         crashes = adb("logcat", "-b", "crash", "-d")
         assert APP.encode() not in crashes, "App process crashed"

@@ -28,6 +28,22 @@ class RemoteTest {
         assertTrue(rules.meta.isEmpty())
     }
 
+    @Test fun homeConversionUsesOnlyMetaHomeSwitch() {
+        val raw = sample.replace("[]", """["fb_mobile_activate_app","home_intro_complete"]""")
+        val rules = requireNotNull(parseRules(raw))
+        assertTrue(Action.LAUNCHER_ACTIVATED in rules.meta)
+        assertFalse(Action.LAUNCHER_ACTIVATED in rules.analytics)
+        val sent = mutableListOf<Action>()
+        val gate = Gate(true) { sent.add(it) }
+        gate.consent(true, rules.meta)
+        gate.record(Action.INTRO_DONE)
+        assertFalse(Action.LAUNCHER_ACTIVATED in sent)
+        gate.record(Action.LAUNCHER_ACTIVATED)
+        gate.consent(true, requireNotNull(parseRules(raw.replace("home_intro_complete","search_tab"))).meta)
+        gate.record(Action.LAUNCHER_ACTIVATED)
+        assertEquals(listOf(Action.OPEN, Action.INTRO_DONE, Action.LAUNCHER_ACTIVATED), sent)
+    }
+
     @Test fun noIdentifiersOrContentFields() {
         val keys = setOf("schema","package","version_code","event","event_id","event_time","consent")
         Action.entries.forEach {

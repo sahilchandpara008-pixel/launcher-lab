@@ -25,7 +25,7 @@ class CampaignTest {
     }
 
     @Test fun everyEventRequiresConsentAndItsOwnPublishedSwitch() {
-        assertEquals(26, Action.entries.size)
+        assertEquals(27, Action.entries.size)
         for (target in Action.entries) {
             val sent = mutableListOf<Action>()
             val gate = Gate(true) { sent.add(it) }
@@ -52,6 +52,21 @@ class CampaignTest {
         gate.record(Action.SEARCH)
         gate.record(Action.SAVE)
         assertEquals(listOf(Action.OPEN, Action.SEARCH, Action.SAVE), sent)
+    }
+
+    @Test fun confirmedRoleChangeWithPriorPermissionOnly() {
+        val sample = HomeActivation()
+        assertFalse(sample.observe(true, true))
+        assertFalse(sample.observe(false, false))
+        assertFalse(sample.observe(true, true))
+        assertFalse(sample.observe(false, true))
+        assertFalse(sample.observe(false, true))
+        assertFalse(sample.observe(true, false))
+        assertFalse(sample.observe(true, true))
+        assertFalse(sample.observe(false, true))
+        assertTrue(sample.observe(true, true))
+        assertFalse(sample.observe(true, true))
+        assertEquals("launcher_activated", Action.LAUNCHER_ACTIVATED.event)
     }
 
     @Test fun constrainedUniqueNames() {

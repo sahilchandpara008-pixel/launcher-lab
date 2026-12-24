@@ -21,7 +21,7 @@ internal fun MeasurementChoice() {
         title = { Text("Help measure our ads?") },
         text = {
             androidx.compose.foundation.layout.Column {
-                Text("Allow ReelHome to share installs, app actions, advertising ID and device information with Meta to measure and improve Facebook and Instagram campaigns. We omit titles, searches and your installed app list from event details. This is optional. Change it anytime in Profile > Privacy.")
+                Text("Allow ReelHome to share installs, app actions (including setting ReelHome as Home), advertising ID and device information with Meta to measure and improve Facebook and Instagram campaigns. We omit titles, searches and your installed app list from event details. This is optional. Change it anytime in Profile > Privacy.")
                 TextButton(onClick = { runCatching { browser.openUri(BuildConfig.PRIVACY_POLICY_URL) } }) {
                     Text("Privacy policy")
                 }

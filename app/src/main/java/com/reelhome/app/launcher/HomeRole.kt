@@ -58,13 +58,16 @@ fun rememberHomeRoleRequest(onResult: (Boolean) -> Unit): () -> Unit {
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        latestOnResult(HomeRole.isDefaultHome(context))
+        val held = HomeRole.isDefaultHome(context)
+        com.reelhome.app.analytics.Campaign.observeHome(held)
+        latestOnResult(held)
     }
     return remember(context, launcher) {
         {
             if (HomeRole.isDefaultHome(context)) {
                 latestOnResult(true)
             } else {
+                com.reelhome.app.analytics.Campaign.observeHome(false)
                 runCatching { launcher.launch(HomeRole.requestIntent(context)) }
                     .onFailure { latestOnResult(false) }
             }

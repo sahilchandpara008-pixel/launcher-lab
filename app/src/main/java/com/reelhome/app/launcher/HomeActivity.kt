@@ -35,6 +35,13 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val held = HomeRole.isDefaultHome(this)
+        com.reelhome.app.analytics.Campaign.observeHome(held)
+        if (!held) finish()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Home pressed while already on the home screen.

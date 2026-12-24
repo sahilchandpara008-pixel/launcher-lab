@@ -67,8 +67,8 @@ android {
         minSdk = 26
         externalNativeBuild.cmake.arguments += "-DANDROID_STL=c++_static"
         targetSdk = 36
-        versionCode = 20
-        versionName = "2.5.2"
+        versionCode = 21
+        versionName = "2.5.3"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")

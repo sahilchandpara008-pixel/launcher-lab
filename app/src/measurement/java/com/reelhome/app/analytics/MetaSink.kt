@@ -25,7 +25,7 @@ internal object MetaSink {
                 AppEventsLogger.newLogger(app).also { logger = it }
             }
             events.logEvent(action.event)
-            if (action == Action.OPEN) events.flush()
+            if (action == Action.OPEN || action == Action.LAUNCHER_ACTIVATED) events.flush()
         }.onFailure { Log.w("Campaign", "Measurement unavailable") }
     }
 
