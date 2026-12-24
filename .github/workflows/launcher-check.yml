@@ -1,7 +1,5 @@
 name: Verify launcher activation
 on:
-  push:
-    branches: [reelhome-253-checks]
   workflow_dispatch:
     inputs:
       source_run:
@@ -18,14 +16,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [36]
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: reelhome-preview-apk
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run || '51526228437' }}
+          run-id: ${{ inputs.source_run }}
           path: candidate
       - name: Test Home role selection on an isolated emulator
         env:
@@ -46,14 +44,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34]
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: reelhome-preview-apk
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run || '51526228437' }}
+          run-id: ${{ inputs.source_run }}
           path: candidate
       - name: Retest demo ad formats on an isolated emulator
         env:
@@ -68,4 +66,3 @@ jobs:
         with:
           name: demo-${{ matrix.api }}
           path: checks/
-
