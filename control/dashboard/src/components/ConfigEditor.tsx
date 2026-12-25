@@ -78,7 +78,7 @@ export function AdsEditor({ cfg, reload, fields = "all" }: { cfg: any; reload: (
       )}
       <div className={fields === "all" ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
         {fields !== "frequency" && (
-          <Card title="Ad formats">
+          <Card title="Ad placements" description="The master switch overrides all five placements. Save and publish changes to apply them.">
             <div className="space-y-4">
               {BOOL_FIELDS.map((f) => (
                 <div key={f.key} className="flex items-start justify-between gap-4">

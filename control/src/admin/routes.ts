@@ -503,7 +503,7 @@ on("GET", "/admob", async (c) => {
   const checklist = await getSetting(c.env, "admob_checklist");
   const health = await c.env.DB.prepare("SELECT status, checked_at, detail FROM integration_health WHERE integration = 'admob'").first();
   const s = await configState(c.env);
-  return json({ config: cfg, credentials: creds, checklist, health, ads: s.published.ads, redirect_uri: redirectUri(c.request), test_ads_note: "Debug builds always use Google test ad units. The IDs above are used only by release builds." });
+  return json({ config: cfg, credentials: creds, checklist, health, ads: s.published.ads, redirect_uri: redirectUri(c.request), test_ads_note: "Switches reflect published settings. Test ads do not count toward live AdMob reports." });
 });
 
 on("PUT", "/admob", async (c) => {

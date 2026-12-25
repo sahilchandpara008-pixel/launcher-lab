@@ -49,8 +49,11 @@ export default function Dashboard() {
                   <Row k="Published revision" v={<span className="num">{data.config.revision}</span>} />
                   <Row k="Published" v={fmtTime(data.config.published_at)} />
                   <Row k="By" v={<span className="truncate">{data.config.published_by}</span>} />
-                  <Row k="Native every" v={`${data.ads.native_every_rows} rows`} />
-                  <Row k="Interstitial every" v={`${data.ads.interstitial_every_details} details, ≥${data.ads.interstitial_min_interval_seconds}s apart`} />
+                  <Row k="Discovery feed" v={data.ads.enabled && data.ads.native ? `Every ${data.ads.native_every_rows} rows` : "Off"} />
+                  <Row k="Title details" v={data.ads.enabled && data.ads.native_details ? "Below overview" : "Off"} />
+                  <Row k="Search results" v={data.ads.enabled && data.ads.native_search ? `After ${data.ads.search_after_rows * 3} titles` : "Off"} />
+                  <Row k="Rewarded" v={data.ads.enabled && data.ads.rewarded ? `${data.ads.rewarded_ad_free_minutes} min ad-free` : "Off"} />
+                  <Row k="Interstitial" v={data.ads.enabled && data.ads.interstitial && data.ads.max_interstitials_per_session > 0 ? `Every ${data.ads.interstitial_every_details} details, ≥${data.ads.interstitial_min_interval_seconds}s apart` : "Off"} />
                   <Row k="Max interstitials" v={`${data.ads.max_interstitials_per_session} per session`} />
                   {data.config.has_draft && <Badge tone="warn">Unpublished draft</Badge>}
                 </div>

@@ -8,7 +8,7 @@ export default function Features() {
   const working = data ? data.draft || data.published : null;
   return (
     <>
-      <PageHeader eyebrow="Application" title="Feature Management" description="Features that version 18 can switch remotely. Only these are supported by the current app; other features need a new Android build." />
+      <PageHeader eyebrow="Application" title="Feature Management" description="Manage ad placements. Title details and search require ReelHome 2.5.4 or later." />
       {error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : loading && !data ? <Card><LoadingBlock rows={6} /></Card> : data && (
         <div className="space-y-6">
           <AdsEditor cfg={data} reload={reload} fields="switches" />

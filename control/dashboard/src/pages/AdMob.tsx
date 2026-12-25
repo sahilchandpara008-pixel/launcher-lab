@@ -131,7 +131,7 @@ const CHECKS: [string, string, string][] = [
   ["store_linked", "Store listing linked", "Link the app to its Google Play listing in AdMob once the listing is public."],
   ["app_ads_txt", "app-ads.txt verified", "AdMob crawls the developer website from the Play listing for app-ads.txt."],
   ["consent_message", "Consent messages (UMP)", "UMP error 3 means no consent form is published for this app. Publish European regulations and US state messages in Privacy & messaging."],
-  ["ad_units", "Ad unit delivery", "\"App not approved\" on native and no-fill on interstitial/rewarded are normal before approval and with low traffic."],
+  ["ad_units", "Ad unit delivery", "Check requests, matched requests and impressions for each placement in AdMob. Test ads are excluded."],
 ];
 
 export function AdDiagnostics() {
