@@ -6,6 +6,9 @@ export const MAX_CONFIG_BYTES = 16384;
 export interface AdsConfig {
   enabled: boolean;
   native: boolean;
+  native_details: boolean;
+  native_search: boolean;
+  search_after_rows: number;
   interstitial: boolean;
   rewarded: boolean;
   native_every_rows: number;
@@ -29,6 +32,9 @@ export const DEFAULT_CONFIG: AndroidConfig = {
   ads: {
     enabled: true,
     native: true,
+    native_details: true,
+    native_search: true,
+    search_after_rows: 2,
     interstitial: true,
     rewarded: true,
     native_every_rows: 4,
@@ -44,13 +50,14 @@ export const DEFAULT_CONFIG: AndroidConfig = {
 /** Ranges the Android app (RemoteRules.kt) accepts. Outside them the app ignores the whole file. */
 export const AD_LIMITS = {
   native_every_rows: [3, 100],
+  search_after_rows: [2, 10],
   interstitial_every_details: [4, 100],
   interstitial_min_interval_seconds: [120, 86400],
   max_interstitials_per_session: [0, 5],
   rewarded_ad_free_minutes: [15, 1440],
 } as const;
 
-const BOOL_KEYS = ["enabled", "native", "interstitial", "rewarded"] as const;
+const BOOL_KEYS = ["enabled", "native", "native_details", "native_search", "interstitial", "rewarded"] as const;
 const INT_KEYS = Object.keys(AD_LIMITS) as (keyof typeof AD_LIMITS)[];
 const TOP_KEYS = ["schema", "package", "ads", "analytics_events", "meta_events"];
 
@@ -67,7 +74,10 @@ export function validateConfig(input: unknown): ValidationResult {
   for (const k of Object.keys(input)) if (!TOP_KEYS.includes(k)) errors.push(`Unexpected field "${k}".`);
   if (input.schema !== 1) errors.push("schema must be the number 1.");
   if (input.package !== PACKAGE) errors.push(`package must be "${PACKAGE}".`);
-  const ads = input.ads;
+  // Old published revisions lack placement fields. Respect their original native switch.
+  const ads = isPlainObject(input.ads) ? Object.assign({
+    native_details: input.ads.native, native_search: input.ads.native, search_after_rows: 2,
+  }, input.ads) : input.ads;
   const outAds: Partial<AdsConfig> = {};
   if (!isPlainObject(ads)) errors.push("ads must be an object.");
   else {
@@ -102,7 +112,8 @@ export function validateConfig(input: unknown): ValidationResult {
     schema: 1,
     package: PACKAGE,
     ads: {
-      enabled: outAds.enabled!, native: outAds.native!, interstitial: outAds.interstitial!, rewarded: outAds.rewarded!,
+      enabled: outAds.enabled!, native: outAds.native!, native_details: outAds.native_details!,
+      native_search: outAds.native_search!, search_after_rows: outAds.search_after_rows!, interstitial: outAds.interstitial!, rewarded: outAds.rewarded!,
       native_every_rows: outAds.native_every_rows!, interstitial_every_details: outAds.interstitial_every_details!,
       interstitial_min_interval_seconds: outAds.interstitial_min_interval_seconds!,
       max_interstitials_per_session: outAds.max_interstitials_per_session!, rewarded_ad_free_minutes: outAds.rewarded_ad_free_minutes!,

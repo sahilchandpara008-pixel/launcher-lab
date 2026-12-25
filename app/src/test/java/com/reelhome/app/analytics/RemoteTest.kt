@@ -14,6 +14,17 @@ class RemoteTest {
         assertTrue(rules.analytics.isEmpty() && rules.meta.isEmpty())
     }
 
+    @Test fun nativePlacementsAreIndependentAndBounded() {
+        val raw = sample.replace(""""native":true""",
+            """"native":false,"native_details":true,"native_search":true,"search_after_rows":2""")
+        val ads = requireNotNull(parseRules(raw)).ads
+        assertFalse(ads.nativeEnabled)
+        assertTrue(ads.detailsEnabled && ads.searchEnabled)
+        assertEquals(2, ads.searchAfterRows)
+        assertNull(parseRules(raw.replace("rows\":2,", "rows\":1,")))
+        assertNull(parseRules(raw.replace("native_search\":true", "native_search\":42")))
+    }
+
     @Test fun rejectMalformedUnsafeAndForeignPolicy() {
         listOf("", "{}", sample.replace("240", "1"), sample.replace("true", "0"),
             sample.replace("reelhome", "other"), sample.replace("120", "999999"),

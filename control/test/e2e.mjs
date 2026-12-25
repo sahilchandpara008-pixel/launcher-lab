@@ -63,7 +63,7 @@ try {
   const admin = (path, tok = owner, init = {}) => fetch(ADM + "/api/admin" + path, { ...init, headers: init.method && init.method !== "GET" ? M(tok) : H(tok), redirect: "manual" });
 
   // ---- Android config ----
-  const INITIAL = '{"schema":1,"package":"com.reelhome.app","ads":{"enabled":true,"native":true,"interstitial":true,"rewarded":true,"native_every_rows":4,"interstitial_every_details":4,"interstitial_min_interval_seconds":240,"max_interstitials_per_session":3,"rewarded_ad_free_minutes":120},"analytics_events":[],"meta_events":[]}';
+  const INITIAL = '{"schema":1,"package":"com.reelhome.app","ads":{"enabled":true,"native":true,"native_details":true,"native_search":true,"search_after_rows":2,"interstitial":true,"rewarded":true,"native_every_rows":4,"interstitial_every_details":4,"interstitial_min_interval_seconds":240,"max_interstitials_per_session":3,"rewarded_ad_free_minutes":120},"analytics_events":[],"meta_events":[]}';
   let r = await fetch(PUB + "/api/v1/android/config", { redirect: "manual" });
   let text = await r.text();
   record("android", "GET config returns 200", r.status === 200, String(r.status));

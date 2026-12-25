@@ -110,9 +110,14 @@ fun HomeFeedScreen(
                             onOpen = onOpenTitle,
                             badgeFor = { t -> if (row.key == "recommended") row.reasons[t.key]?.let { shortReason(it) } else null }
                         )
+                        // Keep the request attached to a measured row. A standalone empty
+                        // lazy item can scroll out of composition before its ad arrives.
+                        if (adsAllowed && policy.enabled && policy.nativeEnabled &&
+                            policy.nativeEveryRows > 0 && (index + 1) % policy.nativeEveryRows == 0
+                        ) {
+                            NativeAdCard()
+                        }
                     }
-                    val showAd = adsAllowed && policy.enabled && policy.nativeEnabled && policy.nativeEveryRows > 0 && (index + 1) % policy.nativeEveryRows == 0
-                    if (showAd) item(key = "ad_$index") { NativeAdCard() }
                 }
                 if (recent.isNotEmpty()) item(key = "recent") {
                     SectionHeader("Recently viewed")

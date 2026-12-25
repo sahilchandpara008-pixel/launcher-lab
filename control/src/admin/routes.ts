@@ -59,8 +59,13 @@ export function range(url: URL): { from: string; to: string; label: string } {
 async function configState(env: AdminEnv) {
   const row = await env.DB.prepare("SELECT * FROM application_configuration WHERE id = 1").first<Record<string, any>>();
   if (!row) throw new HttpError(500, "config_missing", "Configuration row is missing. Run the migrations.");
-  const published = JSON.parse(row.published_json) as AndroidConfig;
-  const draft = row.draft_json ? (JSON.parse(row.draft_json) as AndroidConfig) : null;
+  function readConfig(json: string): AndroidConfig {
+    const v = validateConfig(JSON.parse(json));
+    if (!v.ok) throw new HttpError(500, "invalid_config", "Stored configuration failed validation.");
+    return v.config;
+  }
+  const published = readConfig(row.published_json);
+  const draft = row.draft_json ? readConfig(row.draft_json) : null;
   return { row, published, draft };
 }
 

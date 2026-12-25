@@ -5,7 +5,8 @@ import { useCan } from "../lib/session";
 import { Badge, Button, Card, Field, Input, Switch, useConfirm, useToast } from "./ui";
 
 export const INT_FIELDS: { key: string; label: string; unit: string; help: string }[] = [
-  { key: "native_every_rows", label: "Native ad every", unit: "rows", help: "One native ad card after this many rows in lists." },
+  { key: "native_every_rows", label: "Feed ad every", unit: "rows", help: "Space sponsored cards in the discovery feed." },
+  { key: "search_after_rows", label: "Search ad after", unit: "rows", help: "One card per title search. Each row contains 3 titles. No ads in people searches." },
   { key: "interstitial_every_details", label: "Interstitial every", unit: "detail views", help: "Full-screen ad after this many title detail pages." },
   { key: "interstitial_min_interval_seconds", label: "Minimum gap between interstitials", unit: "seconds", help: "Never two full-screen ads closer than this." },
   { key: "max_interstitials_per_session", label: "Interstitials per session", unit: "max", help: "0 stops interstitials without switching them off." },
@@ -13,7 +14,9 @@ export const INT_FIELDS: { key: string; label: string; unit: string; help: strin
 ];
 export const BOOL_FIELDS: { key: string; label: string; help: string }[] = [
   { key: "enabled", label: "All ads", help: "Master switch. Off hides every ad in the app." },
-  { key: "native", label: "Native ads", help: "Ad cards inside lists." },
+  { key: "native", label: "Discovery feed", help: "Sponsored cards between movie rows." },
+  { key: "native_details", label: "Title details", help: "One card below the overview in 2.5.4 and later." },
+  { key: "native_search", label: "Search results", help: "One card in movie and TV results in 2.5.4 and later." },
   { key: "interstitial", label: "Interstitial ads", help: "Full-screen ads between detail pages. Never at startup or on the home screen." },
   { key: "rewarded", label: "Rewarded ads", help: "Optional video the user chooses to watch for ad-free time." },
 ];

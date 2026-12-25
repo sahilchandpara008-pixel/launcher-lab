@@ -67,8 +67,8 @@ android {
         minSdk = 26
         externalNativeBuild.cmake.arguments += "-DANDROID_STL=c++_static"
         targetSdk = 36
-        versionCode = 21
-        versionName = "2.5.3"
+        versionCode = 22
+        versionName = "2.5.4"
 
         manifestPlaceholders["appLabel"] = "@string/app_name"
         manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -115,6 +115,8 @@ android {
         debug {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "AD_UNIT_NATIVE", quoted(testNative))
+            buildConfigField("String", "AD_UNIT_NATIVE_SEARCH", quoted(testNative))
+            buildConfigField("String", "AD_UNIT_NATIVE_DETAILS", quoted(testNative))
             buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(testInterstitial))
             buildConfigField("String", "AD_UNIT_REWARDED", quoted(testRewarded))
         }
@@ -131,6 +133,8 @@ android {
             ndk { debugSymbolLevel = "FULL" }
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             buildConfigField("String", "AD_UNIT_NATIVE", quoted(if (previewCatalog) testNative else config("ADMOB_NATIVE_ID", testNative)))
+            buildConfigField("String", "AD_UNIT_NATIVE_SEARCH", quoted(if (previewCatalog) testNative else config("ADMOB_NATIVE_SEARCH_ID")))
+            buildConfigField("String", "AD_UNIT_NATIVE_DETAILS", quoted(if (previewCatalog) testNative else config("ADMOB_NATIVE_DETAILS_ID")))
             buildConfigField("String", "AD_UNIT_INTERSTITIAL", quoted(if (previewCatalog) testInterstitial else config("ADMOB_INTERSTITIAL_ID", testInterstitial)))
             buildConfigField("String", "AD_UNIT_REWARDED", quoted(if (previewCatalog) testRewarded else config("ADMOB_REWARDED_ID", testRewarded)))
         }

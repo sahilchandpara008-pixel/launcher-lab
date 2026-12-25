@@ -6,7 +6,7 @@ import { scrub } from "../shared/crypto";
 export interface AdmobConfig {
   publisher_id: string;
   app_id: string;
-  ad_units: { native: string; interstitial: string; rewarded: string };
+  ad_units: { native: string; native_details: string; native_search: string; interstitial: string; rewarded: string };
   reporting_enabled: boolean;
   oauth_client_id: string;
 }
@@ -20,7 +20,11 @@ function google(env: AdminEnv, prod: string) {
 export async function loadAdmob(env: AdminEnv) {
   const r = await getIntegration<AdmobConfig>(env, "admob");
   if (!r) throw new Error("AdMob settings row missing.");
-  return r.config;
+  return { ...r.config, ad_units: {
+    ...r.config.ad_units,
+    native_details: "ca-app-pub-2912525931713146/6430309724",
+    native_search: "ca-app-pub-2912525931713146/9791658592",
+  } };
 }
 
 export function redirectUri(request: Request) {

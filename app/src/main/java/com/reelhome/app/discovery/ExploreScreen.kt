@@ -128,7 +128,8 @@ fun ExploreScreen(
 fun androidx.compose.foundation.lazy.grid.LazyGridScope.pagedTitles(
     items: LazyPagingItems<Title>,
     onOpenTitle: (Title) -> Unit,
-    emptyText: String = "Nothing matches these filters. Try removing one."
+    emptyText: String = "Nothing matches these filters. Try removing one.",
+    searchAdAfter: Int? = null
 ) {
     val refresh = items.loadState.refresh
     when {
@@ -144,13 +145,25 @@ fun androidx.compose.foundation.lazy.grid.LazyGridScope.pagedTitles(
             Text(emptyText, color = CineTextSecondary, modifier = Modifier.padding(24.dp))
         }
     }
-    items(count = items.itemCount) { index ->
+    fun posters(start: Int, count: Int) = items(count = count) { offset ->
+        val index = start + offset
         val title = items[index]
         if (title != null) {
             val column = index % 3
             PosterCard(title = title, onClick = { onOpenTitle(title) }, width = 200.dp,
                 modifier = Modifier.padding(start = (16 - column * 5).dp, end = (6 + column * 5).dp))
         }
+    }
+    if (searchAdAfter != null && items.itemCount >= searchAdAfter && refresh is LoadState.NotLoading) {
+        posters(0, searchAdAfter)
+        item(key = "search-ad", span = { GridItemSpan(maxLineSpan) }) {
+            com.reelhome.app.monetization.NativeAdCard(
+                placement = com.reelhome.app.monetization.NativePlacement.SEARCH
+            )
+        }
+        posters(searchAdAfter, items.itemCount - searchAdAfter)
+    } else {
+        posters(0, items.itemCount)
     }
     if (items.loadState.append is LoadState.Loading) {
         item(span = { GridItemSpan(maxLineSpan) }) {

@@ -52,6 +52,9 @@ internal fun traceTestAd(context: Context, result: String) {
 data class AdPolicy(
     val enabled: Boolean = true,
     val nativeEnabled: Boolean = true,
+    val detailsEnabled: Boolean = false,
+    val searchEnabled: Boolean = false,
+    val searchAfterRows: Int = 2,
     val interstitialEnabled: Boolean = true,
     val rewardedEnabled: Boolean = true,
     /** A native "Sponsored" card after every N home rows. */

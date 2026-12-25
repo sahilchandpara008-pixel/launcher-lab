@@ -38,12 +38,25 @@ import com.google.android.gms.ads.nativead.NativeAdView
 import com.reelhome.app.BuildConfig
 import com.reelhome.app.designsystem.theme.CineCard
 
+enum class NativePlacement(val unitId: String) {
+    FEED(BuildConfig.AD_UNIT_NATIVE),
+    DETAILS(BuildConfig.AD_UNIT_NATIVE_DETAILS),
+    SEARCH(BuildConfig.AD_UNIT_NATIVE_SEARCH)
+}
+
 /**
  * A native ad between movie rows, clearly labelled "Sponsored". Renders
  * nothing if no ad loads, so the feed never shows an empty box.
  */
 @Composable
-fun NativeAdCard(modifier: Modifier = Modifier) {
+fun NativeAdCard(modifier: Modifier = Modifier, placement: NativePlacement = NativePlacement.FEED) {
+    if (placement.unitId.isBlank()) return
+    androidx.compose.runtime.key(placement) { NativeContent(modifier, placement) }
+}
+
+@Composable
+private fun NativeContent(modifier: Modifier, placement: NativePlacement) {
+    val tag = if (placement == NativePlacement.FEED) "native" else "native ${placement.name.lowercase()}"
     val context = LocalContext.current
     var nativeAd by remember(context) { mutableStateOf<NativeAd?>(null) }
 
@@ -59,21 +72,21 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
     }
     DisposableEffect(context, attempt) {
         var destroyed = false
-        val loader = AdLoader.Builder(context, BuildConfig.AD_UNIT_NATIVE)
+        val loader = AdLoader.Builder(context, placement.unitId)
             .forNativeAd { ad ->
                 if (destroyed) ad.destroy() else {
                     nativeAd = ad
-                    traceTestAd(context, "native loaded")
+                    traceTestAd(context, "$tag loaded")
                 }
             }
             .withAdListener(object : AdListener() {
-                override fun onAdImpression() { traceTestAd(context, "native impression") }
+                override fun onAdImpression() { traceTestAd(context, "$tag impression") }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    traceTestAd(context, "native failed ${error.code} ${adReason(error.message)}")
+                    traceTestAd(context, "$tag failed ${error.code} ${adReason(error.message)}")
                     val adapterErrors = error.responseInfo?.adapterResponses.orEmpty()
                         .take(4).mapNotNull { it.adError }
                         .joinToString { "${it.code} ${adReason(it.message)}" }
-                    traceTestAd(context, "native adapter errors [$adapterErrors]")
+                    traceTestAd(context, "$tag adapter errors [$adapterErrors]")
                     if (!destroyed && nativeAd == null) {
                         retry = retryNative(attempt, error.code)
                     }
@@ -81,7 +94,7 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
             })
             .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
             .build()
-        traceTestAd(context, "native requested")
+        traceTestAd(context, "$tag requested")
         loader.loadAd(AdRequest.Builder().build())
         onDispose {
             destroyed = true
@@ -174,11 +187,11 @@ private fun buildNativeAdView(context: Context): NativeAdView {
             topMargin = context.dp(10)
         }
     }
-    adView.mediaView = media
     root.addView(media)
     root.addView(row)
     root.addView(cta)
     adView.addView(root)
+    adView.mediaView = media
     adView.headlineView = headline
     adView.bodyView = body
     adView.iconView = icon

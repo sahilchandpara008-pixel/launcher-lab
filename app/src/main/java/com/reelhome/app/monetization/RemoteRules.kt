@@ -34,6 +34,9 @@ internal fun parseRules(raw: String): RemoteRules? = runCatching {
         AdPolicy(
             enabled = flag("enabled"),
             nativeEnabled = flag("native"),
+            detailsEnabled = "native_details" in a && flag("native_details"),
+            searchEnabled = "native_search" in a && flag("native_search"),
+            searchAfterRows = if ("search_after_rows" in a) number("search_after_rows", 2..10) else 2,
             interstitialEnabled = flag("interstitial"),
             rewardedEnabled = flag("rewarded"),
             nativeEveryRows = number("native_every_rows", 3..100),

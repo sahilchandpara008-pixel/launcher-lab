@@ -1,5 +1,8 @@
 package com.reelhome.app.movies
 
+import com.reelhome.app.monetization.NativeAdCard
+import com.reelhome.app.monetization.NativePlacement
+
 import com.reelhome.app.analytics.Action as CampaignAction
 import com.reelhome.app.analytics.Campaign
 
@@ -103,6 +106,8 @@ fun DetailsScreen(
     viewModel: DetailsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val adsAllowed by viewModel.ads.adsAllowed.collectAsStateWithLifecycle()
+    val policy by viewModel.ads.policy.collectAsStateWithLifecycle()
     val inWatchlist by viewModel.inWatchlist.collectAsStateWithLifecycle()
     val reaction by viewModel.reaction.collectAsStateWithLifecycle()
     val watched by viewModel.watched.collectAsStateWithLifecycle()
@@ -127,6 +132,7 @@ fun DetailsScreen(
                 details = state.details!!,
                 state = state,
                 isDemo = viewModel.isDemo,
+                showNative = adsAllowed && policy.enabled && policy.detailsEnabled,
                 inWatchlist = inWatchlist,
                 reaction = reaction,
                 watched = watched,
@@ -156,6 +162,7 @@ private fun DetailsContent(
     details: TitleDetails,
     state: DetailsState,
     isDemo: Boolean,
+    showNative: Boolean,
     inWatchlist: Boolean,
     reaction: InteractionKind?,
     watched: Boolean,
@@ -242,6 +249,7 @@ private fun DetailsContent(
                         modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 18.dp).clickable { expanded = !expanded }
                     )
                 }
+                if (showNative) NativeAdCard(placement = NativePlacement.DETAILS)
             }
         }
         if (details.directors.isNotEmpty()) item {

@@ -1,5 +1,6 @@
 package com.reelhome.app.search
 
+
 import com.reelhome.app.analytics.Action as CampaignAction
 import com.reelhome.app.analytics.Campaign
 
@@ -105,6 +106,7 @@ enum class SearchTab(val label: String) { ALL("All"), MOVIES("Movies"), SERIES("
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val catalog: CatalogRepository,
+    val ads: com.reelhome.app.monetization.AdsManager,
     private val library: LibraryRepository
 ) : ViewModel() {
 
@@ -187,6 +189,8 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
+    val adsAllowed by viewModel.ads.adsAllowed.collectAsStateWithLifecycle()
+    val policy by viewModel.ads.policy.collectAsStateWithLifecycle()
     val tab by viewModel.tab.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val providers by viewModel.providers.collectAsStateWithLifecycle()
@@ -321,7 +325,8 @@ fun SearchScreen(
                     }
                 }
             } else {
-                pagedTitles(items, open, emptyText = if (query.isBlank()) "Popular right now will appear here." else "No results for \"$query\".")
+                val showAd = query.isNotBlank() && adsAllowed && policy.enabled && policy.searchEnabled
+                pagedTitles(items, open, searchAdAfter = if (showAd) policy.searchAfterRows * 3 else null, emptyText = if (query.isBlank()) "Popular right now will appear here." else "No results for \"$query\".")
             }
         }
     }

@@ -91,7 +91,9 @@ export function AdmobOverview() {
 export function AdUnits() {
   const { data, error, loading, reload } = useApi("/admob");
   const units = data ? [
-    { format: "Native", key: "native", id: data.config.ad_units.native, where: "Cards inside lists, every N rows" },
+    { format: "Native", key: "native", id: data.config.ad_units.native, where: "Discovery feed" },
+    { format: "Native", key: "native_details", id: data.config.ad_units.native_details, where: "Below the title overview" },
+    { format: "Native", key: "native_search", id: data.config.ad_units.native_search, where: "Title search results" },
     { format: "Interstitial", key: "interstitial", id: data.config.ad_units.interstitial, where: "Between title detail pages, never at startup or on the home screen" },
     { format: "Rewarded", key: "rewarded", id: data.config.ad_units.rewarded, where: "Only when the user taps to watch for ad-free time" },
   ] : [];

@@ -3,7 +3,7 @@ import { DEFAULT_CONFIG, validateConfig, diffConfig } from "../src/shared/config
 import { ANDROID_EVENTS } from "../src/shared/events";
 import { encryptSecret, decryptSecret, importKey, maskSecret, scrub, b64 } from "../src/shared/crypto";
 
-const INITIAL = '{"schema":1,"package":"com.reelhome.app","ads":{"enabled":true,"native":true,"interstitial":true,"rewarded":true,"native_every_rows":4,"interstitial_every_details":4,"interstitial_min_interval_seconds":240,"max_interstitials_per_session":3,"rewarded_ad_free_minutes":120},"analytics_events":[],"meta_events":[]}';
+const INITIAL = '{"schema":1,"package":"com.reelhome.app","ads":{"enabled":true,"native":true,"native_details":true,"native_search":true,"search_after_rows":2,"interstitial":true,"rewarded":true,"native_every_rows":4,"interstitial_every_details":4,"interstitial_min_interval_seconds":240,"max_interstitials_per_session":3,"rewarded_ad_free_minutes":120},"analytics_events":[],"meta_events":[]}';
 
 describe("Android config", () => {
   it("default config serialises to the exact initial JSON from the brief", () => {
@@ -12,11 +12,22 @@ describe("Android config", () => {
     if (v.ok) expect(v.json).toBe(INITIAL);
     expect(JSON.stringify(DEFAULT_CONFIG)).toBe(INITIAL);
   });
+  it("preserves legacy opt-outs and independent switches", () => {
+    const old = JSON.parse(INITIAL);
+    delete old.ads.native_details; delete old.ads.native_search; delete old.ads.search_after_rows;
+    old.ads.native = false;
+    const v = validateConfig(old);
+    expect(v.ok && v.config.ads).toMatchObject({native_details:false,native_search:false,search_after_rows:2});
+    old.ads.native_search = true;
+    const split = validateConfig(old);
+    expect(split.ok && split.config.ads).toMatchObject({native:false,native_search:true,native_details:false});
+  });
   it("has 26 unique event names", () => {
     expect(ANDROID_EVENTS.length).toBe(26);
     expect(new Set(ANDROID_EVENTS).size).toBe(26);
   });
   it.each([
+    ["search_after_rows", 1], ["search_after_rows", 11], ["native_details", 1], ["native_search", "true"],
     ["native_every_rows", 2], ["native_every_rows", 101], ["interstitial_every_details", 3], ["interstitial_min_interval_seconds", 119],
     ["interstitial_min_interval_seconds", 86401], ["max_interstitials_per_session", 6], ["max_interstitials_per_session", -1],
     ["rewarded_ad_free_minutes", 14], ["rewarded_ad_free_minutes", 1441], ["native_every_rows", 4.5], ["native_every_rows", "4"],
