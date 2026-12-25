@@ -399,3 +399,5 @@ if __name__ == "__main__":
     content.build_all()
     build.write_static()
     print("built", build.OUT, "pages in sitemap:", len(build.PAGES))
+    import check_public  # fails the build if a personal identifier would be published
+    check_public.run(build.DEVELOPER)
