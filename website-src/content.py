@@ -2,7 +2,7 @@
 (ReelHome 2.4.3): AndroidManifest.xml, monetization/AdsManager.kt, profile/ProfileScreen.kt,
 data/library, data/preferences, launcher/data, notifications/, backend/tmdb-proxy/worker.js.
 Update the matching text when the app changes."""
-from build import (APP_VERSION, DEVELOPER, EFFECTIVE, EMAIL, INSTALL_URL, PACKAGE, PLAY_STORE_PUBLISHED,
+from build import (APP_VERSION, EFFECTIVE, EMAIL, INSTALL_URL, PACKAGE, PLAY_STORE_PUBLISHED,
                    PLAY_STORE_URL, RELEASE_STATE, SCREENSHOTS, SITE, doc_page, esc, icon,
                    mail, page, play_badge,
                    updated_line)
@@ -271,8 +271,7 @@ def privacy():
         f"This policy explains how the ReelHome Android app (package <code>{PACKAGE}</code>) and the website at {SITE} handle information. It describes ReelHome {APP_VERSION} and later versions until this page is updated.",
         "Section 13 covers the website. Everything else covers the Android app. The services we rely on, such as Google, TMDB and Cloudflare, also handle data under their own policies, which we link below.")))
     s.append(("developer", "2. Who we are", p(
-        f"ReelHome is responsible for handling your information as described in this Privacy Policy. For privacy-related questions or requests, contact {mail('ReelHome privacy request')}.",
-        f"Data controller (the person legally responsible): {DEVELOPER}, India.")))
+        f"ReelHome’s operator in India is responsible for how your information is handled under this policy. For privacy-related questions or requests, contact {mail('ReelHome privacy request')}.")))
     s.append(("you-provide", "3. Information you provide in the app", p(
         "ReelHome does not have sign-in or registration. Inside the app you can choose to provide:") + ul(
         "<strong>Movie preference questionnaire:</strong> your answers in the quick or detailed setup, such as favourite titles, genres, languages, regions, eras, moods, actors, directors and notification topics.",
@@ -374,7 +373,7 @@ def privacy():
 def terms():
     s = [
         ("acceptance", "1. Acceptance of these terms", p(
-            f"These terms apply to the ReelHome Android app and this website, provided by the operator of ReelHome named in our <a href=\"/privacy/#developer\">Privacy Policy</a> (\"we\"). By installing or using ReelHome you agree to them. If you do not agree, please do not use the app.")),
+            f"These terms apply to the ReelHome Android app and this website, provided by the operator of ReelHome described in our <a href=\"/privacy/#developer\">Privacy Policy</a> (\"we\"). By installing or using ReelHome you agree to them. If you do not agree, please do not use the app.")),
         ("scope", "2. What ReelHome is", p(
             "ReelHome helps you discover movies and TV series, get personal recommendations, keep a watchlist and, if you choose, use a movie-themed Android home screen. ReelHome is a discovery app. It does not host, stream, sell or distribute movies or episodes.")),
         ("eligibility", "3. Eligibility", p(
@@ -582,7 +581,7 @@ def cookies():
             "You can browse ReelHome without accepting advertising cookies. We load Meta Pixel only after you select Allow. Use Cookie choices in the footer to decline or change your mind. A Global Privacy Control signal keeps the Pixel off.",
             "We remember your choice in your browser for up to 180 days using local storage named reelhome_pixel_v1. Clearing site data removes this preference. If storage is blocked, the choice may last only for the page.")),
         ("pixel", "What Meta receives", p(
-            "If you allow measurement, the site sends these to the Meta Pixel (ID 2041004783112823): page views on the home, download, about, FAQ, support and contact pages; a view of the download page; clicks on our Google Play buttons; and screenshots, features or home-screen information you open. The Meta dataset that receives these events is managed through a business account that is also used for other online store services, so those who manage that account can see them. We label our events as ReelHome. A click does not tell us that you installed the app.",
+            "If you allow measurement, the site sends these to the Meta Pixel: page views on the home, download, about, FAQ, support and contact pages; a view of the download page; clicks on our Google Play buttons; and screenshots, features or home-screen information you open. The Meta dataset that receives these events is managed through a business account that is also used for other online store services, so those who manage that account can see them. We label our events as ReelHome. A click does not tell us that you installed the app.",
             "Meta may receive the page address, campaign or click parameters, referrer, IP address, device and browser information and identifiers. Cookies such as _fbp and _fbc can help match activity to ads. We do not send your name, email address or phone number, and we have not turned on advanced matching. Meta may link activity to your account and process data outside your country. See the <a href='https://www.facebook.com/privacy/policy/' rel='noopener'>Meta Privacy Policy</a> for retention and controls.")),
         ("other", "Other things your browser does", p(
             "The Google Play badge image comes from Google's servers. Pages do not set Google cookies for it, and we ask your browser not to send the page address. A launcher campaign tag, if you arrived with one, is carried in page addresses and the Google Play link, not stored.")),

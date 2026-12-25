@@ -31,4 +31,4 @@ Events: PageView, ViewContent (download page), GooglePlayRedirect, ScreenshotVie
 The policies describe ReelHome 2.5.1. Update `content.py` when the app changes permissions, SDKs,
 ad placements or limits (`monetization/AdsManager.kt`), Profile labels, or the Worker's cache times
 (`backend/tmdb-proxy/worker.js`). `app-ads.txt` is generated from `ADMOB_PUBLISHER` in `build.py`.
-- Personal-information check: `build.py` runs `check_public.py` and fails if a personal identifier would be published. Legally required disclosures are listed in its `ALLOWED` list.
+- Personal-information check: `build.py` runs `check_public.py` and fails if a personal identifier would be published. The same checks apply to the privacy notice and all other pages.

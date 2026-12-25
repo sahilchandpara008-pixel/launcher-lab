@@ -14,14 +14,13 @@ import shutil
 from PIL import Image, ImageDraw
 
 # --------------------------------------------------------------------------------------
-# Site configuration. DEVELOPER appears only in the privacy policy's operator identification.
+# Site configuration.
 # --------------------------------------------------------------------------------------
 SITE = "https://reelhome-delta.vercel.app"
 APP_NAME = "ReelHome"
 PACKAGE = "com.reelhome.app"
 APP_VERSION = "2.5.2"
 EMAIL = "help.reelhome@gmail.com"
-DEVELOPER = "Sahil Bharatbhai Chandpara"
 EFFECTIVE = "25 December 2026"          # policies' effective and last-updated date
 ADMOB_PUBLISHER = "pub-2912525931713146"
 
@@ -400,4 +399,4 @@ if __name__ == "__main__":
     build.write_static()
     print("built", build.OUT, "pages in sitemap:", len(build.PAGES))
     import check_public  # fails the build if a personal identifier would be published
-    check_public.run(build.DEVELOPER)
+    check_public.run()
