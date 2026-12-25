@@ -13,7 +13,7 @@ The notes below describe the earlier version. The previous monetization and sync
 ## What this is
 ReelHome is a movie/series discovery app (inspired by the structure of MovMate:
 https://play.google.com/store/apps/details?id=com.dobedo.pixelapp.pmovie01) that can
-also be the phone's home screen. The full spec Sahil wrote lives in the original
+also be the phone's home screen. The full spec the owner wrote lives in the original
 chat; its sections are mirrored in the phase table below.
 
 ## Status by phase
@@ -62,7 +62,7 @@ app/src/test/      RecommendationEngineTest, LayoutOpsTest, OnboardingStepsTest
 | Name | Where | Notes |
 |---|---|---|
 | ADMOB_APP_ID, ADMOB_NATIVE_ID, ADMOB_INTERSTITIAL_ID, ADMOB_REWARDED_ID | gradle.properties | Set (account ca-app-pub-2912525931713146). Release only; debug uses test units |
-| ADMOB_TEST_DEVICE_ID | GitHub secret | Sahil should register his phone in AdMob first |
+| ADMOB_TEST_DEVICE_ID | GitHub secret | The owner should register their phone in AdMob first |
 | TMDB_API_KEY | GitHub secret | v3 key or v4 token. Without it the app runs in demo mode. Commercial use of TMDB needs their commercial terms |
 | SUPABASE_URL, SUPABASE_ANON_KEY | GitHub secrets | Optional. Needs anonymous sign-ins enabled and the migrations (to write) |
 | KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD | GitHub secrets | Set 19 Dec 2026. Upload key alias `reelhome`, SHA-256 CE:3A:8F:8D:C1:2B:32:FA:53:51:E6:E3:F1:71:66:7A:A0:12:1D:A5:26:31:F8:5A:67:99:2D:B2:B3:2C:A3:13. Sahil holds the only copy |

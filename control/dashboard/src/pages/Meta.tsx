@@ -173,7 +173,7 @@ function Pixel({ data }: { data: any }) {
       </Card>
       <Card title="Check website measurement">
         <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
-          <li>Open the homepage and allow measurement.</li><li>Check PageView in Meta Test Events. Filter by the ReelHome domain because Shopdeck shares this Pixel.</li><li>Use Cookie choices to withdraw consent.</li>
+          <li>Open the homepage and allow measurement.</li><li>Check PageView in Meta Test Events. Filter by the ReelHome domain because this Pixel is shared with other services.</li><li>Use Cookie choices to withdraw consent.</li>
         </ol>
         <SourceNote>This dashboard does not change the public website.</SourceNote>
       </Card>

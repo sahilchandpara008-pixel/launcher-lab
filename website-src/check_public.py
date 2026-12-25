@@ -20,7 +20,9 @@ IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".ico", ".gif"}
 BINARY = IMAGES | {".woff", ".woff2"}
 # Places, and the developer's first name in Hindi and Gujarati script.
 EXTRA_TERMS = ["surat", "gujarat", "\u0938\u093e\u0939\u093f\u0932", "\u0ab8\u0abe\u0ab9\u0abf\u0ab2",
-               "\u0938\u0942\u0930\u0924", "\u0ab8\u0ac1\u0ab0\u0aa4", "maximx"]
+               "\u0938\u0942\u0930\u0924", "\u0ab8\u0ac1\u0ab0\u0aa4", "maximx",
+               # Business and advertising asset names that must not be published.
+               "khodal", "radha shringar", "shringar", "shopdeck"]
 # Legally required disclosures: (file, exact text). Each is allowed once, in that file only.
 # Privacy Policy section 2 identifies the data controller (GDPR art. 13(1)(a); IT Rules 2011, r. 5(3)).
 ALLOWED = [("privacy/index.html", "Data controller (the person legally responsible): {developer}, India.")]

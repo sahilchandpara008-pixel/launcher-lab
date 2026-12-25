@@ -11,7 +11,7 @@ Read HANDOFF.md first. It has the current status, what's left and the rules.
 - Build: GitHub Actions (`.github/workflows/build.yml`) runs unit tests and builds
   debug APK, release APK and release AAB on every push to `main`.
   Locally: `gradle testDebugUnitTest assembleDebug bundleRelease` (or open in Android Studio).
-- Owner: Sahil (MaximX Digital, Surat). Prefers step-by-step guidance, one step at a time.
+- Owner: the ReelHome operator. Prefers step-by-step guidance, one step at a time.
 
 ## Hard rules (from the product spec, keep them)
 - Launcher is optional: only Android's own chooser (RoleManager / Home settings),

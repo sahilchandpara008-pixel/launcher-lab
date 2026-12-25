@@ -22,7 +22,7 @@ PACKAGE = "com.reelhome.app"
 APP_VERSION = "2.5.2"
 EMAIL = "help.reelhome@gmail.com"
 DEVELOPER = "Sahil Bharatbhai Chandpara"
-EFFECTIVE = "24 December 2026"          # policies' effective and last-updated date
+EFFECTIVE = "25 December 2026"          # policies' effective and last-updated date
 ADMOB_PUBLISHER = "pub-2912525931713146"
 
 # --------------------------------------------------------------------------------------

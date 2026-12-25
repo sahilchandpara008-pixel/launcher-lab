@@ -4,7 +4,7 @@
 
 Last updated: [date]
 
-ReelHome ("the app") is published by [Sahil Bharatbhai Chandpara / MaximX Digital], [address], India.
+ReelHome ("the app") is published by ReelHome. The live policy at https://reelhome-delta.vercel.app/privacy/ is the current version.
 Contact: help.reelhome@gmail.com.
 
 ## Summary
